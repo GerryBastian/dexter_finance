@@ -1656,7 +1656,30 @@ async function checkHealth() {
 }
 /* ---------- Pelatih tabungan & pesan motivasi ---------- */
 // Dana bebas = gaji dikurangi semua budget dan setoran tabungan rutin.
-const freeAllocation = () => S.salary - sum(Object.values(S.budgets)) - sum(S.goals.map(g => g.monthly));
+// Gaji bisa berbeda untuk satu siklus (mis. baru kerja setengah bulan); siklus berikutnya kembali ke gaji standar.
+const salaryFor = (off = 0) => S.salaryOverride?.cycle === cycle(off).startISO ? S.salaryOverride.amount : S.salary;
+const currentSalary = () => salaryFor(0);
+const salaryReduced = () => currentSalary() < S.salary;
+// Dana bebas = gaji siklus ini dikurangi semua budget dan setoran tabungan rutin.
+const freeAllocation = () => currentSalary() - sum(Object.values(S.budgets)) - sum(S.goals.map(g => g.monthly));
+function lowSalaryPlan() {
+  const cur = currentSalary(), fixed = sum(EXP_CATS.filter(k => CATS[k].fixed).map(k => S.budgets[k])), flexB = sum(FLEX.map(k => S.budgets[k]));
+  const sav = sum(S.goals.map(g => g.monthly)), gap = fixed + flexB + sav - cur, s = safeToSpend(), st = s.st;
+  // Yang menentukan sampai gajian adalah uang yang benar-benar ada (aman dibelanjakan), bukan gaji saja.
+  const flexLeft = Math.max(0, flexB - sum(FLEX.map(k => st.byCat[k]))), savLeft = Math.max(0, sav - st.saving), need = flexLeft + savLeft;
+  const cover = s.safe >= need, cutPct = need ? pct(need - s.safe, need) : 0;
+  const steps = [`Bayar biaya tetap dulu: kos, tagihan, dan kiriman keluarga (${rp(fixed)}).`];
+  steps.push(cover
+    ? `Uang aman sampai gajian ${rp(s.safe)} masih menutup sisa budget fleksibel dan tabungan (${rp(need)}), asal disiplin. Jangan tambah belanja di luar budget.`
+    : `Uang aman sampai gajian ${rp(s.safe)}, sedangkan sisa budget fleksibel dan tabungan ${rp(need)}. Pangkas belanja fleksibel sekitar ${cutPct}% dan prioritaskan makan, transport, dan kebutuhan pokok.`);
+  if (savLeft) steps.push(cover ? 'Setoran tabungan boleh tetap jalan, tapi kecilkan kalau saldo mulai menipis. Dana Darurat didahulukan.' : 'Tunda setoran tabungan yang tidak mendesak bulan ini. Dana Darurat tetap diisi semampunya, sekecil apa pun.');
+  steps.push(`Pegang jatah ${rp(s.daily)} per hari sampai gajian ${fmtD(st.c.next, 'long')}.`);
+  steps.push(`Mulai gajian ${fmtD(st.c.next, 'long')} gaji kembali ${rp(S.salary)}, budget dan setoran tabungan berjalan normal lagi.`);
+  return {title: 'Rencana bulan dengan gaji lebih kecil', icon: 'wallet', tone: gap > 0 && !cover ? 'warn' : '',
+    text: gap > 0 ? `Gaji siklus ini ${rp(cur)}, lebih kecil dari budget plus tabungan ${rp(fixed + flexB + sav)} (selisih ${rp(gap)}). ${cover ? 'Untungnya saldo yang ada masih cukup sampai gajian.' : 'Saldo yang ada juga belum cukup, jadi bulan ini perlu mode hemat.'}` : `Gaji siklus ini ${rp(cur)} masih menutup budget dan tabungan.`,
+    tables: [{head: ['Rincian', 'Nominal'], rows: [['Gaji bulan ini', rp(cur)], ['Gaji standar', rp(S.salary)], ['Biaya tetap', rp(fixed)], ['Sisa budget fleksibel', rp(flexLeft)], ['Sisa setoran tabungan', rp(savLeft)], ['Aman dibelanjakan s.d. gajian', rp(s.safe)]]}],
+    steps};
+}
 function avgSpend(k) {
   const vals = [-1, -2, -3].map(o => stats(o)).filter(x => x.expense > 0).map(x => x.byCat[k]);
   return vals.length ? sum(vals) / vals.length : null;
@@ -1813,6 +1836,7 @@ function purchaseCheck(item, price, t) {
 function nudges() {
   const out = [], st = stats(0), s = safeToSpend(), free = freeAllocation(), c = st.c, el = dayDiff(c.start, TODAY) + 1;
   const td = todaySpend();
+  if (salaryReduced()) out.push({tone: 'warn', text: `Gaji bulan ini ${rp(currentSalary())}, lebih kecil dari biasanya. Fokus ke kebutuhan pokok dan tunda belanja keinginan; mulai gajian ${fmtD(c.next, 'long')} gaji kembali ${rp(S.salary)}.`});
   if (td.spent > td.allowance) out.push({tone: 'bad', text: `Hari ini kamu sudah belanja ${rp(td.spent)}, lewat ${rp(td.spent - td.allowance)} dari jatah harian. Rem dulu ya, sisa hari ini cukup yang wajib saja.`});
   (S.wishlist || []).filter(w => w.until <= TODAY_ISO).forEach(w => out.push({tone: 'info', text: `Sudah 3 hari sejak kamu pengen ${w.item} (${rp(w.price)}). Masih pengen? Kalau iya dan uangnya aman, silakan. Kalau sudah lupa, berarti memang bukan kebutuhan.`}));
   const ls = learningState();
@@ -1906,7 +1930,7 @@ function aiContext() {
     bills: S.bills.map(b => ({name: b.name, amount: b.amount, dayOfMonth: b.day, nextDue: up.find(x => x.id === b.id)?.due || null, lastPaidDue: S.paidBills[b.id] || null})),
     goals: S.goals.map(g => { const pl = goalPlan(g); return {name: g.name, saved: g.saved, target: g.target, monthlyDeposit: g.monthly, targetMonth: g.by, monthsLeft: pl.months, needPerMonth: pl.need, reason: g.why || '', account: accOf(g.account || savingsAcc().id).name}; }),
     accounts: (() => { const b = accountBalances(); return S.accounts.map(a => ({name: a.name, purpose: accRole(a), balance: b[a.id], main: !!a.main, savings: !!a.savings, kind: a.brand === 'cash' ? 'cash' : accBrand(a)?.t || 'other'})); })(),
-    allocation: {salary: S.salary, budgetsTotal: sum(Object.values(S.budgets)), monthlySavings: sum(S.goals.map(g => g.monthly)), freeAllocation: freeAllocation(), budgetCutIdeas: cutPotential().map(c => ({category: CATS[c.k].label, budget: c.from, averageSpend: Math.round(c.avg), suggestedBudget: c.to}))},
+    allocation: {salary: currentSalary(), standardSalary: S.salary, salaryThisCycle: currentSalary(), salaryNote: salaryReduced() ? `Gaji siklus ini lebih kecil (mis. baru kerja sebagian bulan); mulai gajian ${fmtD(cycle(0).next, 'long')} kembali ${rp(S.salary)}` : '', budgetsTotal: sum(Object.values(S.budgets)), monthlySavings: sum(S.goals.map(g => g.monthly)), freeAllocation: freeAllocation(), budgetCutIdeas: cutPotential().map(c => ({category: CATS[c.k].label, budget: c.from, averageSpend: Math.round(c.avg), suggestedBudget: c.to}))},
     today: (() => { const d = todaySpend(); return {spent: d.spent, dailyAllowance: d.allowance}; })(),
     learned: (() => { const rep = monthlyReport(-1), ls = learningState(); return {daysOfData: ls?.days ?? null, lastCycle: rep ? {summary: rep.text, byCategory: rep.tables[0].rows, recommendedBudgets: Object.fromEntries(Object.entries(rep.reco).map(([k, v]) => [CATS[k].label, v]))} : null}; })(),
     wishlist: (S.wishlist || []).map(w => ({item: w.item, price: w.price, askAgain: w.until})),
@@ -2080,6 +2104,11 @@ function localBrain(text) {
     let item = (kw?.[1] === 'beli' || kw?.[1] === 'checkout' || kw?.[1] === 'ambil' ? kw[2] : `${kw?.[1] || ''} ${kw?.[2] || ''}`).replace(amt.text, ' ').replace(/\b(seharga|harga|rp\.?|dong|ya|nih|deh|gak|ga|nggak|boleh|worth it|kira-kira|kayaknya|sekitar)\b/g, ' ').replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
     item = item ? item.charAt(0).toUpperCase() + item.slice(1) : 'Barang ini';
     return {insight: purchaseCheck(item, amt.v, t), instant: true};
+  }
+  // "Gaji bulan ini cuma 3 juta": tawarkan mengatur gaji siklus ini, bukan mencatatnya sebagai pemasukan baru.
+  if (/gaji(ku| saya)? (bulan ini )?(cuma|hanya|kecil|kurang|setengah|baru)|mode hemat|gaji (lagi )?kecil/.test(t)) {
+    if (amt && amt.v !== currentSalary()) return {insight: {title: `Atur gaji siklus ini jadi ${rp(amt.v)}?`, icon: 'banknote', text: `Dexter akan memakai ${rp(amt.v)} untuk hitungan bulan ini (dana bebas, rencana tabungan, cek pembelian), lalu otomatis kembali ke ${rp(S.salary)} mulai gajian ${fmtD(cycle(0).next, 'long')}.`, salary: amt.v, btns: [{label: `Ya, gaji bulan ini ${rp(amt.v)}`, act: 'salarySet', primary: true, icon: 'check'}]}, instant: true};
+    return {insight: lowSalaryPlan(), instant: true};
   }
   if (/(rapor|evaluasi|review|insight|ringkasan)\b.*(bulan lalu|bulanan|siklus lalu|kemarin)|bulan lalu (gimana|bagaimana|kayak apa)|pengeluaran realistis|pola (belanja|pengeluaran)/.test(t)) {
     const rep = monthlyReport(-1), ls = learningState();
@@ -2432,7 +2461,7 @@ function renderBudget() {
       <section class="card">
         <div class="sec-head"><h2 class="sec-title">Alokasi tabungan</h2><button class="sec-link" data-go="tabungan">Target${ic('chevron-right')}</button></div>
         ${S.goals.filter(g => g.monthly).map(g => `<div class="bill"><span class="tx-ic save">${ic(g.icon)}</span><div class="tx-main"><span class="tx-desc">${g.name}</span><span class="tx-meta">Disetor tiap gajian</span></div><span class="num" style="font-weight:600">${money(g.monthly)}</span></div>`).join('')}
-        <p class="caption" style="margin-top:8px">Budget pengeluaran ${rp(total)} + tabungan ${rp(sum(S.goals.map(g => g.monthly)))} = ${rp(total + sum(S.goals.map(g => g.monthly)))} dari gaji ${rp(S.salary)}.</p>
+        <p class="caption" style="margin-top:8px">Budget pengeluaran ${rp(total)} + tabungan ${rp(sum(S.goals.map(g => g.monthly)))} = ${rp(total + sum(S.goals.map(g => g.monthly)))} dari gaji ${rp(salaryFor(off))}${salaryFor(off) !== S.salary ? ` bulan ini (standar ${rp(S.salary)})` : ''}.</p>
       </section>
     </div>
   </div>`;
@@ -2652,7 +2681,7 @@ function renderProfile() {
     <div class="stack">
       <section class="card stack">
         <div class="prof"><button class="av-edit" data-act="avatar" aria-label="Ubah foto profil">${avatarHTML('lg')}<span class="cam">${ic('camera')}</span></button><div><b>${esc(S.name)}</b><span class="muted small">Akun pribadi · gajian tiap tanggal ${S.payday}</span></div></div>
-        <div class="sum2"><div class="metric"><span class="m-l">Gaji bulanan</span><span class="m-v" style="font-size:17px">${money(S.salary)}</span></div><div class="metric"><span class="m-l">Transaksi tercatat</span><span class="m-v" style="font-size:17px">${S.tx.length}</span></div></div>
+        <div class="sum2"><button class="metric" data-act="salaryEdit" style="text-align:left"><span class="m-l">${salaryReduced() ? 'Gaji bulan ini' : 'Gaji bulanan'}</span><span class="m-v" style="font-size:17px">${money(currentSalary())}</span>${salaryReduced() ? `<span class="m-s">Normal ${rp(S.salary, {short: true})} mulai ${fmtD(cycle(0).next)}</span>` : '<span class="m-s">Ketuk untuk ubah</span>'}</button><div class="metric"><span class="m-l">Transaksi tercatat</span><span class="m-v" style="font-size:17px">${S.tx.length}</span></div></div>
         <button class="btn btn-secondary btn-block" data-act="editName">${ic('pencil')}Ubah nama tampilan</button>
       </section>
       <section class="card stack" style="gap:12px">
@@ -2687,6 +2716,7 @@ function renderProfile() {
       <div class="stack">
         <section class="set-g"><h3>Keuangan</h3>
           ${setRow({icon:'banknote', title:'Mata uang', act:'currency', value:'IDR · Rp'})}
+          ${setRow({icon:'banknote', title:'Gaji', sub: salaryReduced() ? `Bulan ini ${rp(currentSalary())} · normal ${rp(S.salary)} mulai ${fmtD(cycle(0).next)}` : `${rp(S.salary)} per bulan`, act:'salaryEdit'})}
           ${setRow({icon:'calendar-check', title:'Hari gajian', act:'payday', value:`Tanggal ${S.payday}`})}
           ${setRow({icon:'receipt-text', title:'Tagihan rutin', act:'billsEdit', value:`${S.bills.length} tagihan`})}
           ${setRow({icon:'sliders-horizontal', title:'Preferensi budget', sub: st.method === 'zero' ? 'Zero-based · semua gaji dialokasikan' : '50/30/20', act:'budgetPref', value:''})}
@@ -2907,6 +2937,12 @@ function transferSheet(pre = {}) {
     <button class="btn btn-primary btn-block" type="submit">${ic('arrow-left-right')}Pindahkan</button>
   </form>`);
 }
+function updateSalaryFeas() {
+  const el = $('#slFeas'); if (!el) return;
+  const now = readMoney('slNow') || readMoney('slStd'), need = sum(Object.values(S.budgets)) + sum(S.goals.map(g => g.monthly)), gap = need - now;
+  el.className = 'feas ' + (gap > 0 ? 'bad' : 'ok');
+  el.textContent = gap > 0 ? `Budget + tabungan ${rp(need)} melebihi gaji siklus ini ${rp(now)} sebesar ${rp(gap)}. Dexter akan menyiapkan rencana mode hemat.` : `Gaji siklus ini ${rp(now)} cukup untuk budget + tabungan ${rp(need)}.`;
+}
 function updateGoalFeas() {
   const el = $('#gFeas'); if (!el) return;
   const target = readMoney('gTarget'), monthly = readMoney('gMonthly'), by = $('#gBy').value;
@@ -2954,8 +2990,9 @@ function setupSheet() {
     <div class="status-l ${demo ? 'load' : 'bad'}">${ic(demo ? 'info' : 'triangle-alert')}${demo ? 'Data contoh akan diganti.' : 'Semua transaksi yang sudah tercatat akan dihapus.'} Tanggal aplikasi menjadi hari ini, ${fmtD(new Date(), 'long')}.</div>
     <h3 class="setup-h">Profil & gaji</h3>
     <div class="field" id="f-suName"><label for="suName">Nama panggilan</label><input class="input" id="suName" value="${esc(S.name)}" maxlength="24"><span class="err">${ic('circle-alert')}<span></span></span></div>
-    <div class="sum2">${moneyField('suSalary', 'Gaji bulanan', S.salary)}
+    <div class="sum2">${moneyField('suSalary', 'Gaji standar per bulan', S.salary)}
       <div class="field" id="f-suPay"><label for="suPay">Tanggal gajian</label><input class="input" id="suPay" type="number" inputmode="numeric" min="1" max="31" value="${S.payday}"><span class="err">${ic('circle-alert')}<span></span></span></div></div>
+    ${moneyField('suSalNow', 'Gaji yang diterima bulan ini (isi kalau beda, mis. baru kerja 2 minggu)')}
     <h3 class="setup-h">Dompet & rekening</h3>
     <p class="caption">Isi saldo tiap akun saat ini. Akun pertama adalah rekening utama (gaji masuk). Kosongkan nama untuk melewati baris.</p>
     ${[...[{brand:'bca', name:'BCA', purpose:'Gaji masuk & transaksi'}, {brand:'seabank', name:'SeaBank', savings:true, purpose:'Dana darurat & tabungan'}, {brand:'cash', name:'Tunai', purpose:'Jajan harian'}, {brand:'gopay', name:'GoPay', purpose:'Ojol & kopi'}], {brand:'other', name:''}].map((a, i) => `<div class="acc-ed">
@@ -3529,6 +3566,27 @@ GET  /api/health   status kunci API dan model</div><p class="caption">Tahap beri
     else setStatus('nStatus', 'bad', 'circle-alert', apiErrorText(r));
   },
   setup() { setupSheet(); },
+  salarySet(el) {
+    const m = thread().msgs[+el.dataset.m], c = cycle(0), now = m.salary;
+    S.salaryOverride = {cycle: c.startISO, amount: now};
+    const salTx = S.tx.find(t => t.type === 'income' && t.cat === 'gaji' && t.date >= c.startISO && t.date <= c.endISO);
+    if (salTx && salTx.amount !== now) { const a = accOf(salTx.account); a.opening = (a.opening || 0) + (salTx.amount - now); salTx.amount = now; }
+    m.done = `Gaji siklus ini ${rp(now)}`;
+    thread().msgs.push({role: 'ai', kind: 'insight', time: nowTime(), ...lowSalaryPlan()});
+    save(); renderLog(); scrollChat(); render();
+  },
+  salaryEdit() {
+    const c = cycle(0), cur = currentSalary(), salTx = S.tx.find(t => t.type === 'income' && t.cat === 'gaji' && t.date >= c.startISO && t.date <= c.endISO);
+    sheet('Gaji', `<form data-form="salary" novalidate>
+      ${moneyField('slStd', 'Gaji standar per bulan', S.salary)}
+      ${moneyField('slNow', `Gaji yang diterima siklus ini (${cycleLabel(c)})`, cur)}
+      <p class="caption">Isi kalau gaji bulan ini berbeda, misalnya baru kerja setengah bulan. Mulai gajian ${fmtD(c.next, 'long')} Dexter otomatis kembali memakai gaji standar.</p>
+      ${salTx ? `<label class="check"><input type="checkbox" id="slFix" checked><span>Sesuaikan transaksi gaji yang sudah tercatat (${rp(salTx.amount)}) dengan nominal siklus ini. Saldo rekening tidak berubah.</span></label>` : ''}
+      <p class="feas" id="slFeas" aria-live="polite"></p>
+      <button class="btn btn-primary btn-block" type="submit">${ic('check')}Simpan gaji</button>
+    </form>`);
+    updateSalaryFeas();
+  },
   accOpen(el) { accountSheet(el.dataset.id); },
   acPurpose(el) {
     const inp = $('#acPurpose'), on = el.getAttribute('aria-pressed') !== 'true';
@@ -3675,7 +3733,9 @@ const FORMS = {
       activeThread:'t1', avatar: S.avatar, avatarSrc: S.avatarSrc, avatarCrop: S.avatarCrop, settings: {...fresh.settings, ...personalSettings()}};
     setToday();
     const c = cycle(0);
-    if (paidIncome) S.tx.push({id: uid(), date: c.startISO, time:'09:00', desc:'Gaji', cat:'gaji', amount: salary, type:'income', via:'manual', account: 'main'});
+    const salNow = readMoney('suSalNow');
+    if (salNow && salNow !== salary) S.salaryOverride = {cycle: c.startISO, amount: salNow};
+    if (paidIncome) S.tx.push({id: uid(), date: c.startISO, time:'09:00', desc:'Gaji', cat:'gaji', amount: salNow || salary, type:'income', via:'manual', account: 'main'});
     if (paidBills) bills.forEach(b => {
       for (let d = c.start; d < TODAY; d = addDays(d, 1)) {
         if (d.getDate() !== Math.min(b.day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())) continue;
@@ -3719,6 +3779,21 @@ const FORMS = {
   shortcuts() {
     const list = [...new Set($('#scList').value.split('\n').map(x => x.trim().slice(0, 30)).filter(Boolean))].slice(0, 12);
     S.settings.shortcuts = list.length ? list : DEFAULT_SHORTCUTS; save(); closeSheet(); renderChips(); icons(); toast('Shortcut disimpan');
+  },
+  salary() {
+    const std = readMoney('slStd'), now = readMoney('slNow') || std, c = cycle(0);
+    fieldErr('slStd', std > 0 ? '' : 'Isi gaji standar per bulan.'); if (!(std > 0)) return;
+    S.salary = std;
+    if (now !== std) S.salaryOverride = {cycle: c.startISO, amount: now}; else delete S.salaryOverride;
+    // Saldo yang diisi pengguna sudah sesuai rekening, jadi saldo awal ikut digeser agar saldo tidak berubah.
+    const salTx = S.tx.find(t => t.type === 'income' && t.cat === 'gaji' && t.date >= c.startISO && t.date <= c.endISO);
+    if (salTx && $('#slFix')?.checked && salTx.amount !== now) { const a = accOf(salTx.account); a.opening = (a.opening || 0) + (salTx.amount - now); salTx.amount = now; }
+    save(); closeSheet(); render(); renderNav();
+    toast(now !== std ? `Gaji siklus ini ${rp(now)}; normal ${rp(std)} mulai ${fmtD(c.next)}` : `Gaji ${rp(std)} per bulan`);
+    if (now < sum(Object.values(S.budgets)) + sum(S.goals.map(g => g.monthly))) {
+      thread().msgs.push({role: 'ai', kind: 'insight', time: nowTime(), ...lowSalaryPlan()});
+      save(); toast('Dexter menyiapkan rencana mode hemat bulan ini', {label: 'Lihat', fn: () => { openChat(); }});
+    }
   },
   async pinSet() {
     const has = pinOn(), a = $('#pinNew').value, b = $('#pinNew2').value;
@@ -3771,6 +3846,7 @@ document.addEventListener('input', e => {
   if (t.id === 'txSearch') { UI.q = t.value; renderTxList(); }
   if (t.id === 'warnAt') { S.settings.warnAt = +t.value; $('#warnV').textContent = t.value; save(); render(); }
   if (['gTarget', 'gMonthly', 'gBy', 'gName'].includes(t.id)) updateGoalFeas();
+  if (['slStd', 'slNow'].includes(t.id)) updateSalaryFeas();
   if (t.id === 'acName') delete t.dataset.auto;
   if (t.id === 'acPurpose') document.querySelectorAll('[data-act=acPurpose]').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.v === t.value.trim())));
   if (['qaDesc', 'gName', 'nm', 'nEmail', 'pinOld', 'pinNew', 'pinNew2', 'acName', 'tfAmt'].includes(t.id)) fieldErr(t.id === 'qaDesc' ? 'qaDesc' : t.id, '');

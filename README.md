@@ -90,6 +90,15 @@ Dexter berjalan dalam dua mode. Jika `ANTHROPIC_API_KEY` terpasang, pesan dipaha
 - **Cek sebelum membeli:** tanya "mau beli jam tangan 500rb" atau "boleh liburan 3jt?". Dexter memberi vonis (Aman / Pikir dulu / Jangan dulu), tabel dampak ke uang aman dan jatah harian, lalu rem psikologis: aturan tunda 72 jam, harga dalam jam kerja, biaya per pemakaian, dampak ke target tabungan. Bisa ditunda ke **Daftar keinginan** (Dexter menanyakan lagi 3 hari kemudian) atau dijadikan target tabungan.
 - **Jawaban rapi:** angka disajikan dalam tabel. Jawaban Claude memakai markdown ringan (tabel, daftar, tebal) yang ditampilkan aman di chat.
 
+## Gaji berbeda untuk satu bulan
+
+Kalau gaji bulan ini tidak penuh (mis. baru kerja dua minggu), atur di **Profil → Gaji** atau kartu Gaji di Profil: isi *gaji standar* (mis. Rp6.000.000) dan *gaji yang diterima siklus ini* (mis. Rp3.000.000). Bisa juga lewat chat: "gaji bulan ini cuma 3 juta".
+
+- Dana bebas, rencana tabungan, cek pembelian, nudge, dan jawaban Claude memakai gaji siklus ini.
+- Transaksi gaji yang sudah tercatat ikut disesuaikan tanpa mengubah saldo rekening.
+- Bila budget + tabungan melebihi gaji bulan ini, Dexter menyiapkan **rencana mode hemat** berdasarkan uang yang benar-benar ada sampai gajian.
+- Mulai gajian berikutnya otomatis kembali ke gaji standar.
+
 ## Pelatih tabungan & pesan motivasi
 
 - **Dana bebas** = gaji − semua budget − setoran tabungan rutin.
