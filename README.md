@@ -11,7 +11,9 @@
 | `api/health.js` | Vercel Function untuk `GET /api/health`. Status kunci API, email, dan penyimpanan, tanpa pernah mengirim kuncinya |
 | `api/sync.js`, `api/notify-test.js`, `api/cron/daily.js` | Pengingat email: simpan ringkasan, kirim email uji, dan kirim pengingat harian 07.00 WIB |
 | `lib/` | Kode bersama server: isi email pengingat, Upstash Redis, Resend |
-| `vercel.json` | Jadwal Vercel Cron (`0 0 * * *` UTC = 07.00 WIB) |
+| `vercel.json` | Jadwal Vercel Cron: pagi `0 0 * * *` UTC (07.00 WIB) dan malam `0 13 * * *` UTC (20.00 WIB) |
+| `assets/brands/` | Logo bank, e-wallet, toko, operator, dan layanan (`brands.json` + file logo) |
+| `scripts/fetch-logos.mjs` | Unduh ulang logo dan perbarui daftar merek di `index.html` |
 | `manifest.webmanifest`, `sw.js`, `icon.svg` | Kebutuhan PWA (install ke home screen, buka offline) |
 
 Tanpa kunci API, chat tetap jalan memakai pengenal transaksi bawaan di browser (mode lokal).
@@ -45,19 +47,53 @@ Kunci API hanya dibaca oleh server. Jangan pernah menaruhnya di `index.html` ata
 ### Kenapa perlu `DEXTER_ACCESS_CODE`?
 URL Vercel bersifat publik. Tanpa kode akses, siapa pun yang tahu URL-nya bisa memakai kuota Claude milikmu. Jika variabel ini diisi, isi kode yang sama di aplikasi lewat **Profil → Kode akses AI**. Kode itu hanya tersimpan di perangkat tersebut.
 
+## Dompet & rekening
+
+- Beranda menampilkan **persebaran uang** di semua akun: rekening bank, e-wallet, dan tunai, lengkap dengan porsi tiap akun.
+- Data contoh: BCA (rekening utama, gaji masuk), SeaBank (tabungan), Tunai, dan GoPay. Akun bisa ditambah, diubah, atau dihapus lewat **Tambah akun** atau dengan mengetuk akunnya.
+- **Kegunaan akun** bisa diatur sendiri (teks bebas atau pilihan cepat: Transaksi harian, Dana darurat, Tabungan, Belanja online, dll.) dan tampil di bawah nama akun. Memilih Tabungan/Dana darurat/Investasi otomatis menandai akun sebagai akun tabungan.
+- **Pindah dana** untuk tarik tunai, top up e-wallet, atau setor ke rekening tabungan. Total uang tidak berubah.
+- Setiap transaksi tercatat di sebuah akun. Dexter mengenali "pakai GoPay", "cash", "top up gopay 100rb", atau "tarik tunai 200rb".
+- "Total saldo" = semua akun. "Siap pakai" = semua akun kecuali akun tabungan; angka ini yang dipakai untuk menghitung "Aman dibelanjakan".
+
+## Logo merek
+
+151 merek terdaftar di `assets/brands/brands.json`: bank, e-wallet, minimarket, kopi, restoran, ojol, transportasi, operator seluler, internet, listrik, kesehatan, dan langganan. Logo otomatis muncul saat deskripsi transaksi atau tagihan menyebut mereknya (mis. "Fore 30rb", "Indomaret"). Merek tanpa file logo tampil sebagai monogram dengan warna merek.
+
+Untuk menambah merek: tambahkan entri di `brands.json` (`k` kunci, `n` nama, `d` domain, `c` warna, `t` jenis, `m` regex pencocokan), lalu jalankan `node scripts/fetch-logos.mjs --only=kunci`. Logo diambil dari ikon resmi situs tiap merek dan tetap milik pemilik mereknya; dipakai hanya untuk identifikasi di aplikasi pribadi ini.
+
+## Interaksi & animasi
+
+- Perpindahan layar memakai View Transitions API: bergeser maju atau mundur sesuai urutan navigasi, dengan cadangan efek muncul berurutan di browser lama.
+- Angka saldo dan statistik berjalan (count-up) dari nilai sebelumnya. Bar progres, ring hari gajian, grafik batang, dan garis tren dianimasikan.
+- Indikator navigasi bawah bergeser mengikuti tab aktif. Posisi scroll tiap layar diingat.
+- Sheet bisa ditutup dengan menggeser ke bawah. Sheet, chatbot, toast, dan layar PIN punya animasi masuk dan keluar.
+- Getaran ringan (haptic) saat mengetuk tombol di perangkat yang mendukung.
+- Semua animasi otomatis mati bila pengguna mengaktifkan "kurangi gerakan" di perangkatnya.
+
 ## Kemampuan Dexter
 
 Dexter berjalan dalam dua mode. Jika `ANTHROPIC_API_KEY` terpasang, pesan dipahami oleh Claude dengan konteks lengkap: transaksi 45 hari terakhir, total per periode dan kategori, siklus lalu, budget, tagihan, tabungan, dan riwayat chat. Tanpa kunci, skill lokal di browser tetap menjawab.
 
 - **Catat:** satu atau beberapa transaksi sekaligus ("Kopi 15rb dan parkir 5rb"), termasuk pemasukan dan tanggal "kemarin".
 - **Analisis:** kategori terboros, total per periode/kategori (hari ini, kemarin, minggu ini/lalu, N hari terakhir, bulan ini/lalu, tahun ini), transaksi terbesar, rata-rata harian, perbandingan dengan siklus lalu, proyeksi sampai gajian, saldo, kapan gajian, rasio tabungan, riwayat.
+- **Baca lampiran (butuh Claude):** kirim foto/screenshot struk, nota belanja, bukti transfer, tagihan, mutasi rekening, atau PDF lewat tombol klip. Dexter membaca toko/penerima, tanggal, dan total, lalu menanyakan apakah dicatat sebagai pengeluaran atau pemasukan. Jenis dan nominal bisa dikoreksi di kartu sebelum disimpan. Foto dikompres di perangkat (maks. 1568px) sebelum dikirim; PDF maks. 3 MB.
 - **Saran:** tips hemat berbasis data, jatah harian aman, dana darurat, alokasi tabungan.
 - **Aksi (selalu dikonfirmasi lewat kartu, bisa diurungkan):** ubah budget, setor ke target tabungan, tandai tagihan lunas, hapus transaksi terakhir.
 - **Shortcut chat:** Makan pagi/siang/sore/malam, Kopi, Transport, dll., plus deskripsi yang sering kamu pakai. Mengetuk shortcut mengisi kolom chat dengan nominal terakhir. Atur lewat chip **Atur shortcut**.
 
+## Pelatih tabungan & pesan motivasi
+
+- **Dana bebas** = gaji − semua budget − setoran tabungan rutin.
+- Saat membuat target baru, Dexter langsung menghitung kelayakannya, lalu menyiapkan **rencana**: berapa setor per bulan, dari mana uangnya (dana bebas, potong budget kategori yang rata-rata belanjanya di bawah budget), kapan tercapai, dan prinsip menabung (bayar diri sendiri dulu di hari gajian, akun terpisah, sisihkan THR/bonus). Rencana bisa diterapkan dengan satu tombol, dan bisa diurungkan.
+- Tombol **Rencana** di setiap kartu target, atau tanya Dexter "gimana cara nabung buat …".
+- Kartu **Kata Dexter** di Beranda berisi pesan motivasi yang realistis dari data: budget jebol, target yang tertinggal (dengan alasan yang kamu tulis, mis. "Katanya mau tampil kece…"), atau dana bebas yang habis ("kerja lebih keras, nanti sisihkan extra").
+
 ## Pengingat email harian
 
-Setiap pukul 07.00 WIB server mengecek tagihan yang jatuh tempo dalam 2 hari dan budget yang mencapai ambang peringatan. Email dikirim hanya jika ada yang perlu diperhatikan.
+- **Pagi 07.00 WIB:** tagihan yang jatuh tempo dalam 2 hari dan budget yang mencapai ambang peringatan.
+- **Malam 20.00 WIB:** pengingat bila hari itu belum ada transaksi yang dicatat.
+- Keduanya menyertakan satu pesan **Kata Dexter** dan tombol untuk membuka aplikasi. Setiap jenis email bisa dimatikan di Profil → Email pengingat.
 
 1. **Resend:** daftar di [resend.com](https://resend.com) memakai email yang akan menerima pengingat, buat API key, lalu isi `RESEND_API_KEY` di Vercel. Tanpa domain sendiri, Resend hanya bisa mengirim ke email pemilik akun Resend.
 2. **Upstash Redis:** buka Vercel → project → **Storage** → **Create Database** → **Upstash (Redis)**, lalu hubungkan ke project. Environment variable-nya terisi otomatis.
@@ -72,12 +108,12 @@ Buka **Profil → Ekspor data** atau ikon unduh di halaman Analitik, pilih perio
 
 ## Foto profil & kunci PIN
 
-- **Foto profil:** ketuk avatar di **Profil**, lalu pilih foto. Foto dipotong persegi, diperkecil ke 256px, dan disimpan di perangkat ini saja.
+- **Foto profil:** ketuk avatar di **Profil**, pilih foto, lalu atur di editor potong: geser posisi, zoom (slider, cubit dua jari, scroll), dan putar 90°, dengan pratinjau ukuran header, profil, dan layar PIN. Posisi bisa diatur ulang kapan saja lewat **Atur posisi foto**. Foto disimpan di perangkat ini saja.
 - **Kunci PIN:** buka **Profil → Keamanan → Kunci aplikasi dengan PIN** dan buat PIN 4 sampai 6 angka. PIN diminta setiap kali tab atau aplikasi dibuka ulang setelah ditutup, dan setelah 5 menit berada di latar belakang. Salah 5 kali akan dijeda 30 detik.
 - PIN disimpan sebagai hash SHA-256 dengan salt di perangkat. Ini kunci layar lokal, bukan akun server. Jika PIN lupa, satu-satunya jalan adalah menghapus data di perangkat tersebut.
 
 ## Catatan
 
-- **Data contoh dan data sendiri.** Saat pertama dibuka, aplikasi menampilkan data contoh dengan tanggal demo 18 November 2026. Untuk memakai data sendiri, ketuk **Pakai data saya** di Beranda, buka **Profil → Mulai dengan data saya**, atau ketik "reset" ke Dexter. Setelah itu aplikasi memakai tanggal hari ini.
+- **Tanggal & data contoh.** Aplikasi selalu memakai tanggal hari ini di perangkat, dan otomatis berganti saat lewat tengah malam. Data contoh digeser relatif ke hari ini agar selalu tampil di tengah siklus gaji. Untuk memakai data sendiri, ketuk **Pakai data saya** di Beranda, buka **Profil → Mulai dengan data saya**, atau ketik "reset" ke Dexter.
 - **Penyimpanan data.** Data disimpan di localStorage browser, jadi belum tersinkron antar perangkat. Tahap berikutnya adalah menambahkan database dan login.
 - **Biaya.** Setiap pesan chat memanggil Claude dengan effort `low` dan `max_tokens` 2048. Pantau penggunaannya di console.anthropic.com.

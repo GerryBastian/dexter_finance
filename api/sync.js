@@ -14,7 +14,7 @@ export default async function handler(req, res) {
   if (!EMAIL_RE.test(profile.email)) return res.status(400).json({ error: "invalid_email" });
 
   const prev = (await redis.get(profileKey(profile.email))) || {};
-  await redis.set(profileKey(profile.email), { ...profile, lastSent: prev.lastSent || null, updatedAt: new Date().toISOString() });
+  await redis.set(profileKey(profile.email), { ...profile, lastSent: prev.lastSent || null, lastEvening: prev.lastEvening || null, updatedAt: new Date().toISOString() });
   if (profile.enabled) await redis.sadd(PROFILES, profile.email);
   else await redis.srem(PROFILES, profile.email);
   return res.status(200).json({ ok: true });

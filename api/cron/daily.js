@@ -15,7 +15,7 @@ export default async function handler(req, res) {
   const report = [];
   for (const email of emails) {
     const p = await redis.get(profileKey(email));
-    if (!p?.enabled || p.lastSent === today) { report.push({ email, skipped: true }); continue; }
+    if (!p?.enabled || p.morning === false || p.lastSent === today) { report.push({ email, skipped: true }); continue; }
     const items = buildDigest(p, today);
     if (!items.length) { report.push({ email, items: 0 }); continue; }
     try {

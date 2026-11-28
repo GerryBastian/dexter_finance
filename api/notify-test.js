@@ -1,6 +1,6 @@
 // POST /api/notify-test — kirim email uji berisi pengingat yang berlaku hari ini.
 import { checkAccess, emailConfigured, sendEmail, cleanProfile, EMAIL_RE } from "../lib/server.js";
-import { buildDigest, renderEmail, jakartaToday } from "../lib/digest.js";
+import { buildDigest, renderEmail, renderEvening, jakartaToday } from "../lib/digest.js";
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -16,7 +16,8 @@ export default async function handler(req, res) {
   const today = jakartaToday();
   const items = buildDigest(profile, today);
   try {
-    await sendEmail(profile.email, renderEmail(profile, items, today, { test: true }));
+    const evening = req.body?.kind === "evening";
+    await sendEmail(profile.email, evening ? renderEvening(profile, today) : renderEmail(profile, items, today, { test: true }));
     return res.status(200).json({ ok: true, items: items.length });
   } catch (error) {
     console.error("Gagal kirim email uji:", error.message);
