@@ -1,4 +1,7 @@
 {
+  "functions": {
+    "api/chat.js": { "maxDuration": 60 }
+  },
   "crons": [
     { "path": "/api/cron/daily", "schedule": "0 0 * * *" },
     { "path": "/api/cron/evening", "schedule": "0 13 * * *" }

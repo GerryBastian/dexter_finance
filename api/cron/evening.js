@@ -1,5 +1,5 @@
 // GET /api/cron/evening — dipanggil Vercel Cron tiap hari 13.00 UTC (20.00 WIB).
-// Mengirim pengingat bila hari ini belum ada transaksi yang dicatat.
+// Mengirim pengingat bila hari ini belum ada catatan, atau belanja hari ini melewati jatah harian.
 import { getRedis, emailConfigured, sendEmail, profileKey, PROFILES } from "../../lib/server.js";
 import { renderEvening, jakartaToday } from "../../lib/digest.js";
 
@@ -17,7 +17,8 @@ export default async function handler(req, res) {
   for (const email of emails) {
     const p = await redis.get(profileKey(email));
     if (!p?.enabled || p.evening === false || p.lastEvening === today) { report.push({ email, skipped: true }); continue; }
-    if (p.lastTxDate === today) { report.push({ email, logged: true }); continue; }
+    const over = p.today?.date === today && p.today.spent > p.today.allowance;
+    if (p.lastTxDate === today && !over) { report.push({ email, logged: true }); continue; }
     try {
       await sendEmail(email, renderEvening(p, today));
       await redis.set(profileKey(email), { ...p, lastEvening: today });

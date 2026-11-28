@@ -14,7 +14,7 @@
 | `vercel.json` | Jadwal Vercel Cron: pagi `0 0 * * *` UTC (07.00 WIB) dan malam `0 13 * * *` UTC (20.00 WIB) |
 | `assets/brands/` | Logo bank, e-wallet, toko, operator, dan layanan (`brands.json` + file logo) |
 | `scripts/fetch-logos.mjs` | Unduh ulang logo dan perbarui daftar merek di `index.html` |
-| `manifest.webmanifest`, `sw.js`, `icon.svg` | Kebutuhan PWA (install ke home screen, buka offline) |
+| `manifest.webmanifest`, `sw.js`, `icon.svg`, `icons/` | Kebutuhan PWA: ikon aplikasi (sumber `icons/icon-source.svg`, PNG 180/192/512/1024 untuk iPhone & Android), install ke home screen, buka offline |
 
 Tanpa kunci API, chat tetap jalan memakai pengenal transaksi bawaan di browser (mode lokal).
 
@@ -82,6 +82,14 @@ Dexter berjalan dalam dua mode. Jika `ANTHROPIC_API_KEY` terpasang, pesan dipaha
 - **Aksi (selalu dikonfirmasi lewat kartu, bisa diurungkan):** ubah budget, setor ke target tabungan, tandai tagihan lunas, hapus transaksi terakhir.
 - **Shortcut chat:** Makan pagi/siang/sore/malam, Kopi, Transport, dll., plus deskripsi yang sering kamu pakai. Mengetuk shortcut mengisi kolom chat dengan nominal terakhir. Atur lewat chip **Atur shortcut**.
 
+## Dexter mengawasi & belajar dari datamu
+
+- **Jatah harian:** begitu belanja fleksibel hari ini melewati jatah harian (dan sekali lagi saat 150%), Dexter memberi peringatan berisi tabel belanja hari ini dan langkah pengendalian. Email malam juga mengingatkan bila hari itu lewat jatah.
+- **Kategori terboros:** selain angka, Dexter memberi strategi menyeimbangkan: batas per minggu sampai gajian, kebiasaan yang perlu diubah, dan tabel **geser budget** dari kategori yang masih longgar. Penyesuaian bisa diterapkan dengan satu tombol.
+- **Rapor bulanan:** sejak memakai data sendiri, Dexter mengumpulkan data satu siklus gaji ("Dexter sedang belajar" di Analitik). Setiap awal siklus baru, rapor bulan lalu muncul di chat dan Analitik: realisasi vs budget, merek yang paling sering, pola akhir pekan vs hari kerja, dan **budget realistis** yang bisa diterapkan.
+- **Cek sebelum membeli:** tanya "mau beli jam tangan 500rb" atau "boleh liburan 3jt?". Dexter memberi vonis (Aman / Pikir dulu / Jangan dulu), tabel dampak ke uang aman dan jatah harian, lalu rem psikologis: aturan tunda 72 jam, harga dalam jam kerja, biaya per pemakaian, dampak ke target tabungan. Bisa ditunda ke **Daftar keinginan** (Dexter menanyakan lagi 3 hari kemudian) atau dijadikan target tabungan.
+- **Jawaban rapi:** angka disajikan dalam tabel. Jawaban Claude memakai markdown ringan (tabel, daftar, tebal) yang ditampilkan aman di chat.
+
 ## Pelatih tabungan & pesan motivasi
 
 - **Dana bebas** = gaji − semua budget − setoran tabungan rutin.
@@ -111,6 +119,12 @@ Buka **Profil → Ekspor data** atau ikon unduh di halaman Analitik, pilih perio
 - **Foto profil:** ketuk avatar di **Profil**, pilih foto, lalu atur di editor potong: geser posisi, zoom (slider, cubit dua jari, scroll), dan putar 90°, dengan pratinjau ukuran header, profil, dan layar PIN. Posisi bisa diatur ulang kapan saja lewat **Atur posisi foto**. Foto disimpan di perangkat ini saja.
 - **Kunci PIN:** buka **Profil → Keamanan → Kunci aplikasi dengan PIN** dan buat PIN 4 sampai 6 angka. PIN diminta setiap kali tab atau aplikasi dibuka ulang setelah ditutup, dan setelah 5 menit berada di latar belakang. Salah 5 kali akan dijeda 30 detik.
 - PIN disimpan sebagai hash SHA-256 dengan salt di perangkat. Ini kunci layar lokal, bukan akun server. Jika PIN lupa, satu-satunya jalan adalah menghapus data di perangkat tersebut.
+
+## Kalau Dexter belum bisa membaca gambar
+
+1. Pastikan header chat bertuliskan **Online · didukung Claude**. Jika "Mode lokal", `ANTHROPIC_API_KEY` belum terbaca; redeploy setelah mengisinya.
+2. Fungsi `api/chat.js` diberi waktu maksimal 60 detik (`vercel.json`), karena membaca foto lebih lama dari pesan teks.
+3. Jika tetap gagal, chat kini menampilkan penyebabnya (mis. kode error dari server). Kirimkan pesan itu untuk ditelusuri, atau cek Vercel → Logs untuk `/api/chat`.
 
 ## Catatan
 
