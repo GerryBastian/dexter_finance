@@ -295,7 +295,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
 @keyframes bl{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 
-.composer{position:sticky;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:15;background:var(--bg);margin:0 calc(-1 * var(--gr)) 0 calc(-1 * var(--gl));padding:8px var(--gr) 10px var(--gl);display:grid;gap:10px;border-top:1px solid var(--line)}
+.composer{display:grid;gap:10px}
 .composer-row{display:grid;grid-template-columns:44px 1fr;gap:8px;align-items:center}
 .composer-in{position:relative}
 .composer-in .input{border-radius:var(--r-pill);padding-right:56px;min-height:50px}
@@ -303,7 +303,6 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .send[disabled]{background:var(--navy-tint-2);color:#fff;cursor:not-allowed}
 .send .lucide{width:18px;height:18px}
 .attach{cursor:pointer}
-.chat-side{display:none}
 
 /* ---------- Transactions ---------- */
 .sum2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -315,7 +314,7 @@ select.input{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xml
 .m-in .lucide{color:var(--success)}
 .m-out .lucide{color:var(--danger)}
 .filters{display:grid;gap:12px}
-.fab{position:fixed;right:calc(var(--gr) + 4px);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 16px);z-index:35;width:60px;height:60px;border-radius:20px;background:var(--lime);color:var(--navy-2);display:grid;place-items:center;box-shadow:0 10px 24px rgba(16,16,109,.25);transition:transform .15s}
+.fab{position:fixed;right:calc(var(--gr) + 4px);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 88px);z-index:35;width:60px;height:60px;border-radius:20px;background:var(--lime);color:var(--navy-2);display:grid;place-items:center;box-shadow:0 10px 24px rgba(16,16,109,.25);transition:transform .15s}
 .fab:hover{transform:translateY(-2px)}
 .fab .lucide{width:26px;height:26px;stroke-width:2.2}
 
@@ -545,14 +544,10 @@ input[type=range]{width:100%;accent-color:var(--navy);height:32px}
   .home-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
   .home-top{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;grid-column:1/-1}
   .bal-amount{font-size:48px}
-  .chat-grid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:32px;align-items:start}
-  .chat-col{max-width:760px;width:100%;justify-self:center}
-  .chat-side{display:grid;gap:16px;position:sticky;top:96px}
-  .composer{bottom:0;margin:0;padding:12px 0 20px;border:0}
   .tx-layout{display:grid;grid-template-columns:340px minmax(0,1fr);gap:28px;align-items:start}
   .tx-aside{position:sticky;top:96px}
   .chip-row{flex-wrap:wrap;margin:0;padding:0;overflow:visible}
-  .fab{right:40px;bottom:32px}
+  .fab{right:40px;bottom:104px}
   .toast{bottom:28px}
   .b-layout{display:grid;grid-template-columns:420px minmax(0,1fr);gap:28px;align-items:start}
   .band{margin:0;border-radius:var(--r-lg);padding:8px 20px 96px}
@@ -570,7 +565,45 @@ input[type=range]{width:100%;accent-color:var(--navy);height:32px}
   .sheet-grab{display:none}
 }
 .d-head{display:none;justify-content:space-between;align-items:center;gap:16px}
-.tx-layout,.b-layout,.chat-grid{display:grid;gap:16px;min-width:0}
+.demo-bar{display:flex;align-items:center;gap:10px;background:var(--navy-tint);color:var(--navy);border-radius:16px;padding:8px 8px 8px 14px;margin-top:12px}
+.demo-bar p{flex:1;font-size:14px;color:var(--ink);min-width:0}
+.setup-h{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);padding-top:8px;border-top:1px solid var(--line)}
+.bill-ed{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 64px;gap:8px}
+.bill-ed .money .input{padding-left:40px}
+.bill-ed .input{padding:0 12px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;cursor:pointer}
+.check input{width:20px;height:20px;accent-color:var(--navy);margin-top:1px;flex:none}
+.setup-total{font-size:13px;color:var(--ink-2);background:var(--bg);border-radius:12px;padding:10px 12px}
+.setup-total.over{color:#8E2E2E;background:var(--danger-tint)}
+.tx-layout,.b-layout{display:grid;gap:16px;min-width:0}
+/* Chatbot Dexter: tombol mengambang + panel (layar penuh di mobile, jendela di desktop) */
+.cb-launch{position:fixed;right:calc(var(--gr) + 4px);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 16px);z-index:45;height:60px;min-width:60px;border-radius:30px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 17px;box-shadow:0 12px 28px rgba(8,11,143,.35);transition:transform .15s}
+.cb-launch:hover{transform:translateY(-2px)}
+.cb-launch-t{display:none;font-weight:600;font-size:15px}
+.chatbot{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.chatbot[hidden]{display:none!important}
+.cb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--navy);color:#fff;padding:10px var(--gr) 10px var(--gl);flex:none}
+.cb-head .chat-who{justify-content:flex-start}
+.cb-head .dex-av{background:rgba(255,255,255,.12)}
+.cb-head .who-t span{color:#8CE6BC}
+.cb-head .who-t span.local{color:#F6D28B}
+.cb-head-a{display:flex;gap:2px}
+.cb-head .icon-btn{color:#fff}
+.cb-head .icon-btn:hover{background:rgba(255,255,255,.1)}
+.cb-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px var(--gr) 8px var(--gl);min-height:0}
+.chatbot .composer{flex:none;background:var(--surface);border-top:1px solid var(--line);padding:10px var(--gr) calc(10px + env(safe-area-inset-bottom,0px)) var(--gl)}
+.chatbot .chip-row{flex-wrap:nowrap;overflow-x:auto}
+body.cb-open{overflow:hidden}
+body.cb-open .cb-launch{display:none}
+body.cb-open .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
+@media (min-width:1024px){
+  .cb-launch{right:32px;bottom:28px}
+  .cb-launch-t{display:inline}
+  .chatbot{inset:auto 32px 28px auto;width:400px;height:min(680px, calc(100vh - 56px));border-radius:24px;overflow:hidden;box-shadow:0 24px 60px rgba(16,16,109,.28);border:1px solid var(--line);padding-top:0}
+  .chatbot .chip-row{margin:0;padding:0}
+  body.cb-open{overflow:auto}
+  body.cb-open .toast{bottom:28px;left:calc(50% + 130px)}
+}
 @media (min-width:1024px){.home-greet-m{display:none}.tx-layout,.b-layout{gap:28px}}
 </style>
 </head><!--strip-->
@@ -592,31 +625,6 @@ input[type=range]{width:100%;accent-color:var(--navy);height:32px}
 
   <main class="main" id="main">
     <section class="screen" id="s-home" data-screen="home"></section>
-    <section class="screen" id="s-chat" data-screen="chat" hidden>
-      <header class="topbar"><div class="topbar-in">
-        <span></span>
-        <div class="chat-who" id="chatWho"></div>
-        <button class="icon-btn" data-act="history" aria-label="Riwayat percakapan"><i data-lucide="history"></i></button>
-      </div></header>
-      <div class="chat-grid">
-        <div class="chat-col">
-          <div class="log" id="chatLog" aria-live="polite"></div>
-          <div class="composer">
-            <div class="chip-row" id="chatChips"></div>
-            <form class="composer-row" data-form="chat" autocomplete="off">
-              <label class="icon-btn boxed attach" for="chatFile" aria-label="Lampirkan struk"><i data-lucide="paperclip"></i></label>
-              <input type="file" id="chatFile" accept="image/*,application/pdf" hidden>
-              <div class="composer-in">
-                <label class="sr" for="chatInput">Pesan untuk Dexter</label>
-                <input class="input" id="chatInput" placeholder="Ketik transaksi, misal “Kopi 15rb”" enterkeyhint="send">
-                <button class="send" id="sendBtn" type="submit" aria-label="Kirim" disabled><i data-lucide="send-horizontal"></i></button>
-              </div>
-            </form>
-          </div>
-        </div>
-        <aside class="chat-side" id="chatSide"></aside>
-      </div>
-    </section>
     <section class="screen" id="s-transaksi" data-screen="transaksi" hidden></section>
     <section class="screen" id="s-budget" data-screen="budget" hidden></section>
     <section class="screen" id="s-analitik" data-screen="analitik" hidden></section>
@@ -627,6 +635,30 @@ input[type=range]{width:100%;accent-color:var(--navy);height:32px}
 
   <nav class="bottom-nav" aria-label="Navigasi bawah"><ul id="bNav"></ul></nav>
 </div>
+
+<button class="cb-launch" id="cbLaunch" data-act="openChat" aria-label="Buka chat Dexter AI" aria-expanded="false" aria-controls="chatbot"><svg width="26" height="26" aria-hidden="true"><use href="#spark"/></svg><span class="cb-launch-t">Tanya Dexter</span></button>
+<section class="chatbot" id="chatbot" role="dialog" aria-label="Chat Dexter AI" hidden>
+  <header class="cb-head">
+    <div class="chat-who" id="chatWho"></div>
+    <div class="cb-head-a">
+      <button class="icon-btn" data-act="history" aria-label="Riwayat percakapan"><i data-lucide="history"></i></button>
+      <button class="icon-btn" data-act="closeChat" aria-label="Tutup chat"><i data-lucide="x"></i></button>
+    </div>
+  </header>
+  <div class="cb-body" id="cbBody"><div class="log" id="chatLog" aria-live="polite"></div></div>
+  <div class="composer">
+    <div class="chip-row" id="chatChips"></div>
+    <form class="composer-row" data-form="chat" autocomplete="off">
+      <label class="icon-btn boxed attach" for="chatFile" aria-label="Lampirkan struk"><i data-lucide="paperclip"></i></label>
+      <input type="file" id="chatFile" accept="image/*,application/pdf" hidden>
+      <div class="composer-in">
+        <label class="sr" for="chatInput">Pesan untuk Dexter</label>
+        <input class="input" id="chatInput" placeholder="Ketik transaksi, misal “Kopi 15rb”" enterkeyhint="send">
+        <button class="send" id="sendBtn" type="submit" aria-label="Kirim" disabled><i data-lucide="send-horizontal"></i></button>
+      </div>
+    </form>
+  </div>
+</section>
 <div id="sheetRoot"></div>
 <div id="toastRoot" aria-live="polite"></div>
 
@@ -639,7 +671,8 @@ input[type=range]{width:100%;accent-color:var(--navy);height:32px}
    dikirim ke backend (POST /api/chat) yang memegang kunci API; tanpa server,
    parser lokal di bawah dipakai sebagai cadangan.
    ===================================================================== */
-const TODAY_ISO = '2026-11-18'; // jam demo: pertengahan siklus gaji agar semua data terlihat
+const DEMO_DATE = '2026-11-18'; // tanggal untuk data contoh: pertengahan siklus gaji agar semua data terlihat
+let TODAY_ISO = DEMO_DATE;
 const KEY = 'dexter-finance-v1';
 
 /* ---------- Utilities ---------- */
@@ -650,7 +683,9 @@ const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`
 const pISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(y, m-1, d); };
 const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
 const dayDiff = (a, b) => Math.round((b - a) / 864e5);
-const TODAY = pISO(TODAY_ISO);
+let TODAY = pISO(TODAY_ISO);
+// Data contoh memakai tanggal demo; data milik pengguna memakai tanggal hari ini.
+function setToday() { TODAY_ISO = S.demo === false ? iso(new Date()) : DEMO_DATE; TODAY = pISO(TODAY_ISO); }
 const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 const BLN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
@@ -771,7 +806,7 @@ function seed() {
   ];
   const d = (type, amount, cat, desc, date) => ({type, amount, cat, desc, date});
   return {
-    v: 1, name: 'Gerry', payday: 28, opening: 1180000, hidden: false,
+    v: 1, demo: true, name: 'Gerry', salary: 6000000, payday: 28, opening: 1180000, hidden: false,
     budgets: {makanan:1575000, kopi:250000, transportasi:350000, hunian:1800000, utilitas:230000, belanja:200000, hiburan:150000, keluarga:500000, kesehatan:100000, lainnya:100000},
     tx,
     bills: [
@@ -788,12 +823,12 @@ function seed() {
       {id:'pensiun', name:'Dana Pensiun', icon:'sprout', target:500000000, saved:3950000, monthly:0, by:'2056-12', kind:'Jangka panjang'},
     ],
     threads: [
-      {id:'t1', title:'Catatan hari ini', date:TODAY_ISO, msgs:[
+      {id:'t1', title:'Catatan hari ini', date:DEMO_DATE, msgs:[
         {role:'ai', kind:'text', time:'08:02', text:'Halo Gerry, aku Dexter. Ceritakan transaksimu seperti ngobrol biasa. Aku catat nominal, kategori, dan tanggalnya.', sugg:true},
         {role:'me', time:'08:05', text:'Kopi 15rb'},
-        {role:'ai', kind:'tx', time:'08:05', status:'confirmed', txId:'c1', lead:'Pengeluaran kopi berhasil dikenali.', draft:d('expense',15000,'kopi','Kopi',TODAY_ISO)},
+        {role:'ai', kind:'tx', time:'08:05', status:'confirmed', txId:'c1', lead:'Pengeluaran kopi berhasil dikenali.', draft:d('expense',15000,'kopi','Kopi',DEMO_DATE)},
         {role:'me', time:'12:41', text:'Beli makan siang 9000'},
-        {role:'ai', kind:'tx', time:'12:41', status:'confirmed', txId:'c2', lead:'Pengeluaran makan siang berhasil dikenali.', draft:d('expense',9000,'makanan','Makan siang',TODAY_ISO)},
+        {role:'ai', kind:'tx', time:'12:41', status:'confirmed', txId:'c2', lead:'Pengeluaran makan siang berhasil dikenali.', draft:d('expense',9000,'makanan','Makan siang',DEMO_DATE)},
         {role:'ai', kind:'insight', time:'12:41', key:'kopi'},
       ]},
       {id:'t2', title:'Ringkasan minggu lalu', date:'2026-11-16', msgs:[
@@ -806,7 +841,7 @@ function seed() {
       ]},
     ],
     activeThread: 't1',
-    settings: {accessCode:'', confirmBeforeSave:true, notifBills:true, notifBudget:true, warnAt:85, rollover:false, pin:true, hideOnOpen:false, webhook:false, method:'zero'},
+    settings: {accessCode:'', notifEmail:'', emailOn:false, confirmBeforeSave:true, notifBills:true, notifBudget:true, warnAt:85, rollover:false, pin:true, hideOnOpen:false, webhook:false, method:'zero'},
   };
 }
 
@@ -823,7 +858,14 @@ let S;
 try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) { S = null; }
 if (!S || S.v !== 1) S = seed();
 if (S.settings.hideOnOpen) S.hidden = true;
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+if (S.salary == null) S.salary = 6000000;
+setToday();
+let syncT;
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  // Ringkasan untuk pengingat email ikut diperbarui setiap data berubah.
+  if (S.settings.emailOn && /^https?:$/.test(location.protocol)) { clearTimeout(syncT); syncT = setTimeout(() => syncNow(), 2000); }
+}
 
 const UI = {route:null, prev:null, q:'', fRange:'cycle', fCat:'all', fType:'all', bOff:0, selDay:TODAY_ISO, anaRange:6, typing:false, testing:null, bank:null, animGoal:null, ai:{state:'unknown'}};
 
@@ -843,7 +885,7 @@ function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let
 
 function stats(off = 0) {
   const c = cycle(off);
-  const h = off < 0 ? HIST[-off - 1] : null;
+  const h = off < 0 && S.demo !== false ? HIST[-off - 1] : null;
   const byCat = Object.fromEntries(EXP_CATS.map(k => [k, 0]));
   const daily = Array(c.days).fill(0), dailyFlex = Array(c.days).fill(0);
   let income = 0, expense = 0, saving = 0, list = [];
@@ -985,34 +1027,37 @@ function answerQuestion(text) {
 }
 
 /* ---------- Routing ---------- */
-const ROUTES = ['home','chat','transaksi','budget','analitik','tabungan','profil','sistem'];
+const ROUTES = ['home','transaksi','budget','analitik','tabungan','profil','sistem'];
 const NAV = [
   {r:'home', label:'Beranda', icon:'house'},
-  {r:'chat', label:'Dexter', icon:'sparkles', ai:true},
   {r:'transaksi', label:'Transaksi', icon:'receipt-text'},
   {r:'budget', label:'Budget', icon:'calendar-range'},
+  {r:'tabungan', label:'Tabungan', icon:'piggy-bank'},
   {r:'profil', label:'Profil', icon:'circle-user-round'},
 ];
-const NAV_PARENT = {analitik:'home', tabungan:'home', sistem:'profil'};
-function go(r) { if (location.hash.slice(1) === r) route(); else location.hash = r; }
+const NAV_PARENT = {analitik:'home', sistem:'profil'};
+function go(r) { if (r === 'chat') return openChat(); if (location.hash.slice(1) === r) route(); else location.hash = r; }
 function route() {
-  let r = location.hash.slice(1); if (!ROUTES.includes(r)) r = 'home';
+  let r = location.hash.slice(1);
+  if (r === 'chat') { openChat(); r = UI.route || 'home'; }
+  if (!ROUTES.includes(r)) r = 'home';
   if (r !== UI.route) UI.prev = UI.route;
   UI.route = r;
   document.querySelectorAll('[data-screen]').forEach(s => s.hidden = s.dataset.screen !== r);
   renderNav(); render();
-  if (r === 'chat') scrollChat(false); else window.scrollTo(0, 0);
+  window.scrollTo(0, 0);
 }
 function renderNav() {
   const active = NAV_PARENT[UI.route] || UI.route;
   $('#bNav').innerHTML = NAV.map(n => `<li><button class="nav-item ${n.ai ? 'ai' : ''}" data-go="${n.r}" ${active === n.r ? 'aria-current="page"' : ''}><span class="nav-ic">${n.ai ? '<svg width="20" height="20"><use href="#spark"/></svg>' : ic(n.icon)}</span>${n.label}</button></li>`).join('');
-  const sb = [...NAV.slice(0, 4), {r:'analitik', label:'Analitik', icon:'chart-no-axes-column'}, {r:'tabungan', label:'Tabungan & Target', icon:'piggy-bank'}, NAV[4]];
-  $('#sbNav').innerHTML = sb.map(n => `<button class="sb-item" data-go="${n.r}" ${UI.route === n.r ? 'aria-current="page"' : ''}>${ic(n.icon)}${n.r === 'chat' ? 'Dexter AI<span class="tag">AI</span>' : n.label}</button>`).join('') +
+  const sb = [...NAV.slice(0, 3), {r:'tabungan', label:'Tabungan & Target', icon:'piggy-bank'}, {r:'analitik', label:'Analitik', icon:'chart-no-axes-column'}, NAV[4]];
+  $('#sbNav').innerHTML = sb.map(n => `<button class="sb-item" data-go="${n.r}" ${UI.route === n.r ? 'aria-current="page"' : ''}>${ic(n.icon)}${n.label}</button>`).join('') +
+    `<button class="sb-item" data-act="openChat">${ic('sparkles')}Dexter AI<span class="tag">AI</span></button>` +
     `<p>Untuk tim</p><button class="sb-item" data-go="sistem" ${UI.route === 'sistem' ? 'aria-current="page"' : ''}>${ic('palette')}Sistem desain</button>`;
   $('#sbName').textContent = S.name; $('#sbAvatar').textContent = S.name.charAt(0).toUpperCase();
 }
 function render() {
-  ({home:renderHome, chat:renderChat, transaksi:renderTx, budget:renderBudget, analitik:renderAna, tabungan:renderGoals, profil:renderProfile, sistem:renderDS})[UI.route]();
+  ({home:renderHome, transaksi:renderTx, budget:renderBudget, analitik:renderAna, tabungan:renderGoals, profil:renderProfile, sistem:renderDS})[UI.route]();
   icons();
 }
 function icons() { if (window.lucide) lucide.createIcons({icons: lucide.icons, attrs: {'stroke-width': 1.75}}); }
@@ -1062,6 +1107,7 @@ function renderHome() {
   </header>
   <div class="d-head"><div class="greet"><p>${fmtD(TODAY, 'long')}</p><h1>${greeting()}, ${esc(S.name)}.</h1></div><div class="head-actions">${bellBtn}<button class="avatar" data-go="profil" aria-label="Profil">${esc(S.name.charAt(0).toUpperCase())}</button></div></div>
   <div class="greet home-greet-m"><p>${fmtD(TODAY, 'long')}</p><h1>${greeting()}, ${esc(S.name)}.</h1></div>
+  ${S.demo !== false ? `<div class="demo-bar">${ic('flask-conical')}<p>Kamu sedang melihat <b>data contoh</b>.</p><button class="btn btn-lime btn-sm" data-act="setup">Pakai data saya</button></div>` : ''}
   <div class="home-grid stack" style="margin-top:12px">
     <div class="home-top stack">
       <section class="balance" aria-label="Saldo">
@@ -1143,11 +1189,17 @@ function renderChat() {
   $('#chatWho').innerHTML = `<span class="dex-av"><svg><use href="#spark"/></svg></span><div class="who-t"><b>Dexter</b>${UI.ai.state === 'ready' ? '<span>Online · didukung Claude</span>' : '<span class="local">Mode lokal · AI belum terhubung</span>'}</div>`;
   $('#chatChips').innerHTML = CHIPS.map(c => `<button class="chip" type="button" data-act="chip" data-t="${esc(c)}">${esc(c)}</button>`).join('');
   renderLog();
-  const s = safeToSpend();
-  $('#chatSide').innerHTML = `
-    <section class="safe" style="grid-template-columns:1fr"><div><span class="lbl">${ic('shield-check')}Aman dibelanjakan</span><p class="safe-amt num">${money(s.safe)}</p><p class="safe-sub">${rp(s.daily)} per hari · ${s.daysLeft} hari lagi gajian</p></div></section>
-    <section class="card"><h2 class="sec-title" style="margin-bottom:10px">Coba tanyakan</h2><div class="sugg">${['Sisa budget kopi?', 'Tagihan apa saja minggu ini?', 'Ringkasan bulan ini'].map(q => `<button data-act="chip" data-t="${q}">${q}</button>`).join('')}</div></section>
-    <section class="card"><div class="insight-h" style="color:var(--ink)">${ic('lock')}Privasi</div><p class="small muted" style="margin-top:6px">Pesan diproses oleh penyedia AI melalui server Dexter. Kunci API tidak pernah ada di perangkatmu.</p></section>`;
+}
+function openChat() {
+  UI.chatOpen = true;
+  $('#chatbot').hidden = false; document.body.classList.add('cb-open'); $('#cbLaunch').setAttribute('aria-expanded', 'true');
+  renderChat(); scrollChat(false);
+  if (matchMedia('(min-width:1024px)').matches) $('#chatInput').focus({preventScroll: true});
+}
+function closeChat() {
+  UI.chatOpen = false;
+  $('#chatbot').hidden = true; document.body.classList.remove('cb-open'); $('#cbLaunch').setAttribute('aria-expanded', 'false');
+  $('#cbLaunch').focus({preventScroll: true});
 }
 function renderLog() {
   const th = thread();
@@ -1165,6 +1217,7 @@ function msgHTML(m, i) {
   let body = '';
   if (m.kind === 'text') body = `<div class="bubble">${esc(m.text)}</div>${m.sugg ? `<div class="sugg">${['Beli makan siang 9000', 'Gajian 6 juta', 'Berapa yang aman dibelanjakan?'].map(q => `<button data-act="chip" data-t="${q}">${q}</button>`).join('')}</div>` : ''}`;
   else if (m.kind === 'error') body = `<div class="bubble err">${esc(m.text)}</div>`;
+  else if (m.kind === 'setup') body = `<div class="bubble">Siap. Aku akan mengganti data contoh dengan datamu sendiri. Isi gaji, tanggal gajian, saldo, budget, dan tagihan rutinmu di formulir ini, lalu aplikasi memakai tanggal hari ini.</div><div class="sugg"><button data-act="setup">Buka pengaturan data</button></div>`;
   else if (m.kind === 'insight') body = insightHTML(m);
   else if (m.kind === 'tx') body = `<div class="bubble">${esc(m.lead)}</div>${txCardHTML(m, i)}`;
   return `<div class="msg ai">${av}<div class="msg-body">${body}<span class="msg-time">${m.time}${m.ai ? ' · Claude' : ''}</span></div></div>`;
@@ -1199,7 +1252,7 @@ function txCardHTML(m, i) {
     ${st === 'undone' ? `<button class="btn btn-ghost btn-sm" data-act="confirmTx" data-m="${i}">Catat lagi</button>` : ''}
   </div>`;
 }
-function scrollChat(smooth = true) { requestAnimationFrame(() => window.scrollTo({top: document.documentElement.scrollHeight, behavior: smooth ? 'smooth' : 'auto'})); }
+function scrollChat(smooth = true) { const b = $('#cbBody'); requestAnimationFrame(() => b.scrollTo({top: b.scrollHeight, behavior: smooth ? 'smooth' : 'auto'})); }
 
 /* ---------- Server AI (Vercel /api) ---------- */
 const ONLINE = /^https?:$/.test(location.protocol);
@@ -1210,7 +1263,7 @@ async function checkHealth() {
     const r = await fetch('/api/health', {cache:'no-store'});
     if (!r.ok) throw new Error(r.status);
     const j = await r.json();
-    UI.ai = {state: j.configured ? 'ready' : 'nokey', model: j.model, code: j.accessCodeRequired, ms: Math.round(performance.now() - t0)};
+    UI.ai = {state: j.configured ? 'ready' : 'nokey', model: j.model, code: j.accessCodeRequired, email: j.email, storage: j.storage, ms: Math.round(performance.now() - t0)};
   } catch (e) { UI.ai = {state:'offline'}; }
   return UI.ai;
 }
@@ -1260,6 +1313,11 @@ async function sendChat(text) {
   $('#chatInput').value = '';
   UI.typing = true; renderLog(); scrollChat();
   const started = Date.now();
+  if (/^\s*(reset( data)?|mulai (dari nol|baru)|(pakai|ganti ke|gunakan|isi) data (saya|sendiri|asli|ku)|hapus data (contoh|demo))\b/i.test(text) && !parseAmount(text.toLowerCase())) {
+    await new Promise(r => setTimeout(r, 600));
+    UI.typing = false; th.msgs.push({role:'ai', kind:'setup', time: nowTime()});
+    save(); renderLog(); scrollChat(); return;
+  }
   const ai = UI.ai.state === 'ready' ? await askServer(text) : null;
   await new Promise(r => setTimeout(r, Math.max(0, 650 - (Date.now() - started))));
   UI.typing = false;
@@ -1276,7 +1334,7 @@ async function sendChat(text) {
       th.msgs.push(a ? {role:'ai', time: nowTime(), ...a} : {role:'ai', kind:'error', time: nowTime(), text:'Aku belum menemukan nominal di pesan itu. Coba tulis seperti “Kopi 15rb”, “Gajian 6 juta”, atau tanya “sisa budget kopi?”.'});
     }
   }
-  save(); renderLog(); scrollChat();
+  save(); renderLog(); scrollChat(); render();
 }
 function confirmMsg(i, silent) {
   const m = thread().msgs[i]; const d = m.draft;
@@ -1289,7 +1347,8 @@ function confirmMsg(i, silent) {
 function undoMsg(i) {
   const m = thread().msgs[i]; if (m.status !== 'confirmed') return;
   removeTx(m.txId); m.status = 'undone'; save();
-  if (UI.route === 'chat') renderLog(); else render();
+  if (UI.chatOpen) renderLog();
+  render();
   toast('Transaksi dibatalkan');
 }
 function removeTx(id) {
@@ -1444,7 +1503,7 @@ function renderBudget() {
       <section class="card">
         <div class="sec-head"><h2 class="sec-title">Alokasi tabungan</h2><button class="sec-link" data-go="tabungan">Target${ic('chevron-right')}</button></div>
         ${S.goals.filter(g => g.monthly).map(g => `<div class="bill"><span class="tx-ic save">${ic(g.icon)}</span><div class="tx-main"><span class="tx-desc">${g.name}</span><span class="tx-meta">Disetor tiap gajian</span></div><span class="num" style="font-weight:600">${money(g.monthly)}</span></div>`).join('')}
-        <p class="caption" style="margin-top:8px">Budget pengeluaran ${rp(total)} + tabungan ${rp(sum(S.goals.map(g => g.monthly)))} = ${rp(total + sum(S.goals.map(g => g.monthly)))} dari gaji ${rp(6000000)}.</p>
+        <p class="caption" style="margin-top:8px">Budget pengeluaran ${rp(total)} + tabungan ${rp(sum(S.goals.map(g => g.monthly)))} = ${rp(total + sum(S.goals.map(g => g.monthly)))} dari gaji ${rp(S.salary)}.</p>
       </section>
     </div>
   </div>`;
@@ -1465,12 +1524,12 @@ function renderAna() {
   const savedRate = ser.slice(0, -1).map(x => x.rate);
   const avgRate = sum(savedRate) / savedRate.length;
   $('#s-analitik').innerHTML = `
-  ${topbar('Analitik', {back:true, sub: cycleLabel(c)})}
+  ${topbar('Analitik', {back:true, sub: cycleLabel(c), right:`<button class="icon-btn" data-act="export" aria-label="Ekspor laporan PDF">${ic('file-down')}</button>`})}
   <div class="stack" style="margin-bottom:16px"><div class="seg" role="group" aria-label="Rentang analitik" style="max-width:360px">${[[3, '3 bulan'], [6, '6 bulan']].map(([v, l]) => `<button data-act="anaRange" data-v="${v}" aria-pressed="${UI.anaRange === v}">${l}</button>`).join('')}</div></div>
   <div class="ana-grid stack">
     <section class="card">
       <div class="sec-head"><h2 class="sec-title">Rasio tabungan</h2><span class="caption">Pemasukan dikurangi pengeluaran</span></div>
-      <div class="hero-stat"><div><p class="big num">${Math.round(cur.rate * 100)}%</p><p class="caption" style="margin-top:6px">Siklus berjalan, hari ke-${elapsed}. Rata-rata ${UI.anaRange - 1} siklus lalu ${Math.round(avgRate * 100)}%.</p></div>
+      <div class="hero-stat"><div><p class="big num">${Math.round(cur.rate * 100)}%</p><p class="caption" style="margin-top:6px">Siklus berjalan, hari ke-${elapsed}. ${ser.slice(0, -1).some(x => x.s.income) ? `Rata-rata ${UI.anaRange - 1} siklus lalu ${Math.round(avgRate * 100)}%.` : 'Belum ada data siklus sebelumnya.'}</p></div>
       <span class="pill ${cur.rate >= avgRate ? 'ok' : 'warn'}">${ic(cur.rate >= avgRate ? 'trending-up' : 'trending-down')}${cur.rate >= avgRate ? 'Di atas' : 'Di bawah'} rata-rata</span></div>
       <div class="chart-wrap" id="rateChart" style="margin-top:14px">${rateSVG(ser)}</div>
     </section>
@@ -1492,7 +1551,7 @@ function renderAna() {
       <div class="sec-head"><h2 class="sec-title">Perbandingan bulanan</h2><span class="caption">${BLN[b.c.end.getMonth()]} → ${BLN[a.c.end.getMonth()]}</span></div>
       <div style="overflow-x:auto"><table class="cmp"><thead><tr><th>Kategori</th><th>${BLN[b.c.end.getMonth()]}</th><th>${BLN[a.c.end.getMonth()]}</th><th>Perubahan</th></tr></thead><tbody>
       ${EXP_CATS.filter(k => a.byCat[k] || b.byCat[k]).map(k => { const d = a.byCat[k] - b.byCat[k], p = b.byCat[k] ? Math.round(d / b.byCat[k] * 100) : 100; return `<tr><td>${CATS[k].label}</td><td>${rp(b.byCat[k], {short:true})}</td><td>${rp(a.byCat[k], {short:true})}</td><td><span class="delta ${d > 0 ? 'up' : d < 0 ? 'down' : 'flat'}">${ic(d > 0 ? 'arrow-up' : d < 0 ? 'arrow-down' : 'minus')}${d === 0 ? '0%' : Math.abs(p) + '%'}</span></td></tr>`; }).join('')}
-      <tr><td><b>Total</b></td><td><b>${rp(b.expense, {short:true})}</b></td><td><b>${rp(a.expense, {short:true})}</b></td><td><span class="delta ${a.expense > b.expense ? 'up' : 'down'}">${ic(a.expense > b.expense ? 'arrow-up' : 'arrow-down')}${Math.abs(Math.round((a.expense - b.expense) / b.expense * 100))}%</span></td></tr>
+      <tr><td><b>Total</b></td><td><b>${rp(b.expense, {short:true})}</b></td><td><b>${rp(a.expense, {short:true})}</b></td><td><span class="delta ${a.expense > b.expense ? 'up' : 'down'}">${ic(a.expense > b.expense ? 'arrow-up' : 'arrow-down')}${b.expense ? Math.abs(Math.round((a.expense - b.expense) / b.expense * 100)) : 0}%</span></td></tr>
       </tbody></table></div>
       <p class="caption" style="margin-top:10px">Naik = pengeluaran bertambah (ditandai merah).</p>
     </section>
@@ -1507,7 +1566,7 @@ const jt = v => (v / 1e6).toLocaleString('id-ID', {maximumFractionDigits: 1});
 function topRound(x, y, w, h, r = 4) { if (h <= 0) return ''; r = Math.min(r, h, w / 2); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
 function ioSVG(ser) {
   const W = 340, H = 210, pl = 34, pb = 26, pt = 10, ih = H - pt - pb;
-  const max = Math.ceil(Math.max(...ser.map(x => Math.max(x.s.income, x.s.expense))) / 2e6) * 2e6;
+  const max = Math.ceil(Math.max(2e6, ...ser.map(x => Math.max(x.s.income, x.s.expense))) / 2e6) * 2e6;
   const y = v => pt + ih * (1 - v / max);
   const gw = (W - pl) / ser.length, bw = Math.min(16, gw / 3.2);
   let g = `<defs><pattern id="hatch" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="4" height="4" fill="#D9DBF7"/><rect width="2" height="4" fill="#080B8F"/></pattern></defs>`;
@@ -1540,7 +1599,7 @@ function trendSVG(st, prev) {
   const c = st.c, elapsed = dayDiff(c.start, TODAY) + 1;
   const cur = cumul(st.dailyFlex).slice(0, elapsed), last = cumul(prev.dailyFlex);
   const flexB = sum(FLEX.map(k => S.budgets[k]));
-  const max = Math.ceil(Math.max(flexB, ...last, ...cur) / 5e5) * 5e5;
+  const max = Math.ceil(Math.max(5e5, flexB, ...last, ...cur) / 5e5) * 5e5;
   const n = Math.max(c.days, prev.c.days);
   const x = i => pl + iw * i / (n - 1), y = v => pt + ih * (1 - v / max);
   const path = a => a.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
@@ -1562,7 +1621,7 @@ function bindTrend(st, prev) {
   const c = st.c, elapsed = dayDiff(c.start, TODAY) + 1, n = Math.max(c.days, prev.c.days);
   const cur = cumul(st.dailyFlex).slice(0, elapsed), last = cumul(prev.dailyFlex);
   const flexB = sum(FLEX.map(k => S.budgets[k]));
-  const max = Math.ceil(Math.max(flexB, ...last, ...cur) / 5e5) * 5e5;
+  const max = Math.ceil(Math.max(5e5, flexB, ...last, ...cur) / 5e5) * 5e5;
   const move = e => {
     const r = svg.getBoundingClientRect(); const sx = (e.clientX - r.left) / r.width * W;
     const i = Math.max(0, Math.min(n - 1, Math.round((sx - pl) / iw * (n - 1))));
@@ -1602,7 +1661,7 @@ function renderGoals() {
   const colors = ['#EFFF00', '#8E92F2', '#FFFFFF', '#5A5FD6'];
   const anim = UI.animGoal; UI.animGoal = null;
   $('#s-tabungan').innerHTML = `
-  ${topbar('Tabungan & Target', {back:true, right:`<button class="icon-btn" data-act="addGoal" aria-label="Tambah target">${ic('plus')}</button>`})}
+  ${topbar('Tabungan & Target', {right:`<button class="icon-btn" data-act="addGoal" aria-label="Tambah target">${ic('plus')}</button>`})}
   <div class="stack">
     <section class="g-hero">
       <div><p class="lbl">Total tabungan</p><p class="big num" style="margin-top:6px">${money(total)}</p><p class="lbl" style="margin-top:6px">Setoran rutin ${money(monthly)} per gajian</p></div>
@@ -1645,7 +1704,7 @@ function renderProfile() {
     <div class="stack">
       <section class="card stack">
         <div class="prof"><span class="avatar lg">${esc(S.name.charAt(0).toUpperCase())}</span><div><b>${esc(S.name)}</b><span class="muted small">Akun pribadi · gajian tiap tanggal ${S.payday}</span></div></div>
-        <div class="sum2"><div class="metric"><span class="m-l">Gaji bulanan</span><span class="m-v" style="font-size:17px">${money(6000000)}</span></div><div class="metric"><span class="m-l">Transaksi tercatat</span><span class="m-v" style="font-size:17px">${S.tx.length}</span></div></div>
+        <div class="sum2"><div class="metric"><span class="m-l">Gaji bulanan</span><span class="m-v" style="font-size:17px">${money(S.salary)}</span></div><div class="metric"><span class="m-l">Transaksi tercatat</span><span class="m-v" style="font-size:17px">${S.tx.length}</span></div></div>
         <button class="btn btn-secondary btn-block" data-act="editName">${ic('pencil')}Ubah nama tampilan</button>
       </section>
       <section class="card stack" style="gap:12px">
@@ -1663,6 +1722,7 @@ function renderProfile() {
           ${setRow({icon:'languages', title:'Bahasa', act:'lang', value:'Indonesia'})}
           ${setRow({icon:'bell-ring', title:'Pengingat tagihan', sub:'2 hari sebelum jatuh tempo', toggle: st.notifBills, k:'notifBills'})}
           ${setRow({icon:'triangle-alert', title:'Peringatan budget', sub:`Saat kategori mencapai ${st.warnAt}%`, toggle: st.notifBudget, k:'notifBudget'})}
+          ${setRow({icon:'mail', title:'Email pengingat', sub: st.emailOn && st.notifEmail ? `Tiap 07.00 WIB ke ${esc(st.notifEmail)}` : 'Nonaktif', act:'emailSet'})}
         </section>
         <section class="set-g"><h3>Dexter AI</h3>
           ${setRow({icon:'cpu', title:'Penyedia AI', act:'provider', value:'Claude'})}
@@ -1680,12 +1740,14 @@ function renderProfile() {
         <section class="set-g"><h3>Keuangan</h3>
           ${setRow({icon:'banknote', title:'Mata uang', act:'currency', value:'IDR · Rp'})}
           ${setRow({icon:'calendar-check', title:'Hari gajian', act:'payday', value:`Tanggal ${S.payday}`})}
+          ${setRow({icon:'receipt-text', title:'Tagihan rutin', act:'billsEdit', value:`${S.bills.length} tagihan`})}
           ${setRow({icon:'sliders-horizontal', title:'Preferensi budget', sub: st.method === 'zero' ? 'Zero-based · semua gaji dialokasikan' : '50/30/20', act:'budgetPref', value:''})}
           ${setRow({icon:'repeat', title:'Bawa sisa budget ke siklus berikut', toggle: st.rollover, k:'rollover'})}
         </section>
         <section class="set-g"><h3>Data</h3>
-          ${setRow({icon:'download', title:'Ekspor data', sub:'CSV semua transaksi', act:'export'})}
-          ${setRow({icon:'rotate-ccw', title:'Kembalikan data contoh', sub:'Hapus perubahan di perangkat ini', act:'reset'})}
+          ${setRow({icon:'download', title:'Ekspor data', sub:'Laporan PDF atau CSV', act:'export'})}
+          ${setRow({icon:'rocket', title:'Mulai dengan data saya', sub:'Atur gaji, saldo, budget, dan tagihanmu', act:'setup'})}
+          ${setRow({icon:'rotate-ccw', title:'Kembalikan data contoh', sub:'Ganti semua data dengan data demo', act:'reset'})}
         </section>
         <section class="set-g"><h3>Keamanan</h3>
           ${setRow({icon:'lock', title:'Kunci aplikasi dengan PIN', sub:'Juga sidik jari / Face ID', toggle: st.pin, k:'pin'})}
@@ -1738,7 +1800,7 @@ function renderDS() {
           <div class="search">${ic('search')}<input class="input" placeholder="Cari transaksi" tabindex="-1"></div>
           <div class="ds-row"><span class="chip" aria-pressed="true">Siklus ini</span><span class="chip">${ic('coffee')}Kopi</span><span class="pill ok">Sesuai jadwal</span><span class="pill warn">Hampir habis</span><span class="pill bad">Lewat</span><span class="pill lime">Pengeluaran</span></div>
         </div></section>
-      <section class="ds-sec"><h2>Navigasi</h2><p>Lima tujuan utama. Tab Dexter selalu berupa tile navy dengan percikan lime, tanpa mengubah urutan. Di desktop berubah menjadi sidebar navy.</p>
+      <section class="ds-sec"><h2>Navigasi</h2><p>Lima tujuan utama di navigasi bawah. Dexter hadir sebagai tombol chatbot mengambang di semua layar dan membuka jendela chat. Di desktop navigasi menjadi sidebar navy.</p>
         <div class="ds-nav-prev ds-demo"><nav class="bottom-nav"><ul>${NAV.map((n, i) => `<li><span class="nav-item ${n.ai ? 'ai' : ''}" ${i === 0 ? 'aria-current="page"' : ''}><span class="nav-ic">${n.ai ? '<svg width="20" height="20"><use href="#spark"/></svg>' : ic(n.icon)}</span>${n.label}</span></li>`).join('')}</ul></nav></div>
         <h2 style="font-size:17px;margin-top:8px">Transaksi & metrik</h2>
         <div class="card ds-demo" style="padding:8px 20px">${txRow({id:'x', date:TODAY_ISO, time:'12:41', desc:'Makan siang', cat:'makanan', amount:9000, type:'expense', via:'chat'})}${txRow({id:'y', date:'2026-10-28', time:'09:00', desc:'Gaji Oktober', cat:'gaji', amount:6000000, type:'income'})}${txRow({id:'z', date:'2026-10-28', time:'09:35', desc:'Setor Dana Darurat', cat:'tabungan', amount:445000, type:'saving', goal:'darurat'})}</div>
@@ -1834,6 +1896,189 @@ function txDetailSheet(id) {
   </div>`);
 }
 
+/* ---------- Data milik pengguna (setup) ---------- */
+function billRowsHTML(bills) {
+  const rows = [...bills, {name:'', amount:'', day:''}, {name:'', amount:'', day:''}];
+  return rows.map((b, i) => `<div class="bill-ed">
+    <label class="sr" for="bn${i}">Nama tagihan ${i + 1}</label><input class="input" id="bn${i}" value="${esc(b.name)}" placeholder="Nama tagihan" maxlength="40">
+    <div class="money"><span>Rp</span><input class="input" id="ba${i}" inputmode="numeric" data-money value="${b.amount ? Number(b.amount).toLocaleString('id-ID') : ''}" placeholder="0" aria-label="Nominal tagihan ${i + 1}"></div>
+    <input class="input" id="bd${i}" type="number" inputmode="numeric" min="1" max="31" value="${b.day || ''}" placeholder="Tgl" aria-label="Tanggal jatuh tempo tagihan ${i + 1}"></div>`).join('');
+}
+function readBills() {
+  const out = [];
+  for (let i = 0; $('#bn' + i); i++) {
+    const name = $('#bn' + i).value.trim(), amount = readMoney('ba' + i), day = +$('#bd' + i).value;
+    if (!name || !(amount > 0) || !(day >= 1 && day <= 31)) continue;
+    const n = name.toLowerCase();
+    const cat = /kos|kost|sewa|kontrakan/.test(n) ? 'hunian' : /listrik|pln|token|internet|wifi|indihome|pulsa|pdam|air/.test(n) ? 'utilitas' : /spotify|netflix|youtube|disney|langganan/.test(n) ? 'hiburan' : /bpjs|asuransi/.test(n) ? 'kesehatan' : 'lainnya';
+    const icon = /internet|wifi|indihome/.test(n) ? 'wifi' : {hunian:'house', utilitas:'zap', hiburan:'music', kesehatan:'heart-pulse'}[cat] || 'receipt-text';
+    const prev = S.bills.find(b => b.name.toLowerCase() === n);
+    out.push({id: prev?.id || uid(), name, cat, amount, day, icon});
+  }
+  return out;
+}
+function updateSetupTotal() {
+  const el = $('#suTotal'); if (!el) return;
+  const b = sum(EXP_CATS.map(k => readMoney('bg-' + k))), sv = readMoney('suEmM') + readMoney('suSvM'), salary = readMoney('suSalary');
+  const left = salary - b - sv;
+  el.className = 'setup-total' + (left < 0 ? ' over' : '');
+  el.textContent = `Budget ${rp(b)} + tabungan ${rp(sv)} = ${rp(b + sv)} dari gaji ${rp(salary)}. ${left < 0 ? `Lebih ${rp(-left)} dari gaji.` : left > 0 ? `Belum dialokasikan ${rp(left)}.` : 'Semua gaji sudah dialokasikan.'}`;
+}
+function setupSheet() {
+  const em = S.goals.find(g => g.id === 'darurat') || {target:18000000, saved:0, monthly:445000};
+  const sv = S.goals.find(g => g.id === 'umum') || {target:5000000, saved:0, monthly:300000};
+  const demo = S.demo !== false;
+  const bills = demo ? S.bills.filter(b => b.id !== 'spotify') : S.bills;
+  sheet('Mulai dengan data saya', `<form data-form="setup" novalidate>
+    <div class="status-l ${demo ? 'load' : 'bad'}">${ic(demo ? 'info' : 'triangle-alert')}${demo ? 'Data contoh akan diganti.' : 'Semua transaksi yang sudah tercatat akan dihapus.'} Tanggal aplikasi menjadi hari ini, ${fmtD(new Date(), 'long')}.</div>
+    <h3 class="setup-h">Profil & gaji</h3>
+    <div class="field" id="f-suName"><label for="suName">Nama panggilan</label><input class="input" id="suName" value="${esc(S.name)}" maxlength="24"><span class="err">${ic('circle-alert')}<span></span></span></div>
+    <div class="sum2">${moneyField('suSalary', 'Gaji bulanan', S.salary)}
+      <div class="field" id="f-suPay"><label for="suPay">Tanggal gajian</label><input class="input" id="suPay" type="number" inputmode="numeric" min="1" max="31" value="${S.payday}"><span class="err">${ic('circle-alert')}<span></span></span></div></div>
+    ${moneyField('suBal', 'Saldo rekening saat ini')}
+    <label class="check"><input type="checkbox" id="suPaid" checked><span>Gaji periode ini sudah masuk. Dicatat sebagai pemasukan di tanggal gajian terakhir.</span></label>
+    <h3 class="setup-h">Budget per siklus gaji</h3>
+    <div class="sum2">${EXP_CATS.map(k => moneyField('bg-' + k, CATS[k].label, S.budgets[k])).join('')}</div>
+    <h3 class="setup-h">Tabungan</h3>
+    <div class="sum2">${moneyField('suEm', 'Dana darurat saat ini', em.saved)}${moneyField('suEmT', 'Target dana darurat', em.target)}${moneyField('suEmM', 'Setor dana darurat/bulan', em.monthly)}${moneyField('suSv', 'Tabungan umum saat ini', sv.saved)}${moneyField('suSvT', 'Target tabungan umum', sv.target)}${moneyField('suSvM', 'Setor tabungan/bulan', sv.monthly)}</div>
+    <p class="setup-total" id="suTotal" aria-live="polite"></p>
+    <h3 class="setup-h">Tagihan rutin</h3>
+    <p class="caption">Nama, nominal, dan tanggal jatuh tempo. Baris kosong diabaikan.</p>
+    ${billRowsHTML(bills)}
+    <label class="check"><input type="checkbox" id="suBillsPaid" checked><span>Tagihan yang jatuh tempo sejak gajian terakhir sudah dibayar.</span></label>
+    <button class="btn btn-primary btn-block" type="submit">${ic('rocket')}${demo ? 'Hapus data contoh & mulai' : 'Ganti data & mulai ulang'}</button>
+  </form>`);
+  updateSetupTotal();
+}
+
+/* ---------- Email pengingat & ekspor PDF ---------- */
+async function apiPost(path, body) {
+  try {
+    const headers = {'content-type':'application/json'};
+    if (S.settings.accessCode) headers['x-dexter-code'] = S.settings.accessCode;
+    const r = await fetch(path, {method:'POST', headers, body: JSON.stringify(body)});
+    return {status: r.status, json: await r.json().catch(() => ({}))};
+  } catch (e) { return {status: 0, json: {}}; }
+}
+function apiErrorText({status, json}) {
+  if (status === 0) return 'Server tidak terjangkau. Fitur email hanya berjalan di aplikasi versi Vercel.';
+  if (status === 401) return 'Kode akses salah atau belum diisi. Isi di Profil → Kode akses AI.';
+  if (json.error === 'storage_not_configured') return 'Penyimpanan Upstash Redis belum dipasang di Vercel (menu Storage).';
+  if (json.error === 'email_not_configured') return 'RESEND_API_KEY belum dipasang di Vercel.';
+  if (json.error === 'invalid_email') return 'Alamat email tidak valid.';
+  if (json.error === 'send_failed') return `Resend menolak pengiriman: ${json.message || 'tanpa keterangan'}.`;
+  return 'Terjadi kesalahan di server. Coba lagi sebentar.';
+}
+function syncPayload(email) {
+  const s = safeToSpend(), st = s.st;
+  return {
+    email: email ?? S.settings.notifEmail, enabled: S.settings.emailOn, name: S.name,
+    notifBills: S.settings.notifBills, notifBudget: S.settings.notifBudget, warnAt: S.settings.warnAt,
+    cycle: {start: st.c.startISO, end: st.c.endISO}, safe: s.safe, daily: s.daily,
+    bills: S.bills.map(b => ({name: b.name, amount: b.amount, day: b.day, paidDue: S.paidBills[b.id] || null})),
+    budgets: EXP_CATS.map(k => ({label: CATS[k].label, spent: st.byCat[k], budget: S.budgets[k]})),
+  };
+}
+async function syncNow() {
+  if (!S.settings.notifEmail) return {status: 400, json: {error: 'invalid_email'}};
+  return apiPost('/api/sync', syncPayload());
+}
+const statusHTML = (tone, icon, text) => `<div class="status-l ${tone}">${ic(icon, tone === 'load' && icon === 'loader-circle' ? 'spin' : '')}${esc(text)}</div>`;
+function setStatus(id, tone, icon, text) { const el = $('#' + id); if (el) { el.innerHTML = statusHTML(tone, icon, text); icons(); } }
+
+const PDF_LIBS = ['https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js', 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'];
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    const old = document.querySelector(`script[src="${src}"]`);
+    if (old?.dataset.loaded) return ok();
+    const el = old || document.createElement('script');
+    el.addEventListener('load', () => { el.dataset.loaded = '1'; ok(); });
+    el.addEventListener('error', () => fail(new Error('Gagal memuat ' + src)));
+    if (!old) { el.src = src; document.head.appendChild(el); }
+  });
+}
+// Font standar PDF tidak punya tanda minus Unicode, jadi dipakai tanda hubung.
+const pRp = (n, sign) => `${n < 0 ? '-' : sign && n > 0 ? '+' : ''}Rp${Math.round(Math.abs(n)).toLocaleString('id-ID')}`;
+async function buildReport(off) {
+  for (const src of PDF_LIBS) await loadScript(src);
+  const doc = new window.jspdf.jsPDF({unit:'mm', format:'a4'});
+  const st = stats(off), c = st.c, isNow = off === 0;
+  const NAVY = [8, 11, 143], INK = [32, 33, 36], MUTED = [133, 136, 154];
+  const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14;
+
+  doc.setFillColor(...NAVY); doc.rect(0, 0, W, 34, 'F');
+  doc.setFillColor(239, 255, 0); doc.roundedRect(M, 10, 14, 14, 3, 3, 'F');
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(...NAVY); doc.text('D', M + 7, 19.6, {align:'center'});
+  doc.setTextColor(255, 255, 255); doc.setFontSize(16); doc.text('Laporan Keuangan', M + 19, 16);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(210, 212, 245); doc.text('Dexter Finance · Your Money. Your Intelligence.', M + 19, 22);
+  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(S.name, W - M, 16, {align:'right'});
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.text(`Periode ${cycleLabel(c)}`, W - M, 22, {align:'right'});
+  const now = new Date();
+  doc.setTextColor(...MUTED); doc.setFontSize(8.5);
+  doc.text(`Dibuat ${fmtD(now, 'long')} pukul ${pad(now.getHours())}.${pad(now.getMinutes())}${isNow ? ` · posisi per ${fmtD(TODAY, 'long')}` : ''}${S.demo !== false ? ' · data contoh' : ''}`, M, 41);
+
+  let y = 49;
+  const section = title => { if (y > H - 45) { doc.addPage(); y = 18; } doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(...INK); doc.text(title, M, y); y += 3; };
+  const table = opts => {
+    doc.autoTable({startY: y, margin: {left: M, right: M, bottom: 18}, theme: 'striped',
+      styles: {font: 'helvetica', fontSize: 9, cellPadding: 2.4, textColor: INK, lineColor: [231, 232, 239], lineWidth: 0.1, overflow: 'linebreak'},
+      headStyles: {fillColor: NAVY, textColor: 255, fontStyle: 'bold'},
+      footStyles: {fillColor: [236, 237, 251], textColor: INK, fontStyle: 'bold'},
+      alternateRowStyles: {fillColor: [245, 246, 248]}, showFoot: 'lastPage', ...opts,
+      didParseCell: d => {
+        if (d.section === 'foot' && opts.columnStyles?.[d.column.index]?.halign) d.cell.styles.halign = opts.columnStyles[d.column.index].halign;
+        opts.didParseCell?.(d);
+      }});
+    y = doc.lastAutoTable.finalY + 10;
+  };
+  const right = idx => Object.fromEntries(idx.map(i => [i, {halign: 'right'}]));
+
+  const total = sum(Object.values(S.budgets));
+  const summary = [['Pemasukan', pRp(st.income)], ['Pengeluaran', pRp(st.expense)], ['Ditabung', pRp(st.saving)], ['Selisih (pemasukan - pengeluaran - tabungan)', pRp(st.income - st.expense - st.saving)], ['Total budget', pRp(total)], ['Penggunaan budget', `${pct(st.expense, total)}%`]];
+  if (isNow) { const s = safeToSpend(); summary.unshift(['Saldo saat ini', pRp(balance())]); summary.push(['Aman dibelanjakan sampai gajian', pRp(s.safe)], ['Jatah belanja per hari', pRp(s.daily)]); }
+  section('Ringkasan');
+  table({head: [['Keterangan', 'Nilai']], body: summary, columnStyles: {1: {halign: 'right', fontStyle: 'bold'}}});
+
+  const STATUS = {ok: ['Aman', [15, 122, 79]], warn: ['Hampir habis', [154, 98, 19]], bad: ['Terlampaui', [176, 58, 58]]};
+  const bRows = EXP_CATS.map(k => { const sp = st.byCat[k], b = S.budgets[k], s = catState(sp, b, k); return [CATS[k].label, pRp(b), pRp(sp), pRp(b - sp), `${pct(sp, b)}%`, STATUS[s][0]]; });
+  section('Budget per kategori');
+  table({head: [['Kategori', 'Budget', 'Terpakai', 'Sisa', '%', 'Status']], body: bRows,
+    foot: [['Total', pRp(total), pRp(st.expense), pRp(total - st.expense), `${pct(st.expense, total)}%`, '']],
+    columnStyles: right([1, 2, 3, 4]),
+    didParseCell: d => { if (d.section === 'body' && d.column.index === 5) { const hit = Object.values(STATUS).find(([l]) => l === d.cell.raw); if (hit) { d.cell.styles.textColor = hit[1]; d.cell.styles.fontStyle = 'bold'; } } }});
+
+  if (isNow && S.bills.length) {
+    const up = upcomingBills();
+    section('Tagihan rutin');
+    table({head: [['Tagihan', 'Kategori', 'Jatuh tempo berikutnya', 'Nominal', 'Status']], columnStyles: right([3]),
+      body: S.bills.map(b => { const u = up.find(x => x.id === b.id); return [b.name, CATS[b.cat]?.label || '-', u ? fmtD(u.due, 'long') : '-', pRp(b.amount), !u ? 'Lunas' : u.inDays === 0 ? 'Hari ini' : `${u.inDays} hari lagi`]; }),
+      foot: [['Total per bulan', '', '', pRp(sum(S.bills.map(b => b.amount))), '']]});
+  }
+
+  section('Tabungan & target');
+  table({head: [['Target', 'Terkumpul', 'Target dana', 'Progres', 'Setoran/bulan', 'Estimasi tercapai']], columnStyles: right([1, 2, 3, 4]),
+    body: S.goals.map(g => { const pl = goalPlan(g); return [g.name, pRp(g.saved), pRp(g.target), `${Math.min(100, Math.round(g.saved / g.target * 100))}%`, g.monthly ? pRp(g.monthly) : '-', pl.status === 'done' ? 'Tercapai' : pl.eta ? fmtD(pl.eta, 'my') : 'Belum ada setoran rutin']; }),
+    foot: [['Total', pRp(sum(S.goals.map(g => g.saved))), pRp(sum(S.goals.map(g => g.target))), '', pRp(sum(S.goals.map(g => g.monthly))), '']]});
+
+  const list = [...st.list].sort((a, b) => (a.date + a.time).localeCompare(b.date + b.time));
+  const TYPE = {income: 'Pemasukan', expense: 'Pengeluaran', saving: 'Tabungan'};
+  section(`Rincian transaksi (${list.length})`);
+  table({head: [['Tanggal', 'Deskripsi', 'Kategori', 'Jenis', 'Nominal']],
+    body: list.length ? list.map(t => [`${fmtD(t.date)} ${t.date.slice(0, 4)}, ${t.time}`, t.desc, CATS[t.cat]?.label || '-', TYPE[t.type], pRp(t.type === 'income' ? t.amount : -t.amount, true)])
+      : [[{content: st.archived ? 'Siklus arsip hanya menyimpan total per kategori, tanpa rincian transaksi.' : 'Belum ada transaksi di periode ini.', colSpan: 5, styles: {halign: 'center', textColor: MUTED}}]],
+    foot: list.length ? [['', 'Total pemasukan', '', '', pRp(st.income, true)], ['', 'Total pengeluaran', '', '', pRp(-st.expense)], ['', 'Total ditabung', '', '', pRp(-st.saving)]] : undefined,
+    columnStyles: {0: {cellWidth: 32}, 3: {cellWidth: 26}, 4: {halign: 'right', cellWidth: 32}},
+    didParseCell: d => { if (d.section === 'body' && d.column.index === 4 && typeof d.cell.raw === 'string' && d.cell.raw.startsWith('+')) d.cell.styles.textColor = [15, 122, 79]; }});
+
+  const n = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= n; i++) {
+    doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...MUTED);
+    doc.text(`Dexter Finance · Laporan ${cycleLabel(c)}`, M, H - 8);
+    doc.text(`Halaman ${i} dari ${n}`, W - M, H - 8, {align: 'right'});
+  }
+  return {doc, filename: `Laporan-Dexter-${c.startISO}_${c.endISO}.pdf`};
+}
+
 /* =================== ACTIONS =================== */
 const ACT = {
   back() { go(UI.prev && UI.prev !== UI.route ? UI.prev : (NAV_PARENT[UI.route] || 'home')); },
@@ -1862,8 +2107,10 @@ const ACT = {
   },
   closeSheet, closeSheetBd(el, e) { if (e.target === el) closeSheet(); },
   toastAct() { const f = toastAction; $('#toastRoot').innerHTML = ''; toastAction = null; f && f(); },
-  chip(el) { if (UI.route !== 'chat') go('chat'); sendChat(el.dataset.t); },
-  confirmTx(el) { confirmMsg(+el.dataset.m); renderLog(); },
+  chip(el) { if (!UI.chatOpen) openChat(); sendChat(el.dataset.t); },
+  confirmTx(el) { confirmMsg(+el.dataset.m); renderLog(); render(); },
+  openChat() { openChat(); },
+  closeChat() { closeChat(); },
   cancelTx(el) { const m = thread().msgs[+el.dataset.m]; m.status = 'cancelled'; save(); renderLog(); },
   undoTx(el) { undoMsg(+el.dataset.m); },
   history() {
@@ -1953,11 +2200,64 @@ GET  /api/health   status kunci API dan model</div><p class="caption">Tahap beri
   setMethod(el) { S.settings.method = el.dataset.v; save(); ACT.budgetPref(); render(); },
   export() {
     const csv = ['tanggal,waktu,jenis,kategori,deskripsi,nominal', ...sortTx(S.tx).map(t => [t.date, t.time, t.type, CATS[t.cat].label, `"${t.desc.replace(/"/g, '""')}"`, t.type === 'income' ? t.amount : -t.amount].join(','))].join('\n');
-    sheet('Ekspor data', `<div class="sheet-body"><p class="small muted">${S.tx.length} transaksi dalam format CSV. Salin lalu tempel ke spreadsheet.</p><label class="sr" for="csv">Data CSV</label><textarea class="input" id="csv" readonly>${esc(csv)}</textarea><button class="btn btn-primary btn-block" data-act="copyCsv">${ic('copy')}Salin CSV</button></div>`);
+    const depth = S.demo !== false ? HIST.length : 5, opts = [];
+    for (let off = 0; off >= -depth; off--) opts.push(`<option value="${off}">${off === 0 ? 'Siklus ini' : off === -1 ? 'Siklus lalu' : `${-off} siklus lalu`} · ${cycleLabel(cycle(off))}</option>`);
+    sheet('Ekspor laporan', `<div class="sheet-body">
+      <div class="field"><label for="expOff">Periode laporan</label><select class="input" id="expOff">${opts.join('')}</select></div>
+      <p class="small muted">PDF berisi tabel ringkasan, budget per kategori, tagihan rutin, tabungan, dan rincian transaksi.</p>
+      <button class="btn btn-primary btn-block" data-act="pdf">${ic('file-down')}Unduh laporan PDF</button>
+      <div id="pdfStatus"></div>
+      ${window.self !== window.top ? '<p class="caption">Di pratinjau artifact unduhan diblokir browser. Gunakan aplikasi versi Vercel untuk mengunduh.</p>' : ''}
+      <h3 class="setup-h">CSV untuk spreadsheet</h3>
+      <p class="small muted">${S.tx.length} transaksi. Salin lalu tempel ke Google Sheets atau Excel.</p>
+      <button class="btn btn-secondary btn-block" data-act="copyCsv">${ic('copy')}Salin CSV</button>
+      <label class="sr" for="csv">Data CSV</label><textarea class="input" id="csv" readonly hidden>${esc(csv)}</textarea>
+    </div>`);
   },
-  copyCsv() { const ta = $('#csv'); navigator.clipboard?.writeText(ta.value).then(() => toast('CSV disalin'), () => { ta.select(); toast('Teks dipilih, tekan Ctrl+C'); }) ?? (ta.select(), toast('Teks dipilih, tekan Ctrl+C')); },
+  async pdf(el) {
+    el.disabled = true; el.innerHTML = ic('loader-circle', 'spin') + 'Menyusun laporan…'; icons();
+    try {
+      const {doc, filename} = await buildReport(+$('#expOff').value);
+      doc.save(filename);
+      setStatus('pdfStatus', 'ok', 'circle-check', `${filename} siap diunduh.`);
+    } catch (e) {
+      setStatus('pdfStatus', 'bad', 'circle-alert', 'Gagal menyusun PDF. Periksa koneksi internet lalu coba lagi.');
+    }
+    el.disabled = false; el.innerHTML = ic('file-down') + 'Unduh laporan PDF'; icons();
+  },
+  copyCsv() {
+    const ta = $('#csv');
+    const fallback = () => { ta.hidden = false; ta.select(); toast('Teks dipilih, tekan Ctrl+C'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(ta.value).then(() => toast('CSV disalin'), fallback); else fallback();
+  },
+  emailSet() {
+    const st = S.settings, ai = UI.ai;
+    const warn = ai.state === 'offline' ? null : !ai.email ? 'RESEND_API_KEY belum dipasang di Vercel.' : !ai.storage ? 'Upstash Redis belum dipasang di Vercel (menu Storage).' : null;
+    sheet('Email pengingat', `<form data-form="email" novalidate>
+      <p class="small muted">Setiap pukul 07.00 WIB Dexter mengecek tagihan yang jatuh tempo dalam 2 hari dan budget yang mencapai ${st.warnAt}%. Email hanya dikirim jika ada yang perlu diperhatikan.</p>
+      <div class="field" id="f-nEmail"><label for="nEmail">Alamat email</label><input class="input" id="nEmail" type="email" inputmode="email" autocomplete="email" value="${esc(st.notifEmail || '')}" placeholder="nama@gmail.com"><span class="err">${ic('circle-alert')}<span></span></span></div>
+      <label class="check"><input type="checkbox" id="nOn" ${st.emailOn ? 'checked' : ''}><span>Kirim pengingat harian ke email ini</span></label>
+      <div id="nStatus">${warn ? statusHTML('bad', 'circle-alert', warn) : ''}</div>
+      <button class="btn btn-primary btn-block" type="submit">Simpan</button>
+      <button class="btn btn-secondary btn-block" type="button" data-act="testEmail">${ic('send')}Kirim email uji</button>
+      <p class="caption">Tanpa domain sendiri, Resend hanya bisa mengirim ke email pemilik akun Resend. Server menyimpan ringkasan tagihan dan budget untuk pengingat; rincian transaksi tidak dikirim.</p>
+    </form>`);
+  },
+  async testEmail(el) {
+    const email = $('#nEmail').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return fieldErr('nEmail', 'Isi alamat email yang valid.');
+    el.disabled = true; setStatus('nStatus', 'load', 'loader-circle', 'Mengirim email uji…');
+    const r = await apiPost('/api/notify-test', syncPayload(email));
+    el.disabled = false;
+    if (r.status === 200) setStatus('nStatus', 'ok', 'circle-check', `Email uji terkirim ke ${email}. Cek kotak masuk atau folder spam.`);
+    else setStatus('nStatus', 'bad', 'circle-alert', apiErrorText(r));
+  },
+  setup() { setupSheet(); },
+  billsEdit() {
+    sheet('Tagihan rutin', `<form data-form="bills" novalidate><p class="small muted">Tagihan muncul di Beranda dan dihitung dalam "Aman dibelanjakan". Kosongkan nama untuk menghapus.</p>${billRowsHTML(S.bills)}<button class="btn btn-primary btn-block" type="submit">Simpan tagihan</button></form>`);
+  },
   reset() { sheet('Kembalikan data contoh?', `<div class="sheet-body"><p class="muted">Semua transaksi, budget, dan pengaturan yang kamu ubah di perangkat ini akan diganti dengan data contoh awal.</p><button class="btn btn-danger btn-block" data-act="doReset">${ic('rotate-ccw')}Ya, kembalikan</button><button class="btn btn-secondary btn-block" data-act="closeSheet">Batal</button></div>`); },
-  doReset() { S = seed(); save(); closeSheet(); UI.bOff = 0; UI.selDay = ''; render(); renderNav(); toast('Data contoh dipulihkan'); },
+  doReset() { S = seed(); setToday(); save(); closeSheet(); UI.bOff = 0; UI.selDay = ''; render(); renderNav(); toast('Data contoh dipulihkan'); },
   sessions() { sheet('Sesi aktif', `<div class="sheet-body">${[['smartphone', 'Ponsel ini', 'Aktif sekarang · Jakarta'], ['laptop', 'Chrome di Windows', 'Terakhir 2 hari lalu · Jakarta']].map(([i, n, d]) => `<div class="set-r" style="padding:12px 0"><span class="set-ic">${ic(i)}</span><span class="set-t"><b>${n}</b><span>${d}</span></span><span></span></div>`).join('')}</div>`); },
 };
 
@@ -1990,6 +2290,54 @@ const FORMS = {
     save(); closeSheet(); render(); toast('Target baru dibuat');
   },
   name() { const v = $('#nm').value.trim(); fieldErr('nm', v ? '' : 'Nama tidak boleh kosong.'); if (!v) return; S.name = v; save(); closeSheet(); render(); renderNav(); toast('Nama diperbarui'); },
+  setup() {
+    const name = $('#suName').value.trim(), salary = readMoney('suSalary'), payday = +$('#suPay').value, balRaw = $('#suBal').value.trim();
+    const errs = [['suName', name ? '' : 'Isi nama panggilanmu.'], ['suSalary', salary > 0 ? '' : 'Isi gaji bulanan.'], ['suPay', payday >= 1 && payday <= 31 ? '' : 'Isi tanggal 1 sampai 31.'], ['suBal', balRaw !== '' ? '' : 'Isi saldo rekening saat ini (boleh 0).']];
+    errs.forEach(([id, m]) => fieldErr(id, m));
+    const bad = errs.find(([, m]) => m); if (bad) { $('#f-' + bad[0]).scrollIntoView({block:'center', behavior:'smooth'}); return; }
+    const fresh = seed(), bills = readBills(), paidIncome = $('#suPaid').checked, paidBills = $('#suBillsPaid').checked;
+    S = {...fresh, demo:false, name, salary, payday, hidden:false, opening:0, tx:[], paidBills:{}, bills,
+      budgets: Object.fromEntries(EXP_CATS.map(k => [k, readMoney('bg-' + k)])),
+      goals: [
+        {...fresh.goals[0], saved: readMoney('suEm'), target: readMoney('suEmT') || fresh.goals[0].target, monthly: readMoney('suEmM')},
+        {...fresh.goals[1], saved: readMoney('suSv'), target: readMoney('suSvT') || fresh.goals[1].target, monthly: readMoney('suSvM')},
+      ],
+      threads: [{id:'t1', title:'Percakapan baru', date: iso(new Date()), msgs:[{role:'ai', kind:'text', time: nowTime(), text:`Halo ${name}! Data contoh sudah diganti dengan datamu. Catat transaksi seperti “Kopi 15rb” atau “Makan siang 25rb”.`, sugg:true}]}],
+      activeThread:'t1', settings: {...fresh.settings, accessCode: S.settings.accessCode || ''}};
+    setToday();
+    const c = cycle(0);
+    if (paidIncome) S.tx.push({id: uid(), date: c.startISO, time:'09:00', desc:'Gaji', cat:'gaji', amount: salary, type:'income', via:'manual'});
+    if (paidBills) bills.forEach(b => {
+      for (let d = c.start; d < TODAY; d = addDays(d, 1)) {
+        if (d.getDate() !== Math.min(b.day, new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())) continue;
+        S.tx.push({id: uid(), date: iso(d), time:'09:00', desc: b.name, cat: b.cat, amount: b.amount, type:'expense', via:'bill'});
+        S.paidBills[b.id] = iso(d); break;
+      }
+    });
+    // Saldo awal disetel agar saldo yang tampil sama dengan saldo rekening yang diisi.
+    S.opening = readMoney('suBal') - sum(S.tx.map(t => t.type === 'income' ? t.amount : -t.amount));
+    Object.assign(UI, {bOff:0, selDay:'', q:'', fRange:'cycle', fCat:'all', fType:'all'});
+    const box = $('#txSearch'); if (box) box.value = '';
+    save(); closeSheet(); renderNav(); go('home'); render();
+    toast(`Data ${name} siap dipakai`);
+  },
+  bills() {
+    S.bills = readBills();
+    Object.keys(S.paidBills).forEach(id => { if (!S.bills.some(b => b.id === id)) delete S.paidBills[id]; });
+    save(); closeSheet(); render(); toast('Tagihan rutin disimpan');
+  },
+  async email() {
+    const email = $('#nEmail').value.trim(), on = $('#nOn').checked;
+    const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    if ((on || email) && !valid) return fieldErr('nEmail', 'Isi alamat email yang valid.');
+    const wasOn = S.settings.emailOn;
+    Object.assign(S.settings, {notifEmail: email, emailOn: on}); save(); clearTimeout(syncT); render();
+    if (!on && !wasOn) { setStatus('nStatus', 'ok', 'circle-check', 'Tersimpan. Pengingat email nonaktif.'); return; }
+    setStatus('nStatus', 'load', 'loader-circle', 'Menyimpan ke server…');
+    const r = await syncNow();
+    if (r.status === 200) setStatus('nStatus', 'ok', 'circle-check', on ? `Aktif. Pengingat dikirim pukul 07.00 WIB ke ${email}.` : 'Pengingat email dimatikan.');
+    else setStatus('nStatus', 'bad', 'circle-alert', apiErrorText(r));
+  },
   accessCode() { S.settings.accessCode = $('#acc').value.trim(); save(); closeSheet(); render(); toast(S.settings.accessCode ? 'Kode akses disimpan' : 'Kode akses dihapus'); },
 };
 
@@ -2002,10 +2350,12 @@ document.addEventListener('submit', e => { const f = e.target.closest('[data-for
 document.addEventListener('input', e => {
   const t = e.target;
   if (t.matches('[data-money]')) { const d = t.value.replace(/\D/g, '').slice(0, 12); t.value = d ? Number(d).toLocaleString('id-ID') : ''; fieldErr(t.id, ''); }
+  if (/^(bg-|suSalary|suEmM|suSvM)/.test(t.id)) updateSetupTotal();
+  if (['suName', 'suPay'].includes(t.id)) fieldErr(t.id, '');
   if (t.id === 'chatInput') $('#sendBtn').disabled = UI.typing || !t.value.trim();
   if (t.id === 'txSearch') { UI.q = t.value; renderTxList(); }
   if (t.id === 'warnAt') { S.settings.warnAt = +t.value; $('#warnV').textContent = t.value; save(); render(); }
-  if (['qaDesc', 'gName', 'nm', 'key'].includes(t.id)) fieldErr(t.id === 'qaDesc' ? 'qaDesc' : t.id, '');
+  if (['qaDesc', 'gName', 'nm', 'nEmail'].includes(t.id)) fieldErr(t.id === 'qaDesc' ? 'qaDesc' : t.id, '');
 });
 document.addEventListener('change', e => {
   const t = e.target;
@@ -2018,11 +2368,11 @@ document.addEventListener('change', e => {
     setTimeout(() => { UI.typing = false; th.msgs.push({role:'ai', kind:'error', time: nowTime(), text:`Struk “${name}” diterima. Pembacaan struk otomatis berjalan di server AI dan belum aktif di prototipe ini. Sementara, ketik totalnya, misal “Indomaret 87rb”.`}); save(); renderLog(); scrollChat(); }, 900);
   }
 });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#sheetRoot').innerHTML) closeSheet(); });
+document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('#sheetRoot').innerHTML) closeSheet(); else if (UI.chatOpen) closeChat(); });
 window.addEventListener('hashchange', route);
 
 route();
-checkHealth().then(() => { if (UI.route === 'chat') renderChat(), icons(); else if (UI.route === 'profil') render(); });
+checkHealth().then(() => { if (UI.chatOpen) renderChat(); if (UI.route === 'profil') render(); icons(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 </script>
 </body><!--strip-->
