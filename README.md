@@ -45,6 +45,16 @@ Kunci API hanya dibaca oleh server. Jangan pernah menaruhnya di `index.html` ata
 ### Kenapa perlu `DEXTER_ACCESS_CODE`?
 URL Vercel bersifat publik. Tanpa kode akses, siapa pun yang tahu URL-nya bisa memakai kuota Claude milikmu. Jika variabel ini diisi, isi kode yang sama di aplikasi lewat **Profil → Kode akses AI**. Kode itu hanya tersimpan di perangkat tersebut.
 
+## Kemampuan Dexter
+
+Dexter berjalan dalam dua mode. Jika `ANTHROPIC_API_KEY` terpasang, pesan dipahami oleh Claude dengan konteks lengkap: transaksi 45 hari terakhir, total per periode dan kategori, siklus lalu, budget, tagihan, tabungan, dan riwayat chat. Tanpa kunci, skill lokal di browser tetap menjawab.
+
+- **Catat:** satu atau beberapa transaksi sekaligus ("Kopi 15rb dan parkir 5rb"), termasuk pemasukan dan tanggal "kemarin".
+- **Analisis:** kategori terboros, total per periode/kategori (hari ini, kemarin, minggu ini/lalu, N hari terakhir, bulan ini/lalu, tahun ini), transaksi terbesar, rata-rata harian, perbandingan dengan siklus lalu, proyeksi sampai gajian, saldo, kapan gajian, rasio tabungan, riwayat.
+- **Saran:** tips hemat berbasis data, jatah harian aman, dana darurat, alokasi tabungan.
+- **Aksi (selalu dikonfirmasi lewat kartu, bisa diurungkan):** ubah budget, setor ke target tabungan, tandai tagihan lunas, hapus transaksi terakhir.
+- **Shortcut chat:** Makan pagi/siang/sore/malam, Kopi, Transport, dll., plus deskripsi yang sering kamu pakai. Mengetuk shortcut mengisi kolom chat dengan nominal terakhir. Atur lewat chip **Atur shortcut**.
+
 ## Pengingat email harian
 
 Setiap pukul 07.00 WIB server mengecek tagihan yang jatuh tempo dalam 2 hari dan budget yang mencapai ambang peringatan. Email dikirim hanya jika ada yang perlu diperhatikan.
@@ -59,6 +69,12 @@ Server hanya menyimpan ringkasan tagihan dan budget. Rincian transaksi tidak per
 ## Ekspor laporan PDF
 
 Buka **Profil → Ekspor data** atau ikon unduh di halaman Analitik, pilih periode siklus, lalu klik **Unduh laporan PDF**. Laporan berisi tabel ringkasan, budget per kategori, tagihan rutin, tabungan, dan rincian transaksi.
+
+## Foto profil & kunci PIN
+
+- **Foto profil:** ketuk avatar di **Profil**, lalu pilih foto. Foto dipotong persegi, diperkecil ke 256px, dan disimpan di perangkat ini saja.
+- **Kunci PIN:** buka **Profil → Keamanan → Kunci aplikasi dengan PIN** dan buat PIN 4 sampai 6 angka. PIN diminta setiap kali tab atau aplikasi dibuka ulang setelah ditutup, dan setelah 5 menit berada di latar belakang. Salah 5 kali akan dijeda 30 detik.
+- PIN disimpan sebagai hash SHA-256 dengan salt di perangkat. Ini kunci layar lokal, bukan akun server. Jika PIN lupa, satu-satunya jalan adalah menghapus data di perangkat tersebut.
 
 ## Catatan
 
