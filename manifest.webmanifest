@@ -1,0 +1,11 @@
+{
+  "name": "Dexter Finance",
+  "short_name": "Dexter",
+  "description": "Your Money. Your Intelligence.",
+  "lang": "id",
+  "start_url": "./index.html#home",
+  "display": "standalone",
+  "background_color": "#F5F6F8",
+  "theme_color": "#080B8F",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

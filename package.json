@@ -1,0 +1,13 @@
+{
+  "name": "dexter-finance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dexter Finance — Your Money. Your Intelligence.",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0"
+  }
+}
