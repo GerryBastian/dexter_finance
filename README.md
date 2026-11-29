@@ -153,7 +153,12 @@ Dexter tidak hanya menyarankan, tapi bisa langsung menyiapkan perubahan di aplik
 
 ### Sisa jatah makan ke uang bebas
 
-Aktifkan di **Profil → Sisa jatah makan ke uang bebas**, atau minta ke Dexter ("kalau ada sisa jatah makan, alihkan ke uang bebas"). Jatah makan harian = budget Makanan ÷ jumlah hari siklus (mis. Rp1.500.000 ÷ 30 = Rp50.000). Untuk setiap hari yang sudah lewat, sisa di bawah jatah itu dipindah dari jatah makan ke uang bebas; hari yang makannya lebih besar tidak mengurangi uang bebas, karena kelebihannya sudah mengurangi sisa budget Makanan. Budget Makanan dan total aman dibelanjakan tidak berubah, hanya pembagiannya. Beranda menampilkan "+Rp… sisa makan" di bawah uang bebas.
+Aktifkan di **Profil → Sisa jatah makan ke uang bebas**, atau minta ke Dexter ("kalau ada sisa jatah makan, alihkan ke uang bebas"). Jatah makan harian = budget Makanan ÷ jumlah hari siklus (mis. Rp1.500.000 ÷ 30 = Rp50.000). Untuk setiap hari yang sudah lewat, sisa di bawah jatah itu dipindah dari jatah makan ke uang bebas; hari yang makannya lebih besar tidak mengurangi uang bebas, karena kelebihannya sudah mengurangi sisa budget Makanan. Budget Makanan dan total aman dibelanjakan tidak berubah, hanya pembagiannya. Sisa makan yang sudah dipindah selalu masuk uang bebas lebih dulu, selama uang amannya masih ada.
+
+Kabar sisa makan otomatis, tanpa perlu diminta:
+- **Beranda:** kartu "Aman dibelanjakan" menulis "Sisa makan kemarin Rp… masuk uang bebas · total Rp… siklus ini" (atau "tidak ada sisa jatah" bila kemarin makan di atas jatah), dan "+Rp… sisa makan" di bawah uang bebas.
+- **Push pagi (09.00):** satu baris "🍽 Sisa jatah makan kemarin Rp… sudah masuk uang bebas (total Rp… siklus ini)". Aplikasi mengirim jatah harian dan makan hari ini ke server; kalau pagi itu aplikasi belum dibuka, server menghitung sisa kemarin dari data sinkronan terakhir. Kabar dilewati bila datanya lebih lama dari kemarin atau siklus baru dimulai. Angka ditambahkan apa adanya, tidak ditulis ulang oleh Claude.
+- **Dexter (chat)** juga tahu jumlah sisa makan kemarin dan total yang sudah dipindah.
 
 ## Perencana & mentor keuangan
 

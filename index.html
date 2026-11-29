@@ -330,6 +330,8 @@ label.btn{cursor:pointer}
 .safe .lbl .lucide{width:16px;height:16px}
 .safe-amt{font-size:32px;font-weight:600;letter-spacing:-.035em;line-height:1.1;margin-top:4px}
 .safe-sub{font-size:13px;opacity:.75}
+.safe-food{display:flex;gap:6px;align-items:flex-start;margin-top:6px;opacity:.9}
+.safe-food .lucide{width:14px;height:14px;flex:none;margin-top:2px}
 .ring{position:relative;width:84px;height:84px}
 .ring svg{transform:rotate(-90deg)}
 .ring-c{position:absolute;inset:0;display:grid;place-content:center;text-align:center;line-height:1}
@@ -1321,10 +1323,20 @@ function foodSwept(st) {
   for (let d = from; iso(d) < TODAY_ISO && iso(d) <= c.endISO; d = addDays(d, 1)) swept += Math.max(0, perDay - (byDay[iso(d)] || 0));
   return Math.floor(swept);
 }
+// Ringkasan sisa jatah makan untuk Beranda, chat, dan push pagi.
+function foodSweepInfo(st = stats(0)) {
+  const c = st.c, perDay = (S.budgets.makanan || 0) / c.days, y = iso(addDays(TODAY, -1)), byDay = {};
+  for (const t of st.list) if (t.type === 'expense' && t.cat === 'makanan') byDay[t.date] = (byDay[t.date] || 0) + t.amount;
+  const yInCycle = y >= c.startISO && !(S.demo === false && S.startedAt > y);
+  const on = !!S.settings.foodSweep && perDay > 0;
+  return {on, perDay: Math.floor(perDay), total: on ? foodSwept(st) : 0, yesterday: on && yInCycle ? Math.floor(Math.max(0, perDay - (byDay[y] || 0))) : 0,
+    spentYesterday: byDay[y] || 0, spentToday: byDay[TODAY_ISO] || 0, yInCycle, cycleEnd: c.endISO};
+}
 function safeSplit(s = safeToSpend()) {
   const swept = foodSwept(s.st);
   const foodLeft = Math.max(0, (S.budgets.makanan || 0) - (s.st.byCat.makanan || 0) - swept);
-  const food = Math.min(s.safe, foodLeft), free = Math.max(0, s.safe - food);
+  // Sisa jatah makan yang sudah dipindah dijamin masuk uang bebas lebih dulu (selama uang amannya ada).
+  const free = Math.min(s.safe, Math.max(swept, s.safe - foodLeft)), food = s.safe - free;
   const foodToday = sum(S.tx.filter(t => t.date === TODAY_ISO && t.type === 'expense' && t.cat === 'makanan').map(t => t.amount));
   return {food, free, swept, foodDaily: Math.floor(food / s.daysLeft), freeDaily: Math.floor(free / s.daysLeft), foodToday, foodBudget: S.budgets.makanan || 0};
 }
@@ -1671,6 +1683,7 @@ function renderHome() {
         <div><span class="lbl">${ic('shield-check')}Aman dibelanjakan</span>
           <p class="safe-amt num ${UI.reveal ? 'reveal' : ''}">${cm(s.safe, 'safe')}</p>
           <p class="safe-sub">sampai gajian ${fmtD(c.next, 'day')}</p>
+          ${(() => { const f = foodSweepInfo(st); return f.on && f.yInCycle ? `<p class="safe-sub safe-food">${ic('utensils')}${f.yesterday > 0 ? `Sisa makan kemarin ${money(f.yesterday)} masuk uang bebas` : `Kemarin makan ${money(f.spentYesterday)}, tidak ada sisa jatah`} · total ${money(f.total)} siklus ini</p>` : ''; })()}
           ${s.safe > 0 ? `<div class="safe-split" role="img" aria-label="Jatah makan ${rp(sp.food)}, uang bebas ${rp(sp.free)}"><i class="f" style="flex:${sp.food}"></i><i class="b" style="flex:${sp.free}"></i></div>` : ''}</div>
         <div class="ring">${ring(1 - s.daysLeft / c.days)}<div class="ring-c"><b class="num">${s.daysLeft}</b><small>hari lagi</small></div></div>
         <div class="safe-row">
@@ -2188,7 +2201,7 @@ function aiContext() {
       q3_health: {score: h.score, status: h.status, components: h.comps.map(x => ({aspect: x.label, score: x.score, weight: x.weight, detail: x.detail})), priorities: h.actions, dataNote: h.note},
     }; })(),
     cashflowThisCycle: (() => { const f = cashflow(st); return {income: f.income, expense: f.expense, netCashflow: f.net, savedNet: f.saved, unallocated: f.unallocated, note: 'netCashflow = pemasukan - pengeluaran; unallocated (belum dialokasikan) = netCashflow - tabungan bersih. Pindah dana antar akun bukan pengeluaran.'}; })(),
-    safeBreakdown: (() => { const sp = safeSplit(s); return {foodAllowance: sp.food, foodPerDay: sp.foodDaily, foodSpentToday: sp.foodToday, foodMonthlyBudget: sp.foodBudget, freeMoney: sp.free, freePerDay: sp.freeDaily, foodLeftoverMovedToFree: sp.swept, note: 'safeToSpend = foodAllowance (sisa budget Makanan) + freeMoney (uang bebas untuk kebutuhan lain). Bila appSettings.foodSweep aktif, sisa jatah makan hari-hari yang sudah lewat sudah dipindah ke freeMoney (foodLeftoverMovedToFree).'}; })(), billsBeforePayday: s.obligations, warnAtPercent: S.settings.warnAt,
+    safeBreakdown: (() => { const sp = safeSplit(s); return {foodAllowance: sp.food, foodPerDay: sp.foodDaily, foodSpentToday: sp.foodToday, foodMonthlyBudget: sp.foodBudget, freeMoney: sp.free, freePerDay: sp.freeDaily, foodLeftoverMovedToFree: sp.swept, foodLeftoverYesterday: foodSweepInfo(st).yesterday, note: 'safeToSpend = foodAllowance (sisa budget Makanan) + freeMoney (uang bebas untuk kebutuhan lain). Bila appSettings.foodSweep aktif, sisa jatah makan hari-hari yang sudah lewat sudah dipindah ke freeMoney (foodLeftoverMovedToFree).'}; })(), billsBeforePayday: s.obligations, warnAtPercent: S.settings.warnAt,
     appSettings: Object.fromEntries(Object.keys(APP_SETTINGS).map(k => [k, {label: APP_SETTINGS[k].label, value: APP_SETTINGS[k].kind === 'bool' ? !!S.settings[k] : S.settings[k]}])),
     aggregates: aggregates(),
     budgets: EXP_CATS.map(k => ({category: k, label: CATS[k].label, budget: S.budgets[k], spentThisCycle: st.byCat[k], spentPreviousCycle: prev.byCat[k]})),
@@ -3536,7 +3549,10 @@ function b64uToBytes(x) { const b = atob((x + '='.repeat((4 - x.length % 4) % 4)
 function pushCtx() {
   const s = safeToSpend(), d = todaySpend();
   const g = S.goals.filter(x => x.saved < x.target).sort((a, b) => b.saved / b.target - a.saved / a.target)[0];
-  return {name: S.name, date: TODAY_ISO, safe: s.safe, daily: d.allowance, todaySpent: d.spent, daysToPayday: s.daysLeft, goal: g ? {name: g.name, saved: g.saved, target: g.target} : null};
+  const f = foodSweepInfo(s.st);
+  return {name: S.name, date: TODAY_ISO, safe: s.safe, daily: d.allowance, todaySpent: d.spent, daysToPayday: s.daysLeft, goal: g ? {name: g.name, saved: g.saved, target: g.target} : null,
+    // Server memakai ini untuk kabar "sisa jatah makan kemarin" di push pagi, walau aplikasi belum dibuka hari itu.
+    food: {on: f.on, perDay: f.perDay, date: TODAY_ISO, spentToday: f.spentToday, spentYesterday: f.spentYesterday, leftoverYesterday: f.yesterday, sweptTotal: f.total, yInCycle: f.yInCycle, cycleEnd: f.cycleEnd}};
 }
 async function pushSub(create) {
   const reg = await navigator.serviceWorker.ready;
