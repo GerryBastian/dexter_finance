@@ -9,6 +9,7 @@
 | `index.html` | Seluruh aplikasi: sistem desain dan 7 layar (mobile-first, layout desktop di ≥1024px) |
 | `api/chat.js` | Vercel Function untuk `POST /api/chat`. Memanggil Claude dan mengembalikan draf transaksi atau jawaban |
 | `api/health.js` | Vercel Function untuk `GET /api/health`. Status kunci API, email, dan penyimpanan, tanpa pernah mengirim kuncinya |
+| `api/vault.js` | Sinkron & cadangan otomatis terenkripsi (server hanya menyimpan data terenkripsi) |
 | `api/sync.js`, `api/notify-test.js`, `api/cron/daily.js` | Pengingat email: simpan ringkasan, kirim email uji, dan kirim pengingat harian 07.00 WIB |
 | `lib/` | Kode bersama server: isi email pengingat, Upstash Redis, Resend |
 | `vercel.json` | Jadwal Vercel Cron: pagi `0 0 * * *` UTC (07.00 WIB) dan malam `0 13 * * *` UTC (20.00 WIB) |
@@ -61,7 +62,7 @@ URL Vercel bersifat publik. Tanpa kode akses, siapa pun yang tahu URL-nya bisa m
 
 ## Logo merek
 
-155 merek terdaftar di `assets/brands/brands.json`: bank, e-wallet, minimarket, kopi, restoran, ojol, transportasi, operator seluler, internet, listrik, kesehatan, dan langganan. Logo otomatis muncul saat deskripsi transaksi atau tagihan menyebut mereknya (mis. "Fore 30rb", "Indomaret"). Merek tanpa file logo tampil sebagai monogram dengan warna merek.
+163 merek terdaftar di `assets/brands/brands.json`: bank, e-wallet, minimarket, kopi, restoran, ojol, transportasi, operator seluler, internet, listrik, kesehatan, dan langganan. Logo otomatis muncul saat deskripsi transaksi atau tagihan menyebut mereknya (mis. "Fore 30rb", "Indomaret"). Merek tanpa file logo tampil sebagai monogram dengan warna merek.
 
 Untuk menambah merek: tambahkan entri di `brands.json` (`k` kunci, `n` nama, `d` domain, `c` warna, `t` jenis, `m` regex pencocokan), lalu jalankan `node scripts/fetch-logos.mjs --only=kunci`. Logo diambil dari ikon resmi situs tiap merek dan tetap milik pemilik mereknya; dipakai hanya untuk identifikasi di aplikasi pribadi ini.
 
@@ -160,6 +161,58 @@ Kabar sisa makan otomatis, tanpa perlu diminta:
 - **Push pagi (09.00):** satu baris "🍽 Sisa jatah makan kemarin Rp… sudah masuk uang bebas (total Rp… siklus ini)". Aplikasi mengirim jatah harian dan makan hari ini ke server; kalau pagi itu aplikasi belum dibuka, server menghitung sisa kemarin dari data sinkronan terakhir. Kabar dilewati bila datanya lebih lama dari kemarin atau siklus baru dimulai. Angka ditambahkan apa adanya, tidak ditulis ulang oleh Claude.
 - **Dexter (chat)** juga tahu jumlah sisa makan kemarin dan total yang sudah dipindah.
 
+## Riset harga barang (web search)
+
+Saat kamu bertanya harga atau merencanakan membeli barang tanpa menyebut harga ("harga iPhone 16 berapa?", "kalau mau beli iPhone 16, rencana nabungnya gimana?"), Dexter lebih dulu mencari harga terbaru di Indonesia lewat **web search Claude** (toko resmi seperti Apple ID, iBox, Digimap, Erafone, official store), lalu menjawab dengan harga per varian, rencana menabung (beberapa opsi waktu), dan kartu **Buat target tabungan** yang setoran per bulannya dihitung otomatis. Sumber dan tanggal pengecekan disebut di akhir jawaban.
+
+- Angka di nama barang ("16" pada iPhone 16, "256GB") tidak lagi dibaca sebagai harga. Angka tanpa satuan di bawah 500 diabaikan sebagai nominal.
+- Riset harga berjalan di `api/chat.js` (`lookupPrice`) sebagai panggilan terpisah dengan tool `web_search_20260209` (maks. 3 pencarian, lokasi Indonesia), karena kutipan web search tidak bisa digabung dengan output JSON terstruktur.
+- **Syarat:** web search harus diizinkan untuk organisasi di Claude Console (pengaturan privasi/fitur). Kalau tidak, Dexter tetap menjawab dengan perkiraan dan menyebutnya perkiraan.
+- **Biaya:** web search ±$10 per 1.000 pencarian (1–3 pencarian per pertanyaan) ditambah token biasa.
+
+## Utang & piutang
+
+Catat lewat **Beranda → Dompet & rekening → Utang / piutang**, atau lewat chat. Utang tampil sebagai akun bersaldo minus (sisa utang), piutang sebagai akun bersaldo plus. Keduanya masuk **kekayaan bersih**, tapi tidak masuk uang siap pakai. Pencatatannya berbasis kas, jadi tidak ada pengeluaran yang terhitung dua kali:
+
+| Jenis | Contoh chat | Dicatat sebagai |
+|---|---|---|
+| Paylater / kartu kredit | "beli sepatu 500rb pakai kredivo", "bayar kredivo 300rb" | Belanja menambah utang (belum jadi pengeluaran); pembayaran = pengeluaran **Cicilan** dan sisa utang berkurang |
+| Pinjaman uang | "pinjam ke budi 500rb", "bayar utang ke budi 200rb" | Uang pinjaman masuk dan pelunasan = pindah dana (bukan pemasukan/pengeluaran) |
+| Piutang | "pinjamin andi 200rb", "andi balikin 100rb" | Pindah dana; uangnya tetap milikmu sampai dikembalikan |
+
+- Isi **cicilan per bulan** dan **tanggal jatuh tempo** supaya otomatis jadi tagihan rutin (masuk "aman dibelanjakan" dan pengingat). Isi **bunga per bulan** supaya Dexter bisa menghitung perkiraan lunas dan total bunga.
+- Mentor menyarankan melunasi utang berbunga tertinggi lebih dulu (avalanche); aspek "Beban cicilan" di skor kesehatan ikut menilai bunga tinggi.
+- Merek paylater tersedia: Kredivo, Akulaku, SPayLater, GoPayLater, Atome, Home Credit, Indodana, Kartu kredit.
+
+## Bawa sisa budget ke siklus berikut (rollover)
+
+Aktifkan di **Profil → Bawa sisa budget ke siklus berikut** (atau minta ke Dexter). Sisa budget kategori fleksibel siklus lalu ditambahkan ke budget siklus ini (mis. Makanan sisa Rp300.000 → budget Makanan siklus ini Rp1.800.000). Kategori tetap (kos, tagihan, keluarga) tidak dibawa. Budget dasarmu tidak berubah; layar Budget menulis "Termasuk sisa siklus lalu Rp…".
+
+## Riwayat budget & skor per siklus
+
+Budget yang berlaku di tiap siklus kini disimpan, jadi laporan dan rapor siklus lalu memakai budget saat itu, bukan budget sekarang. Skor kondisi keuangan terakhir tiap siklus juga disimpan. Lihat di **Analitik → Riwayat per siklus**.
+
+## Ritual hari gajian
+
+Dalam 3 hari pertama setelah gajian, Dexter otomatis menyiapkan satu set kartu di chat: gaji masuk, setoran tabungan rutin (bayar diri sendiri dulu), tagihan yang jatuh tempo 7 hari ke depan, dan kiriman keluarga. Cek nominalnya, lalu **Simpan semua**. Muncul sekali per siklus; bisa dipanggil lagi dengan mengetik "ritual gajian".
+
+## Cocokkan saldo mingguan
+
+**Beranda → Dompet & rekening → Cocokkan saldo** (atau ketik "cocokkan saldo"). Isi saldo asli dari aplikasi bank/e-wallet; selisihnya bisa dicatat sebagai transaksi yang lupa dicatat (masuk budget & laporan) atau sebagai koreksi saldo. Dexter mengingatkan di Notifikasi bila sudah 7 hari tidak dicocokkan.
+
+## Impor mutasi rekening
+
+Kirim PDF e-statement, screenshot mutasi, atau **CSV** dari internet banking lewat tombol klip di chat. Dexter mencatat sampai 40 transaksi sekaligus: perpindahan ke akunmu sendiri jadi pindah dana/setoran tabungan, dan transaksi yang sudah tercatat (tanggal & nominal sama) otomatis dilewati dan disebutkan. Simpan semuanya dengan **Simpan semua**.
+
+## Sinkron & cadangan otomatis (terenkripsi)
+
+**Profil → Sinkron & cadangan otomatis**, isi **kode sinkron** (minimal 10 karakter). Setiap perubahan dienkripsi di perangkat (AES-GCM, kunci dari kode sinkron lewat PBKDF2) lalu dicadangkan ke Upstash Redis lewat `/api/vault`; server hanya menyimpan teks acak. Di laptop/HP lain, buka Dexter dan isi kode yang sama untuk memakai data yang sama.
+
+- Perubahan dari perangkat lain ditarik otomatis saat Dexter dibuka. Kalau dua perangkat sama-sama punya perubahan, Dexter menanyakan versi mana yang dipakai (versi lain disimpan sebagai cadangan darurat di perangkat).
+- Foto profil, PIN, notifikasi push, dan kode akses tetap khusus per perangkat.
+- **Kode sinkron tidak bisa dipulihkan.** Simpan di password manager.
+- Butuh Upstash Redis (sama dengan email/push). Batas data terenkripsi ±900 KB (data dikompres dulu).
+
 ## Perencana & mentor keuangan
 
 Dexter menjawab tiga pertanyaan inti dari data, bukan sekadar saldo rekening. Hasilnya tampil di kartu **Kondisi keuangan** di Beranda (ketuk **Rincian**), di bagian "Kondisi keuangan" laporan PDF, dan di chat ("kondisi keuanganku sehat?", "uangku sebenarnya berapa?", "jadi mentorku").
@@ -239,5 +292,5 @@ Bila Dexter terbuka di dua tab/jendela, perubahan di satu jendela langsung dimua
 ## Catatan
 
 - **Tanggal & data contoh.** Aplikasi selalu memakai tanggal hari ini di perangkat, dan otomatis berganti saat lewat tengah malam. Data contoh digeser relatif ke hari ini agar selalu tampil di tengah siklus gaji. Untuk memakai data sendiri, ketuk **Pakai data saya** di Beranda, buka **Profil → Mulai dengan data saya**, atau ketik "reset" ke Dexter.
-- **Penyimpanan data.** Data disimpan di localStorage browser, jadi belum tersinkron antar perangkat. Di iPhone, Dexter dari ikon Layar Utama dan Safari punya data yang terpisah. Pakai **Cadangkan data** secara rutin. Tahap berikutnya adalah menambahkan database dan login.
+- **Penyimpanan data.** Data utama ada di localStorage perangkat. Di iPhone, Dexter dari ikon Layar Utama dan Safari punya data yang terpisah. Aktifkan **Sinkron & cadangan otomatis** supaya data terenkripsi tercadang ke server dan bisa dipakai di perangkat lain, atau pakai **Cadangkan data** (file) secara manual.
 - **Biaya.** Setiap pesan chat memanggil Claude dengan effort `low` dan `max_tokens` 2048. Pantau penggunaannya di console.anthropic.com.

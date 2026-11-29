@@ -839,7 +839,7 @@ body.cb-open .toast{bottom:calc(150px + env(safe-area-inset-bottom,0px))}
     <div class="chip-row" id="chatChips"></div>
     <form class="composer-row" data-form="chat" autocomplete="off">
       <label class="icon-btn boxed attach" for="chatFile" aria-label="Kirim foto struk, nota, atau bukti transfer"><i data-lucide="paperclip"></i></label>
-      <input type="file" id="chatFile" accept="image/*,application/pdf" hidden>
+      <input type="file" id="chatFile" accept="image/*,application/pdf,.csv,text/csv" hidden>
       <div class="composer-in">
         <label class="sr" for="chatInput">Pesan untuk Dexter</label>
         <input class="input" id="chatInput" placeholder="Ketik transaksi, misal “Kopi 15rb”" enterkeyhint="send">
@@ -946,7 +946,7 @@ const CATS = {
 };
 /* Merek (bank, e-wallet, toko, layanan) beserta file logo; diperbarui oleh scripts/fetch-logos.mjs */
 /* BRANDS:start */
-const BRANDS = [{"k":"bca","n":"BCA","d":"bca.co.id","c":"#0060AF","t":"bank","m":"\\bbca\\b|klikbca|m-?bca|mybca","f":"bca.png"},{"k":"mandiri","n":"Bank Mandiri","d":"bankmandiri.co.id","c":"#003D79","t":"bank","m":"mandiri|livin","f":"mandiri.png"},{"k":"bni","n":"BNI","d":"bni.co.id","c":"#F15A23","t":"bank","m":"\\bbni\\b|wondr","f":"bni.png"},{"k":"bri","n":"BRI","d":"bri.co.id","c":"#00529C","t":"bank","m":"\\bbri\\b|brimo","f":"bri.png"},{"k":"bsi","n":"BSI","d":"bankbsi.co.id","c":"#00A39D","t":"bank","m":"\\bbsi\\b|bank syariah indonesia","f":"bsi.png"},{"k":"btn","n":"BTN","d":"btn.co.id","c":"#0058A3","t":"bank","m":"\\bbtn\\b","f":"btn.png"},{"k":"cimb","n":"CIMB Niaga","d":"cimb.com","c":"#7E0009","t":"bank","m":"cimb|octo","f":"cimb.png"},{"k":"permata","n":"PermataBank","d":"permatabank.com","c":"#00A0DF","t":"bank","m":"permata","f":"permata.png"},{"k":"danamon","n":"Danamon","d":"danamon.co.id","c":"#F28C00","t":"bank","m":"danamon","f":"danamon.png"},{"k":"ocbc","n":"OCBC","d":"ocbc.id","c":"#E30613","t":"bank","m":"ocbc|nyala","f":"ocbc.png"},{"k":"maybank","n":"Maybank","d":"maybank.co.id","c":"#FFC72C","t":"bank","m":"maybank","f":"maybank.png"},{"k":"panin","n":"Panin Bank","d":"panin.co.id","c":"#0067B1","t":"bank","m":"panin","f":"panin.png"},{"k":"mega","n":"Bank Mega","d":"bankmega.com","c":"#F7A600","t":"bank","m":"bank mega","f":"mega.png"},{"k":"uob","n":"UOB","d":"uob.co.id","c":"#005EB8","t":"bank","m":"\\buob\\b|tmrw","f":null},{"k":"seabank","n":"SeaBank","d":"seabank.co.id","c":"#FF6B00","t":"bank","m":"sea ?bank","f":"seabank.png"},{"k":"jago","n":"Bank Jago","d":"jago.com","c":"#F7B500","t":"bank","m":"\\bjago\\b","f":"jago.png"},{"k":"blu","n":"blu by BCA Digital","d":"blubybcadigital.id","c":"#00A3E0","t":"bank","m":"\\bblu\\b","f":null},{"k":"jenius","n":"Jenius","d":"jenius.com","c":"#00A9E0","t":"bank","m":"jenius","f":"jenius.png"},{"k":"allobank","n":"Allo Bank","d":"allobank.com","c":"#E4002B","t":"bank","m":"allo ?bank","f":null},{"k":"superbank","n":"Superbank","d":"superbank.id","c":"#5B2EE0","t":"bank","m":"superbank","f":"superbank.png"},{"k":"neobank","n":"Neobank","d":"bankneocommerce.co.id","c":"#F9A01B","t":"bank","m":"neo ?bank|neo commerce","f":null},{"k":"linebank","n":"LINE Bank","d":"linebank.co.id","c":"#06C755","t":"bank","m":"line ?bank","f":"linebank.png"},{"k":"krom","n":"Krom Bank","d":"krom.id","c":"#111111","t":"bank","m":"\\bkrom\\b","f":"krom.png"},{"k":"raya","n":"Bank Raya","d":"bankraya.co.id","c":"#00A0E3","t":"bank","m":"bank raya","f":"raya.png"},{"k":"gopay","n":"GoPay","d":"gopay.co.id","c":"#00AED6","t":"ewallet","m":"gopay|go-pay","f":"gopay.png"},{"k":"ovo","n":"OVO","d":"ovo.id","c":"#4C3494","t":"ewallet","m":"\\bovo\\b","f":null},{"k":"dana","n":"DANA","d":"dana.id","c":"#118EEA","t":"ewallet","m":"\\bdana\\b(?! darurat)","f":"dana.png"},{"k":"shopeepay","n":"ShopeePay","d":"shopeepay.co.id","c":"#EE4D2D","t":"ewallet","m":"shopee ?pay|spay","f":"shopeepay.png"},{"k":"linkaja","n":"LinkAja","d":"linkaja.id","c":"#E82127","t":"ewallet","m":"link ?aja","f":null},{"k":"isaku","n":"i.saku","d":"isaku.co.id","c":"#E31E24","t":"ewallet","m":"i\\.?saku","f":null},{"k":"astrapay","n":"AstraPay","d":"astrapay.com","c":"#0A3D91","t":"ewallet","m":"astra ?pay","f":"astrapay.png"},{"k":"flip","n":"Flip","d":"flip.id","c":"#FD6542","t":"ewallet","m":"\\bflip\\b","f":"flip.png"},{"k":"tapcash","n":"TapCash BNI","d":"bni.co.id","c":"#F15A23","t":"ewallet","m":"tap ?cash","f":null},{"k":"flazz","n":"Flazz BCA","d":"bca.co.id","c":"#0060AF","t":"ewallet","m":"flazz","f":null},{"k":"brizzi","n":"BRIZZI","d":"bri.co.id","c":"#00529C","t":"ewallet","m":"brizzi","f":null},{"k":"emoney","n":"Mandiri e-money","d":"bankmandiri.co.id","c":"#003D79","t":"ewallet","m":"e-?money","f":null},{"k":"indomaret","n":"Indomaret","d":"klikindomaret.com","c":"#0055A5","t":"store","m":"indomaret|klik ?indomaret","f":"indomaret.jpg"},{"k":"alfamart","n":"Alfamart","d":"alfagift.id","c":"#E31E24","t":"store","m":"alfamart|alfagift","f":"alfamart.png"},{"k":"alfamidi","n":"Alfamidi","d":"alfamidiku.com","c":"#E31E24","t":"store","m":"alfamidi","f":"alfamidi.png"},{"k":"lawson","n":"Lawson","d":"lawson.co.jp","c":"#0075C2","t":"store","m":"lawson","f":"lawson.png"},{"k":"familymart","n":"FamilyMart","d":"familymart.co.id","c":"#00A04E","t":"store","m":"family ?mart","f":null},{"k":"circlek","n":"Circle K","d":"circlek.com","c":"#DA291C","t":"store","m":"circle ?k","f":"circlek.png"},{"k":"superindo","n":"Superindo","d":"superindo.co.id","c":"#E30613","t":"store","m":"superindo|super indo","f":"superindo.png"},{"k":"hypermart","n":"Hypermart","d":"hypermart.co.id","c":"#E2231A","t":"store","m":"hypermart","f":"hypermart.png"},{"k":"transmart","n":"Transmart","d":"transmart.co.id","c":"#E30613","t":"store","m":"transmart","f":"transmart.png"},{"k":"lottemart","n":"Lotte Mart","d":"lottemart.co.id","c":"#E60012","t":"store","m":"lotte ?mart","f":"lottemart.png"},{"k":"hero","n":"Hero Supermarket","d":"hero.co.id","c":"#E2001A","t":"store","m":"hero supermarket","f":null},{"k":"ranch","n":"Ranch Market","d":"ranchmarket.co.id","c":"#8B1E3F","t":"store","m":"ranch market","f":"ranch.png"},{"k":"guardian","n":"Guardian","d":"guardianindonesia.co.id","c":"#E10A0A","t":"store","m":"guardian","f":"guardian.png"},{"k":"watsons","n":"Watsons","d":"watsons.co.id","c":"#00A3AD","t":"store","m":"watsons","f":"watsons.png"},{"k":"ikea","n":"IKEA","d":"ikea.co.id","c":"#0058A3","t":"store","m":"ikea","f":"ikea.png"},{"k":"acehardware","n":"AZKO / ACE","d":"azko.id","c":"#E30613","t":"store","m":"ace hardware|\\bazko\\b","f":"acehardware.png"},{"k":"informa","n":"Informa","d":"informa.co.id","c":"#E30613","t":"store","m":"informa","f":"informa.png"},{"k":"erafone","n":"Erafone","d":"erafone.com","c":"#00529B","t":"store","m":"erafone","f":"erafone.png"},{"k":"ibox","n":"iBox","d":"ibox.co.id","c":"#111111","t":"store","m":"\\bibox\\b","f":"ibox.png"},{"k":"uniqlo","n":"UNIQLO","d":"uniqlo.com","c":"#E60012","t":"store","m":"uniqlo","f":"uniqlo.png"},{"k":"hm","n":"H&M","d":"hm.com","c":"#E50010","t":"store","m":"\\bh&m\\b|\\bh ?& ?m\\b","f":"hm.png"},{"k":"zara","n":"ZARA","d":"zara.com","c":"#111111","t":"store","m":"\\bzara\\b","f":"zara.png"},{"k":"miniso","n":"MINISO","d":"miniso.com","c":"#E60012","t":"store","m":"miniso","f":"miniso.png"},{"k":"sociolla","n":"Sociolla","d":"sociolla.com","c":"#E5007E","t":"store","m":"sociolla","f":null},{"k":"gramedia","n":"Gramedia","d":"gramedia.com","c":"#0D4C92","t":"store","m":"gramedia","f":"gramedia.png"},{"k":"shopee","n":"Shopee","d":"shopee.co.id","c":"#EE4D2D","t":"shop","m":"shopee(?! ?pay)","f":"shopee.png"},{"k":"tokopedia","n":"Tokopedia","d":"tokopedia.com","c":"#42B549","t":"shop","m":"tokopedia|tokped","f":"tokopedia.png"},{"k":"lazada","n":"Lazada","d":"lazada.co.id","c":"#0F146D","t":"shop","m":"lazada","f":"lazada.jpg"},{"k":"blibli","n":"Blibli","d":"blibli.com","c":"#0095DA","t":"shop","m":"blibli","f":null},{"k":"bukalapak","n":"Bukalapak","d":"bukalapak.com","c":"#E31E52","t":"shop","m":"bukalapak","f":"bukalapak.png"},{"k":"tiktok","n":"TikTok Shop","d":"tiktok.com","c":"#111111","t":"shop","m":"tiktok","f":"tiktok.png"},{"k":"zalora","n":"Zalora","d":"zalora.co.id","c":"#111111","t":"shop","m":"zalora","f":"zalora.png"},{"k":"amazon","n":"Amazon","d":"amazon.com","c":"#FF9900","t":"shop","m":"amazon(?! prime)","f":"amazon.png"},{"k":"fore","n":"Fore Coffee","d":"fore.coffee","c":"#0C5132","t":"food","m":"\\bfore\\b","f":"fore.png"},{"k":"kenangan","n":"Kopi Kenangan","d":"kopikenangan.com","c":"#8B1E2D","t":"food","m":"kenangan","f":"kenangan.png"},{"k":"janjijiwa","n":"Janji Jiwa","d":"janjijiwa.com","c":"#2B2B2B","t":"food","m":"janji ?jiwa|jiwa toast","f":"janjijiwa.png"},{"k":"starbucks","n":"Starbucks","d":"starbucks.com","c":"#006241","t":"food","m":"starbucks|sbux","f":"starbucks.png"},{"k":"tomoro","n":"Tomoro Coffee","d":"tomorocoffee.com","c":"#111111","t":"food","m":"tomoro","f":"tomoro.jpg"},{"k":"pointcoffee","n":"Point Coffee","d":"pointcoffee.id","c":"#B5121B","t":"food","m":"point coffee","f":"pointcoffee.png"},{"k":"excelso","n":"Excelso","d":"excelso-coffee.com","c":"#5A2D0C","t":"food","m":"excelso","f":"excelso.png"},{"k":"tuku","n":"Toko Kopi Tuku","d":"tuku.coffee","c":"#2E2A26","t":"food","m":"\\btuku\\b","f":"tuku.png"},{"k":"kopisoe","n":"Kopi Soe","d":"kopisoe.com","c":"#C8102E","t":"food","m":"kopi soe","f":null},{"k":"chatime","n":"Chatime","d":"chatime.co.id","c":"#5B2A86","t":"food","m":"chatime","f":"chatime.png"},{"k":"mixue","n":"Mixue","d":"mixue.com","c":"#E60012","t":"food","m":"mixue","f":null},{"k":"jco","n":"J.CO","d":"jcodonuts.com","c":"#8B5A2B","t":"food","m":"j\\.?co\\b","f":"jco.png"},{"k":"dunkin","n":"Dunkin'","d":"dunkin.co.id","c":"#FF671F","t":"food","m":"dunkin","f":"dunkin.png"},{"k":"mcd","n":"McDonald's","d":"mcdonalds.com","c":"#FFBC0D","t":"food","m":"mcd|mc ?donald|mekdi","f":"mcd.png"},{"k":"kfc","n":"KFC","d":"kfc.com","c":"#E4002B","t":"food","m":"\\bkfc\\b","f":"kfc.png"},{"k":"burgerking","n":"Burger King","d":"burgerking.co.id","c":"#D62300","t":"food","m":"burger ?king|\\bbk\\b","f":"burgerking.png"},{"k":"pizzahut","n":"Pizza Hut","d":"pizzahut.co.id","c":"#EE3A43","t":"food","m":"pizza ?hut|\\bphd\\b","f":"pizzahut.png"},{"k":"dominos","n":"Domino's","d":"dominos.co.id","c":"#006491","t":"food","m":"domino","f":"dominos.png"},{"k":"richeese","n":"Richeese Factory","d":"richeesefactory.com","c":"#FFD100","t":"food","m":"richeese","f":"richeese.png"},{"k":"hokben","n":"HokBen","d":"hokben.co.id","c":"#E30613","t":"food","m":"hokben|hoka hoka","f":null},{"k":"solaria","n":"Solaria","d":"solaria.co.id","c":"#E30613","t":"food","m":"solaria","f":null},{"k":"marugame","n":"Marugame Udon","d":"marugameudon.co.id","c":"#C8102E","t":"food","m":"marugame","f":"marugame.png"},{"k":"yoshinoya","n":"Yoshinoya","d":"yoshinoya.co.id","c":"#F18A00","t":"food","m":"yoshinoya","f":"yoshinoya.png"},{"k":"sushitei","n":"Sushi Tei","d":"sushitei.co.id","c":"#C8102E","t":"food","m":"sushi tei","f":"sushitei.png"},{"k":"gacoan","n":"Mie Gacoan","d":"miegacoan.com","c":"#E30613","t":"food","m":"gacoan","f":null},{"k":"sederhana","n":"RM Sederhana","d":"sederhana.co.id","c":"#C8102E","t":"food","m":"rm sederhana|padang sederhana","f":null},{"k":"gofood","n":"GoFood","d":"gofood.co.id","c":"#EE2737","t":"food","m":"gofood|go-food","f":"gofood.png"},{"k":"grabfood","n":"GrabFood","d":"food.grab.com","c":"#00B14F","t":"food","m":"grab ?food","f":"grabfood.png"},{"k":"shopeefood","n":"ShopeeFood","d":"shopee.co.id","c":"#EE4D2D","t":"food","m":"shopee ?food","f":"shopeefood.png"},{"k":"gojek","n":"Gojek","d":"gojek.com","c":"#00AA13","t":"transport","m":"gojek|goride|gocar|gosend|go-ride|go-car","f":"gojek.png"},{"k":"grab","n":"Grab","d":"grab.com","c":"#00B14F","t":"transport","m":"\\bgrab\\b(?! ?food)|grabbike|grabcar","f":"grab.png"},{"k":"maxim","n":"Maxim","d":"taximaxim.com","c":"#FFD400","t":"transport","m":"maxim","f":null},{"k":"indrive","n":"inDrive","d":"indrive.com","c":"#C1F11D","t":"transport","m":"in ?drive","f":"indrive.png"},{"k":"bluebird","n":"Bluebird","d":"bluebirdgroup.com","c":"#0066B3","t":"transport","m":"blue ?bird","f":"bluebird.png"},{"k":"kai","n":"KAI","d":"kai.id","c":"#2D2A6E","t":"transport","m":"\\bkai\\b|kereta api|access by kai","f":"kai.png"},{"k":"krl","n":"KRL Commuter Line","d":"commuterline.id","c":"#E30613","t":"transport","m":"\\bkrl\\b|commuter","f":null},{"k":"mrt","n":"MRT Jakarta","d":"jakartamrt.co.id","c":"#0057A8","t":"transport","m":"\\bmrt\\b","f":"mrt.png"},{"k":"transjakarta","n":"TransJakarta","d":"transjakarta.co.id","c":"#1B3E93","t":"transport","m":"transjakarta|\\btj\\b","f":null},{"k":"pertamina","n":"Pertamina","d":"pertaminapatraniaga.com","c":"#ED1C24","t":"transport","m":"pertamina|pertalite|pertamax|spbu","f":"pertamina.png"},{"k":"shell","n":"Shell","d":"shell.co.id","c":"#FFD500","t":"transport","m":"\\bshell\\b","f":"shell.png"},{"k":"traveloka","n":"Traveloka","d":"traveloka.com","c":"#0194F3","t":"travel","m":"traveloka","f":"traveloka.png"},{"k":"tiketcom","n":"tiket.com","d":"tiket.com","c":"#0064D2","t":"travel","m":"tiket\\.com","f":"tiketcom.png"},{"k":"garuda","n":"Garuda Indonesia","d":"garuda-indonesia.com","c":"#00A1B0","t":"travel","m":"garuda","f":"garuda.png"},{"k":"lionair","n":"Lion Air","d":"lionair.co.id","c":"#E2231A","t":"travel","m":"lion ?air","f":"lionair.png"},{"k":"citilink","n":"Citilink","d":"citilink.co.id","c":"#64B32E","t":"travel","m":"citilink","f":"citilink.png"},{"k":"airasia","n":"AirAsia","d":"airasia.com","c":"#E10019","t":"travel","m":"air ?asia","f":"airasia.png"},{"k":"telkomsel","n":"Telkomsel","d":"telkomsel.com","c":"#E40000","t":"telco","m":"telkomsel|my ?telkomsel|simpati|kartu as","f":"telkomsel.png"},{"k":"byu","n":"by.U","d":"byu.id","c":"#0D1F8C","t":"telco","m":"by\\.?u\\b","f":"byu.png"},{"k":"indosat","n":"Indosat IM3","d":"im3.id","c":"#FFD100","t":"telco","m":"indosat|\\bim3\\b|myim3","f":"indosat.png"},{"k":"xl","n":"XL Axiata","d":"xl.co.id","c":"#0055A5","t":"telco","m":"\\bxl\\b|myxl","f":"xl.png"},{"k":"axis","n":"AXIS","d":"axis.co.id","c":"#6A1B9A","t":"telco","m":"\\baxis\\b","f":"axis.png"},{"k":"tri","n":"Tri (3)","d":"tri.co.id","c":"#E5007E","t":"telco","m":"\\btri\\b|bima\\+?","f":"tri.png"},{"k":"smartfren","n":"Smartfren","d":"smartfren.com","c":"#E5007E","t":"telco","m":"smartfren","f":"smartfren.png"},{"k":"indihome","n":"IndiHome","d":"myindihome.co.id","c":"#E40000","t":"utility","m":"indihome|telkom","f":"indihome.png"},{"k":"biznet","n":"Biznet","d":"biznethome.net","c":"#E30613","t":"utility","m":"biznet","f":"biznet.png"},{"k":"firstmedia","n":"First Media","d":"firstmedia.com","c":"#E30613","t":"utility","m":"first ?media","f":"firstmedia.png"},{"k":"myrepublic","n":"MyRepublic","d":"myrepublic.co.id","c":"#6D2077","t":"utility","m":"my ?republic","f":"myrepublic.png"},{"k":"iconnet","n":"ICONNET","d":"iconnet.id","c":"#0072BC","t":"utility","m":"iconnet","f":"iconnet.png"},{"k":"pln","n":"PLN","d":"pln.co.id","c":"#00A2E9","t":"utility","m":"\\bpln\\b|token listrik|listrik","f":null},{"k":"pdam","n":"PDAM / PAM Jaya","d":"pamjaya.co.id","c":"#0072BC","t":"utility","m":"pdam|pam jaya|tagihan air","f":null},{"k":"pgn","n":"PGN","d":"pgn.co.id","c":"#0067B1","t":"utility","m":"\\bpgn\\b|gas negara","f":"pgn.png"},{"k":"bpjs","n":"BPJS Kesehatan","d":"bpjs-kesehatan.go.id","c":"#00A651","t":"health","m":"bpjs","f":"bpjs.png"},{"k":"halodoc","n":"Halodoc","d":"halodoc.com","c":"#E0004D","t":"health","m":"halodoc","f":"halodoc.png"},{"k":"alodokter","n":"Alodokter","d":"alodokter.com","c":"#0072CE","t":"health","m":"alodokter","f":"alodokter.png"},{"k":"kimiafarma","n":"Kimia Farma","d":"kimiafarma.co.id","c":"#F58220","t":"health","m":"kimia farma","f":null},{"k":"k24","n":"Apotek K-24","d":"k24klik.com","c":"#E30613","t":"health","m":"k-?24","f":"k24.png"},{"k":"century","n":"Century","d":"century.co.id","c":"#00843D","t":"health","m":"century","f":"century.jpg"},{"k":"siloam","n":"Siloam Hospitals","d":"siloamhospitals.com","c":"#00529B","t":"health","m":"siloam","f":"siloam.png"},{"k":"netflix","n":"Netflix","d":"netflix.com","c":"#E50914","t":"fun","m":"netflix","f":"netflix.png"},{"k":"spotify","n":"Spotify","d":"spotify.com","c":"#1DB954","t":"fun","m":"spotify","f":"spotify.png"},{"k":"youtube","n":"YouTube Premium","d":"youtube.com","c":"#FF0000","t":"fun","m":"youtube","f":"youtube.png"},{"k":"disney","n":"Disney+ Hotstar","d":"hotstar.com","c":"#0E1C5B","t":"fun","m":"disney|hotstar","f":"disney.png"},{"k":"vidio","n":"Vidio","d":"vidio.com","c":"#EE2E24","t":"fun","m":"vidio","f":"vidio.png"},{"k":"primevideo","n":"Prime Video","d":"primevideo.com","c":"#00A8E1","t":"fun","m":"prime video|amazon prime","f":"primevideo.png"},{"k":"viu","n":"Viu","d":"viu.com","c":"#F7BE00","t":"fun","m":"\\bviu\\b","f":"viu.png"},{"k":"applecom","n":"Apple","d":"apple.com","c":"#111111","t":"fun","m":"apple|icloud|app store|itunes","f":"applecom.png"},{"k":"googleplay","n":"Google Play","d":"play.google.com","c":"#01875F","t":"fun","m":"google play|google one|play store","f":"googleplay.png"},{"k":"steam","n":"Steam","d":"steampowered.com","c":"#171A21","t":"fun","m":"steam","f":"steam.png"},{"k":"playstation","n":"PlayStation","d":"playstation.com","c":"#003791","t":"fun","m":"playstation|\\bpsn\\b","f":"playstation.jpg"},{"k":"cgv","n":"CGV","d":"cgv.id","c":"#E71A0F","t":"fun","m":"\\bcgv\\b","f":"cgv.png"},{"k":"xxi","n":"Cinema XXI","d":"21cineplex.com","c":"#B8860B","t":"fun","m":"\\bxxi\\b|cinema 21|m\\.?tix","f":"xxi.png"},{"k":"cinepolis","n":"Cinépolis","d":"cinepolis.co.id","c":"#002D72","t":"fun","m":"cinepolis","f":"cinepolis.png"},{"k":"chatgpt","n":"ChatGPT","d":"openai.com","c":"#10A37F","t":"fun","m":"chatgpt|openai","f":"chatgpt.png"},{"k":"claude","n":"Claude","d":"claude.ai","c":"#D97757","t":"fun","m":"\\bclaude\\b|anthropic","f":"claude.png"},{"k":"canva","n":"Canva","d":"canva.com","c":"#00C4CC","t":"fun","m":"canva","f":"canva.jpg"},{"k":"gym","n":"Fitness First","d":"fitnessfirst.co.id","c":"#C8102E","t":"fun","m":"fitness first","f":"gym.png"}];
+const BRANDS = [{"k":"bca","n":"BCA","d":"bca.co.id","c":"#0060AF","t":"bank","m":"\\bbca\\b|klikbca|m-?bca|mybca","f":"bca.png"},{"k":"mandiri","n":"Bank Mandiri","d":"bankmandiri.co.id","c":"#003D79","t":"bank","m":"mandiri|livin","f":"mandiri.png"},{"k":"bni","n":"BNI","d":"bni.co.id","c":"#F15A23","t":"bank","m":"\\bbni\\b|wondr","f":"bni.png"},{"k":"bri","n":"BRI","d":"bri.co.id","c":"#00529C","t":"bank","m":"\\bbri\\b|brimo","f":"bri.png"},{"k":"bsi","n":"BSI","d":"bankbsi.co.id","c":"#00A39D","t":"bank","m":"\\bbsi\\b|bank syariah indonesia","f":"bsi.png"},{"k":"btn","n":"BTN","d":"btn.co.id","c":"#0058A3","t":"bank","m":"\\bbtn\\b","f":"btn.png"},{"k":"cimb","n":"CIMB Niaga","d":"cimb.com","c":"#7E0009","t":"bank","m":"cimb|octo","f":"cimb.png"},{"k":"permata","n":"PermataBank","d":"permatabank.com","c":"#00A0DF","t":"bank","m":"permata","f":"permata.png"},{"k":"danamon","n":"Danamon","d":"danamon.co.id","c":"#F28C00","t":"bank","m":"danamon","f":"danamon.png"},{"k":"ocbc","n":"OCBC","d":"ocbc.id","c":"#E30613","t":"bank","m":"ocbc|nyala","f":"ocbc.png"},{"k":"maybank","n":"Maybank","d":"maybank.co.id","c":"#FFC72C","t":"bank","m":"maybank","f":"maybank.png"},{"k":"panin","n":"Panin Bank","d":"panin.co.id","c":"#0067B1","t":"bank","m":"panin","f":"panin.png"},{"k":"mega","n":"Bank Mega","d":"bankmega.com","c":"#F7A600","t":"bank","m":"bank mega","f":"mega.png"},{"k":"uob","n":"UOB","d":"uob.co.id","c":"#005EB8","t":"bank","m":"\\buob\\b|tmrw","f":null},{"k":"seabank","n":"SeaBank","d":"seabank.co.id","c":"#FF6B00","t":"bank","m":"sea ?bank","f":"seabank.png"},{"k":"jago","n":"Bank Jago","d":"jago.com","c":"#F7B500","t":"bank","m":"\\bjago\\b","f":"jago.png"},{"k":"blu","n":"blu by BCA Digital","d":"blubybcadigital.id","c":"#00A3E0","t":"bank","m":"\\bblu\\b","f":null},{"k":"jenius","n":"Jenius","d":"jenius.com","c":"#00A9E0","t":"bank","m":"jenius","f":"jenius.png"},{"k":"allobank","n":"Allo Bank","d":"allobank.com","c":"#E4002B","t":"bank","m":"allo ?bank","f":null},{"k":"superbank","n":"Superbank","d":"superbank.id","c":"#5B2EE0","t":"bank","m":"superbank","f":"superbank.png"},{"k":"neobank","n":"Neobank","d":"bankneocommerce.co.id","c":"#F9A01B","t":"bank","m":"neo ?bank|neo commerce","f":null},{"k":"linebank","n":"LINE Bank","d":"linebank.co.id","c":"#06C755","t":"bank","m":"line ?bank","f":"linebank.png"},{"k":"krom","n":"Krom Bank","d":"krom.id","c":"#111111","t":"bank","m":"\\bkrom\\b","f":"krom.png"},{"k":"raya","n":"Bank Raya","d":"bankraya.co.id","c":"#00A0E3","t":"bank","m":"bank raya","f":"raya.png"},{"k":"gopay","n":"GoPay","d":"gopay.co.id","c":"#00AED6","t":"ewallet","m":"gopay|go-pay","f":"gopay.png"},{"k":"ovo","n":"OVO","d":"ovo.id","c":"#4C3494","t":"ewallet","m":"\\bovo\\b","f":null},{"k":"dana","n":"DANA","d":"dana.id","c":"#118EEA","t":"ewallet","m":"\\bdana\\b(?! darurat)","f":"dana.png"},{"k":"shopeepay","n":"ShopeePay","d":"shopeepay.co.id","c":"#EE4D2D","t":"ewallet","m":"shopee ?pay|spay","f":"shopeepay.png"},{"k":"linkaja","n":"LinkAja","d":"linkaja.id","c":"#E82127","t":"ewallet","m":"link ?aja","f":null},{"k":"isaku","n":"i.saku","d":"isaku.co.id","c":"#E31E24","t":"ewallet","m":"i\\.?saku","f":null},{"k":"astrapay","n":"AstraPay","d":"astrapay.com","c":"#0A3D91","t":"ewallet","m":"astra ?pay","f":"astrapay.png"},{"k":"flip","n":"Flip","d":"flip.id","c":"#FD6542","t":"ewallet","m":"\\bflip\\b","f":"flip.png"},{"k":"tapcash","n":"TapCash BNI","d":"bni.co.id","c":"#F15A23","t":"ewallet","m":"tap ?cash","f":null},{"k":"flazz","n":"Flazz BCA","d":"bca.co.id","c":"#0060AF","t":"ewallet","m":"flazz","f":null},{"k":"brizzi","n":"BRIZZI","d":"bri.co.id","c":"#00529C","t":"ewallet","m":"brizzi","f":null},{"k":"emoney","n":"Mandiri e-money","d":"bankmandiri.co.id","c":"#003D79","t":"ewallet","m":"e-?money","f":null},{"k":"kredivo","n":"Kredivo","d":"kredivo.com","c":"#F26B21","t":"paylater","m":"kredivo","f":null},{"k":"akulaku","n":"Akulaku","d":"akulaku.com","c":"#E60012","t":"paylater","m":"akulaku","f":null},{"k":"spaylater","n":"SPayLater","d":"shopee.co.id","c":"#EE4D2D","t":"paylater","m":"s ?pay ?later|shopee ?pay ?later","f":null},{"k":"gopaylater","n":"GoPayLater","d":"gopay.co.id","c":"#00AED6","t":"paylater","m":"gopay ?later","f":null},{"k":"atome","n":"Atome","d":"atome.id","c":"#F0FF5F","t":"paylater","m":"\batome\b","f":null},{"k":"homecredit","n":"Home Credit","d":"homecredit.co.id","c":"#E11931","t":"paylater","m":"home ?credit","f":null},{"k":"indodana","n":"Indodana","d":"indodana.id","c":"#1F4E9C","t":"paylater","m":"indodana","f":null},{"k":"kartukredit","n":"Kartu kredit","d":"","c":"#3D3F52","t":"paylater","m":"kartu kredit|credit card|\bcc\b","f":null},{"k":"indomaret","n":"Indomaret","d":"klikindomaret.com","c":"#0055A5","t":"store","m":"indomaret|klik ?indomaret","f":"indomaret.jpg"},{"k":"alfamart","n":"Alfamart","d":"alfagift.id","c":"#E31E24","t":"store","m":"alfamart|alfagift","f":"alfamart.png"},{"k":"alfamidi","n":"Alfamidi","d":"alfamidiku.com","c":"#E31E24","t":"store","m":"alfamidi","f":"alfamidi.png"},{"k":"lawson","n":"Lawson","d":"lawson.co.jp","c":"#0075C2","t":"store","m":"lawson","f":"lawson.png"},{"k":"familymart","n":"FamilyMart","d":"familymart.co.id","c":"#00A04E","t":"store","m":"family ?mart","f":null},{"k":"circlek","n":"Circle K","d":"circlek.com","c":"#DA291C","t":"store","m":"circle ?k","f":"circlek.png"},{"k":"superindo","n":"Superindo","d":"superindo.co.id","c":"#E30613","t":"store","m":"superindo|super indo","f":"superindo.png"},{"k":"hypermart","n":"Hypermart","d":"hypermart.co.id","c":"#E2231A","t":"store","m":"hypermart","f":"hypermart.png"},{"k":"transmart","n":"Transmart","d":"transmart.co.id","c":"#E30613","t":"store","m":"transmart","f":"transmart.png"},{"k":"lottemart","n":"Lotte Mart","d":"lottemart.co.id","c":"#E60012","t":"store","m":"lotte ?mart","f":"lottemart.png"},{"k":"hero","n":"Hero Supermarket","d":"hero.co.id","c":"#E2001A","t":"store","m":"hero supermarket","f":null},{"k":"ranch","n":"Ranch Market","d":"ranchmarket.co.id","c":"#8B1E3F","t":"store","m":"ranch market","f":"ranch.png"},{"k":"guardian","n":"Guardian","d":"guardianindonesia.co.id","c":"#E10A0A","t":"store","m":"guardian","f":"guardian.png"},{"k":"watsons","n":"Watsons","d":"watsons.co.id","c":"#00A3AD","t":"store","m":"watsons","f":"watsons.png"},{"k":"ikea","n":"IKEA","d":"ikea.co.id","c":"#0058A3","t":"store","m":"ikea","f":"ikea.png"},{"k":"acehardware","n":"AZKO / ACE","d":"azko.id","c":"#E30613","t":"store","m":"ace hardware|\\bazko\\b","f":"acehardware.png"},{"k":"informa","n":"Informa","d":"informa.co.id","c":"#E30613","t":"store","m":"informa","f":"informa.png"},{"k":"erafone","n":"Erafone","d":"erafone.com","c":"#00529B","t":"store","m":"erafone","f":"erafone.png"},{"k":"ibox","n":"iBox","d":"ibox.co.id","c":"#111111","t":"store","m":"\\bibox\\b","f":"ibox.png"},{"k":"uniqlo","n":"UNIQLO","d":"uniqlo.com","c":"#E60012","t":"store","m":"uniqlo","f":"uniqlo.png"},{"k":"hm","n":"H&M","d":"hm.com","c":"#E50010","t":"store","m":"\\bh&m\\b|\\bh ?& ?m\\b","f":"hm.png"},{"k":"zara","n":"ZARA","d":"zara.com","c":"#111111","t":"store","m":"\\bzara\\b","f":"zara.png"},{"k":"miniso","n":"MINISO","d":"miniso.com","c":"#E60012","t":"store","m":"miniso","f":"miniso.png"},{"k":"sociolla","n":"Sociolla","d":"sociolla.com","c":"#E5007E","t":"store","m":"sociolla","f":null},{"k":"gramedia","n":"Gramedia","d":"gramedia.com","c":"#0D4C92","t":"store","m":"gramedia","f":"gramedia.png"},{"k":"shopee","n":"Shopee","d":"shopee.co.id","c":"#EE4D2D","t":"shop","m":"shopee(?! ?pay)","f":"shopee.png"},{"k":"tokopedia","n":"Tokopedia","d":"tokopedia.com","c":"#42B549","t":"shop","m":"tokopedia|tokped","f":"tokopedia.png"},{"k":"lazada","n":"Lazada","d":"lazada.co.id","c":"#0F146D","t":"shop","m":"lazada","f":"lazada.jpg"},{"k":"blibli","n":"Blibli","d":"blibli.com","c":"#0095DA","t":"shop","m":"blibli","f":null},{"k":"bukalapak","n":"Bukalapak","d":"bukalapak.com","c":"#E31E52","t":"shop","m":"bukalapak","f":"bukalapak.png"},{"k":"tiktok","n":"TikTok Shop","d":"tiktok.com","c":"#111111","t":"shop","m":"tiktok","f":"tiktok.png"},{"k":"zalora","n":"Zalora","d":"zalora.co.id","c":"#111111","t":"shop","m":"zalora","f":"zalora.png"},{"k":"amazon","n":"Amazon","d":"amazon.com","c":"#FF9900","t":"shop","m":"amazon(?! prime)","f":"amazon.png"},{"k":"fore","n":"Fore Coffee","d":"fore.coffee","c":"#0C5132","t":"food","m":"\\bfore\\b","f":"fore.png"},{"k":"kenangan","n":"Kopi Kenangan","d":"kopikenangan.com","c":"#8B1E2D","t":"food","m":"kenangan","f":"kenangan.png"},{"k":"janjijiwa","n":"Janji Jiwa","d":"janjijiwa.com","c":"#2B2B2B","t":"food","m":"janji ?jiwa|jiwa toast","f":"janjijiwa.png"},{"k":"starbucks","n":"Starbucks","d":"starbucks.com","c":"#006241","t":"food","m":"starbucks|sbux","f":"starbucks.png"},{"k":"tomoro","n":"Tomoro Coffee","d":"tomorocoffee.com","c":"#111111","t":"food","m":"tomoro","f":"tomoro.jpg"},{"k":"pointcoffee","n":"Point Coffee","d":"pointcoffee.id","c":"#B5121B","t":"food","m":"point coffee","f":"pointcoffee.png"},{"k":"excelso","n":"Excelso","d":"excelso-coffee.com","c":"#5A2D0C","t":"food","m":"excelso","f":"excelso.png"},{"k":"tuku","n":"Toko Kopi Tuku","d":"tuku.coffee","c":"#2E2A26","t":"food","m":"\\btuku\\b","f":"tuku.png"},{"k":"kopisoe","n":"Kopi Soe","d":"kopisoe.com","c":"#C8102E","t":"food","m":"kopi soe","f":null},{"k":"chatime","n":"Chatime","d":"chatime.co.id","c":"#5B2A86","t":"food","m":"chatime","f":"chatime.png"},{"k":"mixue","n":"Mixue","d":"mixue.com","c":"#E60012","t":"food","m":"mixue","f":null},{"k":"jco","n":"J.CO","d":"jcodonuts.com","c":"#8B5A2B","t":"food","m":"j\\.?co\\b","f":"jco.png"},{"k":"dunkin","n":"Dunkin'","d":"dunkin.co.id","c":"#FF671F","t":"food","m":"dunkin","f":"dunkin.png"},{"k":"mcd","n":"McDonald's","d":"mcdonalds.com","c":"#FFBC0D","t":"food","m":"mcd|mc ?donald|mekdi","f":"mcd.png"},{"k":"kfc","n":"KFC","d":"kfc.com","c":"#E4002B","t":"food","m":"\\bkfc\\b","f":"kfc.png"},{"k":"burgerking","n":"Burger King","d":"burgerking.co.id","c":"#D62300","t":"food","m":"burger ?king|\\bbk\\b","f":"burgerking.png"},{"k":"pizzahut","n":"Pizza Hut","d":"pizzahut.co.id","c":"#EE3A43","t":"food","m":"pizza ?hut|\\bphd\\b","f":"pizzahut.png"},{"k":"dominos","n":"Domino's","d":"dominos.co.id","c":"#006491","t":"food","m":"domino","f":"dominos.png"},{"k":"richeese","n":"Richeese Factory","d":"richeesefactory.com","c":"#FFD100","t":"food","m":"richeese","f":"richeese.png"},{"k":"hokben","n":"HokBen","d":"hokben.co.id","c":"#E30613","t":"food","m":"hokben|hoka hoka","f":null},{"k":"solaria","n":"Solaria","d":"solaria.co.id","c":"#E30613","t":"food","m":"solaria","f":null},{"k":"marugame","n":"Marugame Udon","d":"marugameudon.co.id","c":"#C8102E","t":"food","m":"marugame","f":"marugame.png"},{"k":"yoshinoya","n":"Yoshinoya","d":"yoshinoya.co.id","c":"#F18A00","t":"food","m":"yoshinoya","f":"yoshinoya.png"},{"k":"sushitei","n":"Sushi Tei","d":"sushitei.co.id","c":"#C8102E","t":"food","m":"sushi tei","f":"sushitei.png"},{"k":"gacoan","n":"Mie Gacoan","d":"miegacoan.com","c":"#E30613","t":"food","m":"gacoan","f":null},{"k":"sederhana","n":"RM Sederhana","d":"sederhana.co.id","c":"#C8102E","t":"food","m":"rm sederhana|padang sederhana","f":null},{"k":"gofood","n":"GoFood","d":"gofood.co.id","c":"#EE2737","t":"food","m":"gofood|go-food","f":"gofood.png"},{"k":"grabfood","n":"GrabFood","d":"food.grab.com","c":"#00B14F","t":"food","m":"grab ?food","f":"grabfood.png"},{"k":"shopeefood","n":"ShopeeFood","d":"shopee.co.id","c":"#EE4D2D","t":"food","m":"shopee ?food","f":"shopeefood.png"},{"k":"gojek","n":"Gojek","d":"gojek.com","c":"#00AA13","t":"transport","m":"gojek|goride|gocar|gosend|go-ride|go-car","f":"gojek.png"},{"k":"grab","n":"Grab","d":"grab.com","c":"#00B14F","t":"transport","m":"\\bgrab\\b(?! ?food)|grabbike|grabcar","f":"grab.png"},{"k":"maxim","n":"Maxim","d":"taximaxim.com","c":"#FFD400","t":"transport","m":"maxim","f":null},{"k":"indrive","n":"inDrive","d":"indrive.com","c":"#C1F11D","t":"transport","m":"in ?drive","f":"indrive.png"},{"k":"bluebird","n":"Bluebird","d":"bluebirdgroup.com","c":"#0066B3","t":"transport","m":"blue ?bird","f":"bluebird.png"},{"k":"kai","n":"KAI","d":"kai.id","c":"#2D2A6E","t":"transport","m":"\\bkai\\b|kereta api|access by kai","f":"kai.png"},{"k":"krl","n":"KRL Commuter Line","d":"commuterline.id","c":"#E30613","t":"transport","m":"\\bkrl\\b|commuter","f":null},{"k":"mrt","n":"MRT Jakarta","d":"jakartamrt.co.id","c":"#0057A8","t":"transport","m":"\\bmrt\\b","f":"mrt.png"},{"k":"transjakarta","n":"TransJakarta","d":"transjakarta.co.id","c":"#1B3E93","t":"transport","m":"transjakarta|\\btj\\b","f":null},{"k":"pertamina","n":"Pertamina","d":"pertaminapatraniaga.com","c":"#ED1C24","t":"transport","m":"pertamina|pertalite|pertamax|spbu","f":"pertamina.png"},{"k":"shell","n":"Shell","d":"shell.co.id","c":"#FFD500","t":"transport","m":"\\bshell\\b","f":"shell.png"},{"k":"traveloka","n":"Traveloka","d":"traveloka.com","c":"#0194F3","t":"travel","m":"traveloka","f":"traveloka.png"},{"k":"tiketcom","n":"tiket.com","d":"tiket.com","c":"#0064D2","t":"travel","m":"tiket\\.com","f":"tiketcom.png"},{"k":"garuda","n":"Garuda Indonesia","d":"garuda-indonesia.com","c":"#00A1B0","t":"travel","m":"garuda","f":"garuda.png"},{"k":"lionair","n":"Lion Air","d":"lionair.co.id","c":"#E2231A","t":"travel","m":"lion ?air","f":"lionair.png"},{"k":"citilink","n":"Citilink","d":"citilink.co.id","c":"#64B32E","t":"travel","m":"citilink","f":"citilink.png"},{"k":"airasia","n":"AirAsia","d":"airasia.com","c":"#E10019","t":"travel","m":"air ?asia","f":"airasia.png"},{"k":"telkomsel","n":"Telkomsel","d":"telkomsel.com","c":"#E40000","t":"telco","m":"telkomsel|my ?telkomsel|simpati|kartu as","f":"telkomsel.png"},{"k":"byu","n":"by.U","d":"byu.id","c":"#0D1F8C","t":"telco","m":"by\\.?u\\b","f":"byu.png"},{"k":"indosat","n":"Indosat IM3","d":"im3.id","c":"#FFD100","t":"telco","m":"indosat|\\bim3\\b|myim3","f":"indosat.png"},{"k":"xl","n":"XL Axiata","d":"xl.co.id","c":"#0055A5","t":"telco","m":"\\bxl\\b|myxl","f":"xl.png"},{"k":"axis","n":"AXIS","d":"axis.co.id","c":"#6A1B9A","t":"telco","m":"\\baxis\\b","f":"axis.png"},{"k":"tri","n":"Tri (3)","d":"tri.co.id","c":"#E5007E","t":"telco","m":"\\btri\\b|bima\\+?","f":"tri.png"},{"k":"smartfren","n":"Smartfren","d":"smartfren.com","c":"#E5007E","t":"telco","m":"smartfren","f":"smartfren.png"},{"k":"indihome","n":"IndiHome","d":"myindihome.co.id","c":"#E40000","t":"utility","m":"indihome|telkom","f":"indihome.png"},{"k":"biznet","n":"Biznet","d":"biznethome.net","c":"#E30613","t":"utility","m":"biznet","f":"biznet.png"},{"k":"firstmedia","n":"First Media","d":"firstmedia.com","c":"#E30613","t":"utility","m":"first ?media","f":"firstmedia.png"},{"k":"myrepublic","n":"MyRepublic","d":"myrepublic.co.id","c":"#6D2077","t":"utility","m":"my ?republic","f":"myrepublic.png"},{"k":"iconnet","n":"ICONNET","d":"iconnet.id","c":"#0072BC","t":"utility","m":"iconnet","f":"iconnet.png"},{"k":"pln","n":"PLN","d":"pln.co.id","c":"#00A2E9","t":"utility","m":"\\bpln\\b|token listrik|listrik","f":null},{"k":"pdam","n":"PDAM / PAM Jaya","d":"pamjaya.co.id","c":"#0072BC","t":"utility","m":"pdam|pam jaya|tagihan air","f":null},{"k":"pgn","n":"PGN","d":"pgn.co.id","c":"#0067B1","t":"utility","m":"\\bpgn\\b|gas negara","f":"pgn.png"},{"k":"bpjs","n":"BPJS Kesehatan","d":"bpjs-kesehatan.go.id","c":"#00A651","t":"health","m":"bpjs","f":"bpjs.png"},{"k":"halodoc","n":"Halodoc","d":"halodoc.com","c":"#E0004D","t":"health","m":"halodoc","f":"halodoc.png"},{"k":"alodokter","n":"Alodokter","d":"alodokter.com","c":"#0072CE","t":"health","m":"alodokter","f":"alodokter.png"},{"k":"kimiafarma","n":"Kimia Farma","d":"kimiafarma.co.id","c":"#F58220","t":"health","m":"kimia farma","f":null},{"k":"k24","n":"Apotek K-24","d":"k24klik.com","c":"#E30613","t":"health","m":"k-?24","f":"k24.png"},{"k":"century","n":"Century","d":"century.co.id","c":"#00843D","t":"health","m":"century","f":"century.jpg"},{"k":"siloam","n":"Siloam Hospitals","d":"siloamhospitals.com","c":"#00529B","t":"health","m":"siloam","f":"siloam.png"},{"k":"netflix","n":"Netflix","d":"netflix.com","c":"#E50914","t":"fun","m":"netflix","f":"netflix.png"},{"k":"spotify","n":"Spotify","d":"spotify.com","c":"#1DB954","t":"fun","m":"spotify","f":"spotify.png"},{"k":"youtube","n":"YouTube Premium","d":"youtube.com","c":"#FF0000","t":"fun","m":"youtube","f":"youtube.png"},{"k":"disney","n":"Disney+ Hotstar","d":"hotstar.com","c":"#0E1C5B","t":"fun","m":"disney|hotstar","f":"disney.png"},{"k":"vidio","n":"Vidio","d":"vidio.com","c":"#EE2E24","t":"fun","m":"vidio","f":"vidio.png"},{"k":"primevideo","n":"Prime Video","d":"primevideo.com","c":"#00A8E1","t":"fun","m":"prime video|amazon prime","f":"primevideo.png"},{"k":"viu","n":"Viu","d":"viu.com","c":"#F7BE00","t":"fun","m":"\\bviu\\b","f":"viu.png"},{"k":"applecom","n":"Apple","d":"apple.com","c":"#111111","t":"fun","m":"apple|icloud|app store|itunes","f":"applecom.png"},{"k":"googleplay","n":"Google Play","d":"play.google.com","c":"#01875F","t":"fun","m":"google play|google one|play store","f":"googleplay.png"},{"k":"steam","n":"Steam","d":"steampowered.com","c":"#171A21","t":"fun","m":"steam","f":"steam.png"},{"k":"playstation","n":"PlayStation","d":"playstation.com","c":"#003791","t":"fun","m":"playstation|\\bpsn\\b","f":"playstation.jpg"},{"k":"cgv","n":"CGV","d":"cgv.id","c":"#E71A0F","t":"fun","m":"\\bcgv\\b","f":"cgv.png"},{"k":"xxi","n":"Cinema XXI","d":"21cineplex.com","c":"#B8860B","t":"fun","m":"\\bxxi\\b|cinema 21|m\\.?tix","f":"xxi.png"},{"k":"cinepolis","n":"Cinépolis","d":"cinepolis.co.id","c":"#002D72","t":"fun","m":"cinepolis","f":"cinepolis.png"},{"k":"chatgpt","n":"ChatGPT","d":"openai.com","c":"#10A37F","t":"fun","m":"chatgpt|openai","f":"chatgpt.png"},{"k":"claude","n":"Claude","d":"claude.ai","c":"#D97757","t":"fun","m":"\\bclaude\\b|anthropic","f":"claude.png"},{"k":"canva","n":"Canva","d":"canva.com","c":"#00C4CC","t":"fun","m":"canva","f":"canva.jpg"},{"k":"gym","n":"Fitness First","d":"fitnessfirst.co.id","c":"#C8102E","t":"fun","m":"fitness first","f":"gym.png"}];
 /* BRANDS:end */
 const EXP_CATS = Object.keys(CATS).filter(k => !CATS[k].income && !CATS[k].saving && !CATS[k].transfer);
 const INC_CATS = Object.keys(CATS).filter(k => CATS[k].income);
@@ -1107,6 +1107,9 @@ function save() {
   try {
     const cur = +localStorage.getItem(REV_KEY) || 0;
     if (cur !== STORE_REV && adoptStored('Data diubah di jendela lain. Dexter memuat versi terbaru, ulangi perubahan terakhirmu.')) return;
+    // Riwayat budget: rencana yang berlaku untuk siklus berjalan (dipakai laporan siklus lalu).
+    const hk = cycle(0).startISO; (S.budgetHist ||= {})[hk] = {...S.budgets};
+    const hKeys = Object.keys(S.budgetHist).sort(); hKeys.slice(0, Math.max(0, hKeys.length - 24)).forEach(k => delete S.budgetHist[k]);
     S.rev = STORE_REV = cur + 1;
     localStorage.setItem(KEY, JSON.stringify(S));
     localStorage.setItem(REV_KEY, String(STORE_REV));
@@ -1114,6 +1117,7 @@ function save() {
   // Ringkasan untuk pengingat email ikut diperbarui setiap data berubah.
   if (S.settings.emailOn && /^https?:$/.test(location.protocol)) { clearTimeout(syncT); syncT = setTimeout(() => syncNow(), 2000); }
   if (S.settings.pushOn) pushSyncSoon();
+  vaultSyncSoon();
 }
 
 const UI = {route:null, prev:null, scroll:{}, seen:{}, entering:false, vt:false, q:'', fRange:'cycle', fCat:'all', fType:'all', bOff:0, selDay:TODAY_ISO, anaRange:6, typing:false, testing:null, bank:null, animGoal:null, ai:{state:'unknown'}};
@@ -1140,7 +1144,7 @@ function accountBalances() {
   for (const t of S.tx) {
     if (t.settled) continue; // sudah tercermin di saldo yang diisi pengguna
     if (t.type === 'income') add(t.account, t.amount);
-    else if (t.type === 'expense') add(t.account, -t.amount);
+    else if (t.type === 'expense') { add(t.account, -t.amount); if (t.debt && bal[t.debt] != null) bal[t.debt] += t.amount; }
     else if (t.type === 'transfer') { add(t.account, -t.amount); add(t.to, t.amount); }
     else if (t.type === 'saving') { add(t.account, -t.amount); add(t.to || goalAccountId(t.goal), t.amount); }
   }
@@ -1153,7 +1157,7 @@ function balancesAt(dateISO) {
   for (const t of S.tx) {
     if (t.settled || t.date > dateISO) continue;
     if (t.type === 'income') add(t.account, t.amount);
-    else if (t.type === 'expense') add(t.account, -t.amount);
+    else if (t.type === 'expense') { add(t.account, -t.amount); if (t.debt && bal[t.debt] != null) bal[t.debt] += t.amount; }
     else if (t.type === 'transfer') { add(t.account, -t.amount); add(t.to, t.amount); }
     else if (t.type === 'saving') { add(t.account, -t.amount); add(t.to || goalAccountId(t.goal), t.amount); }
   }
@@ -1174,8 +1178,38 @@ function defaultGoalId(text, accId) {
   return g?.id;
 }
 const totalBalance = () => sum(Object.values(accountBalances()));
-// Saldo siap pakai: semua akun kecuali akun tabungan.
-function balance() { const b = accountBalances(); return sum(S.accounts.filter(a => !a.savings).map(a => b[a.id])); }
+// Saldo siap pakai: akun uang biasa (bukan tabungan, bukan utang/piutang).
+function balance() { const b = accountBalances(); return sum(S.accounts.filter(a => !a.savings && !a.kind).map(a => b[a.id])); }
+/* ---------- Utang & piutang (akun khusus, pencatatan berbasis kas) ----------
+   Utang = akun bersaldo minus (sisa utang), piutang = akun bersaldo plus. Keduanya masuk kekayaan bersih, tidak masuk siap pakai.
+   - Paylater/kartu kredit (debtType 'credit'): belanjanya menambah utang tapi belum dihitung pengeluaran; pembayarannya = pengeluaran Cicilan.
+   - Pinjaman uang (debtType 'cash'): uang pinjaman masuk sebagai pindah dana, pelunasannya juga pindah dana.
+   - Piutang: meminjamkan dan menerima pengembalian = pindah dana. */
+const accById = id => S.accounts.find(a => a.id === id) || null;
+const isDebt = a => a?.kind === 'debt', isRecv = a => a?.kind === 'receivable';
+const isCreditBuy = t => t.type === 'expense' && isDebt(accById(t.account)) && accById(t.account).debtType !== 'cash';
+function debtPayment(debt, fromId, amount) {
+  return debt.debtType === 'cash'
+    ? {type: 'transfer', cat: 'pindah', desc: `Bayar ${debt.name}`, amount, account: fromId, to: debt.id}
+    : {type: 'expense', cat: 'cicilan', desc: `Bayar ${debt.name}`, amount, account: fromId, debt: debt.id};
+}
+// Perkiraan lunas: n = -ln(1 - r·B/P) / ln(1 + r) bila ada bunga per bulan r.
+function debtPayoff(a, bal = accountBalances()[a.id]) {
+  const B = Math.max(0, -bal), P = a.monthly || 0, r = (a.rate || 0) / 100;
+  if (!B) return {months: 0, done: true};
+  if (!P) return null;
+  if (r > 0 && P <= B * r) return {never: true};
+  const n = r > 0 ? Math.ceil(-Math.log(1 - r * B / P) / Math.log(1 + r)) : Math.ceil(B / P);
+  return {months: n, date: new Date(TODAY.getFullYear(), TODAY.getMonth() + n, 1), interest: Math.max(0, Math.round(n * P - B))};
+}
+// Cicilan bulanan utang dibuat sebagai tagihan rutin (supaya masuk "aman dibelanjakan" dan pengingat).
+function syncDebtBill(a) {
+  const i = S.bills.findIndex(b => b.debt === a.id);
+  if (isDebt(a) && a.monthly > 0 && a.dueDay >= 1 && a.dueDay <= 31) {
+    const b = {id: i >= 0 ? S.bills[i].id : 'debt-' + a.id, name: `Cicilan ${a.name}`, cat: 'cicilan', amount: a.monthly, day: a.dueDay, icon: 'credit-card', debt: a.id};
+    if (i >= 0) S.bills[i] = b; else S.bills.push(b);
+  } else if (i >= 0) { delete S.paidBills[S.bills[i].id]; S.bills.splice(i, 1); }
+}
 
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 
@@ -1184,7 +1218,7 @@ function stats(off = 0) {
   const h = off < 0 && S.demo !== false ? HIST[-off - 1] : null;
   const byCat = Object.fromEntries(EXP_CATS.map(k => [k, 0]));
   const daily = Array(c.days).fill(0), dailyFlex = Array(c.days).fill(0);
-  let income = 0, expense = 0, saving = 0, withdraw = 0, list = [];
+  let income = 0, expense = 0, saving = 0, withdraw = 0, debtPaid = 0, borrowed = 0, lent = 0, collected = 0, creditBuy = 0, list = [];
   if (h) {
     income = h.income; saving = 745000;
     const r = rng(1000 - off);
@@ -1201,14 +1235,43 @@ function stats(off = 0) {
     list = S.tx.filter(t => t.date >= c.startISO && t.date <= c.endISO);
     for (const t of list) {
       // Pindah dana ke rekening tabungan dihitung sebagai tabungan; dari tabungan ke akun biasa = ambil tabungan.
-      if (t.type === 'transfer') { const mv = savingMove(t); if (mv > 0) saving += t.amount; else if (mv < 0) withdraw += t.amount; continue; }
+      if (t.type === 'transfer') {
+        const mv = savingMove(t), from = accById(t.account), to = accById(t.to);
+        if (mv > 0) saving += t.amount; else if (mv < 0) withdraw += t.amount;
+        else if (isDebt(to) && !isDebt(from)) debtPaid += t.amount; else if (isDebt(from) && !isDebt(to)) borrowed += t.amount;
+        else if (isRecv(to) && !isRecv(from)) lent += t.amount; else if (isRecv(from) && !isRecv(to)) collected += t.amount;
+        continue;
+      }
+      if (isCreditBuy(t)) { creditBuy += t.amount; continue; } // belanja paylater: dihitung saat dibayar
       const di = dayDiff(c.start, pISO(t.date));
       if (t.type === 'income') income += t.amount;
       else if (t.type === 'saving') saving += t.amount;
       else { expense += t.amount; byCat[t.cat] = (byCat[t.cat] || 0) + t.amount; daily[di] += t.amount; if (!CATS[t.cat]?.fixed) dailyFlex[di] += t.amount; }
     }
   }
-  return {c, income, expense, saving, withdraw, byCat, daily, dailyFlex, list, archived: !!h};
+  const cb = cycleBudgets(off);
+  return {c, income, expense, saving, withdraw, debtPaid, borrowed, lent, collected, creditBuy, byCat, daily, dailyFlex, list, archived: !!h, budgets: cb.budgets, carry: cb.carry};
+}
+/* ---------- Budget per siklus: riwayat + sisa siklus lalu (rollover) ---------- */
+// Budget yang berlaku di sebuah siklus = budget yang tercatat untuk siklus itu (riwayat), atau rencana saat ini untuk
+// siklus berjalan/berikutnya, ditambah sisa siklus sebelumnya bila "Bawa sisa budget ke siklus berikut" aktif.
+// Kategori tetap (kos, tagihan, keluarga) tidak dibawa, karena sisanya biasanya hanya beda tanggal bayar.
+let BUDGET_MEMO = {key: '', map: {}};
+const rolloverEligible = off => S.demo !== false ? -off >= 1 && -off <= HIST.length : !!S.startedAt && cycle(off).startISO >= S.startedAt && off < 1;
+function cycleBudgets(off = 0) {
+  const key = [TODAY_ISO, S.rev || 0, S.tx.length, JSON.stringify(S.budgets), !!S.settings.rollover, JSON.stringify(S.budgetHist || {})].join('|');
+  if (BUDGET_MEMO.key !== key) BUDGET_MEMO = {key, map: {}};
+  if (BUDGET_MEMO.map[off]) return BUDGET_MEMO.map[off];
+  const hist = off < 0 ? S.budgetHist?.[cycle(off).startISO] : null;
+  const base = Object.fromEntries(EXP_CATS.map(k => [k, (hist ? hist[k] : S.budgets[k]) || 0]));
+  const carry = {};
+  if (S.settings.rollover && off > -8 && rolloverEligible(off - 1)) {
+    const prev = stats(off - 1);
+    for (const k of FLEX) if (base[k] && prev.budgets[k]) carry[k] = Math.max(0, prev.budgets[k] - (prev.byCat[k] || 0));
+  }
+  const out = {budgets: Object.fromEntries(EXP_CATS.map(k => [k, base[k] + (carry[k] || 0)])), carry, base};
+  BUDGET_MEMO.map[off] = out;
+  return out;
 }
 
 function upcomingBills() {
@@ -1225,7 +1288,7 @@ function upcomingBills() {
 // dibatasi sisa budget pengeluaran. Dengan reserveSavings:false, setoran tabungan tidak disisihkan (untuk simulasi menunda setoran).
 function safeToSpend({reserveSavings = true} = {}) {
   const st = stats(0), c = st.c;
-  const budgetTotal = sum(Object.values(S.budgets));
+  const budgetTotal = sum(Object.values(st.budgets));
   const bills = upcomingBills().filter(b => b.due <= c.endISO);
   const obligations = sum(bills.map(b => b.amount));
   const remaining = budgetTotal - st.expense;
@@ -1242,9 +1305,15 @@ const clamp100 = v => Math.max(0, Math.min(100, Math.round(v)));
 // 1) Berapa uang yang benar-benar aku miliki?
 function moneyPosition() {
   const s = safeToSpend(), b = accountBalances(), total = sum(Object.values(b)), ready = balance();
-  const debtAccounts = S.accounts.filter(a => b[a.id] < 0);
-  return {total, ready, savings: total - ready, bills: s.obligations, owned: total - s.obligations, savingsLeft: s.savingsLeft, safe: s.safe,
-    debtTracked: S.bills.some(x => x.cat === 'cicilan') || debtAccounts.length > 0, negative: debtAccounts.map(a => ({name: a.name, balance: b[a.id]}))};
+  const savings = sum(S.accounts.filter(a => a.savings && !a.kind).map(a => b[a.id]));
+  const debts = S.accounts.filter(isDebt), recv = S.accounts.filter(isRecv);
+  const debt = -sum(debts.map(a => Math.min(0, b[a.id]))), receivable = sum(recv.map(a => Math.max(0, b[a.id])));
+  // Cicilan utang yang sudah tercatat di akun utang tidak dikurangkan lagi (sudah termasuk sisa utang).
+  const bills = sum(s.bills.filter(x => !x.debt).map(x => x.amount));
+  const negative = S.accounts.filter(a => !a.kind && b[a.id] < 0);
+  return {total, ready, savings, debt, receivable, bills, owned: total - bills, savingsLeft: s.savingsLeft, safe: s.safe,
+    debtTracked: debts.length > 0 || S.bills.some(x => x.cat === 'cicilan') || negative.length > 0, negative: negative.map(a => ({name: a.name, balance: b[a.id]})),
+    debts: debts.map(a => ({name: a.name, balance: b[a.id], monthly: a.monthly || 0, ratePerMonth: a.rate || 0, type: a.debtType || 'credit', payoff: debtPayoff(a, b[a.id])})), receivables: recv.map(a => ({name: a.name, amount: b[a.id]}))};
 }
 // 3) Apakah kondisi keuanganku sehat berdasarkan rencanaku sendiri? Skor 0-100 dari enam aspek.
 function financialHealth() {
@@ -1258,10 +1327,10 @@ function financialHealth() {
     detail: free >= 0 ? `Gaji ${rp(salary)} menutup budget ${rp(budgetTotal)} + tabungan ${rp(planned)}, sisa ${rp(free)}.` : `Budget ${rp(budgetTotal)} + tabungan ${rp(planned)} melebihi gaji siklus ini ${rp(salary)} (kurang ${rp(-free)}).`,
     action: free < 0 ? `Rencana bulan ini kurang ${rp(-free)}. Putuskan bagian mana yang ditunda: sebagian setoran tabungan atau belanja fleksibel. Dexter tidak mengubah budgetmu tanpa persetujuan.` : null});
   // b. Disiplin budget: belanja fleksibel dibanding jatah sampai hari ini, kategori terlampaui, dan belanja di luar rencana.
-  const flexB = sum(FLEX.map(k => S.budgets[k] || 0)), flexS = sum(FLEX.filter(k => S.budgets[k]).map(k => st.byCat[k] || 0));
+  const flexB = sum(FLEX.map(k => st.budgets[k] || 0)), flexS = sum(FLEX.filter(k => st.budgets[k]).map(k => st.byCat[k] || 0));
   const expected = flexB * Math.max(frac, 0.15), pace = expected ? flexS / expected : 1;
-  const over = EXP_CATS.filter(k => catState(st.byCat[k], S.budgets[k], k) === 'bad');
-  const unplanned = sum(EXP_CATS.filter(k => !S.budgets[k]).map(k => st.byCat[k] || 0));
+  const over = EXP_CATS.filter(k => catState(st.byCat[k], st.budgets[k], k) === 'bad');
+  const unplanned = sum(EXP_CATS.filter(k => !st.budgets[k]).map(k => st.byCat[k] || 0));
   comps.push({key: 'budget', label: 'Disiplin budget', weight: 25, score: clamp100(100 - Math.max(0, pace - 1) * 200 - over.length * 10 - Math.min(15, budgetTotal ? unplanned / budgetTotal * 100 : 0)),
     detail: `Belanja fleksibel ${rp(flexS)} dari jatah sampai hari ini ${rp(Math.round(expected))}${over.length ? `; terlampaui: ${over.map(k => CATS[k].label).join(', ')}` : ''}${unplanned ? `; belum dianggarkan ${rp(unplanned)}` : ''}.`,
     action: pace > 1.05 ? `Belanja fleksibel ${Math.round((pace - 1) * 100)}% lebih cepat dari rencana. Pegang ${rp(s.daily)} per hari sampai gajian.` : over.length ? `${over.map(k => CATS[k].label).join(', ')} sudah lewat budget. Tahan kategori itu sampai gajian, atau tutup dari kategori yang masih longgar.` : unplanned > budgetTotal * 0.05 ? `Ada ${rp(unplanned)} pengeluaran di kategori tanpa budget. Kalau rutin, beri budget supaya rencanamu lengkap.` : null});
@@ -1281,11 +1350,15 @@ function financialHealth() {
   comps.push({key: 'liquidity', label: 'Kewajiban tertutup', weight: 10, score: need ? clamp100(ready / need * 100) : 100,
     detail: need ? `Siap pakai ${rp(ready)} untuk tagihan ${rp(s.obligations)} + setoran ${rp(s.savingsLeft)} sampai gajian.` : `Tidak ada tagihan atau setoran tersisa sampai gajian; siap pakai ${rp(ready)}.`,
     action: need && ready < need ? `Siap pakai kurang ${rp(need - ready)} untuk menutup tagihan dan setoran. Tunda belanja yang tidak wajib, dan dahulukan tagihan.` : null});
-  // f. Beban cicilan terhadap gaji.
-  const debt = (st.byCat.cicilan || 0) + sum(S.bills.filter(b => b.cat === 'cicilan' && !st.list.some(t => t.bill === b.id)).map(b => b.amount)), dRatio = salary ? debt / salary : 0;
-  comps.push({key: 'debt', label: 'Beban cicilan', weight: 10, score: dRatio <= 0.3 ? 100 : clamp100(100 - (dRatio - 0.3) * 400),
-    detail: debt ? `Cicilan ${rp(debt)} = ${pct1(debt, salary).toLocaleString('id-ID')}% gaji (batas sehat 30%).` : 'Tidak ada cicilan tercatat. Kalau punya paylater/kartu kredit/pinjaman, tambahkan sebagai tagihan rutin kategori Cicilan.',
-    action: dRatio > 0.3 ? 'Cicilan di atas 30% gaji. Jangan ambil cicilan baru; lunasi yang bunganya paling tinggi lebih dulu.' : null});
+  // f. Beban cicilan terhadap gaji, plus utang berbunga tinggi.
+  const debtAccs = S.accounts.filter(isDebt), balNow = accountBalances();
+  const debtPlan = sum(debtAccs.map(a => a.monthly || 0)) + sum(S.bills.filter(b => b.cat === 'cicilan' && !b.debt).map(b => b.amount));
+  const debt = debtPlan || (st.byCat.cicilan || 0) + (st.debtPaid || 0), dRatio = salary ? debt / salary : 0;
+  const owed = -sum(debtAccs.map(a => Math.min(0, balNow[a.id])));
+  const hot = debtAccs.filter(a => (a.rate || 0) >= 2 && balNow[a.id] < 0).sort((a, b) => b.rate - a.rate)[0];
+  comps.push({key: 'debt', label: 'Beban cicilan', weight: 10, score: clamp100((dRatio <= 0.3 ? 100 : 100 - (dRatio - 0.3) * 400) - (hot ? 15 : 0)),
+    detail: debt || owed ? `Cicilan ${rp(debt)}/bulan = ${pct1(debt, salary).toLocaleString('id-ID')}% gaji (batas sehat 30%)${owed ? `; sisa utang ${rp(owed)}` : ''}${hot ? `; ${hot.name} berbunga ${String(hot.rate).replace('.', ',')}%/bulan` : ''}.` : 'Tidak ada utang tercatat. Kalau punya paylater/kartu kredit/pinjaman, catat lewat Beranda → Catat utang / piutang.',
+    action: hot ? `Lunasi ${hot.name} lebih dulu: bunganya ${String(hot.rate).replace('.', ',')}%/bulan (±${Math.round(hot.rate * 12)}%/tahun), paling mahal di antara utangmu.` : dRatio > 0.3 ? 'Cicilan di atas 30% gaji. Jangan ambil cicilan baru; lunasi yang bunganya paling tinggi lebih dulu.' : null});
   const score = Math.round(sum(comps.map(x => x.score * x.weight)) / sum(comps.map(x => x.weight)));
   const [status, tone] = score >= 80 ? ['Sehat', 'ok'] : score >= 60 ? ['Cukup sehat', 'info'] : score >= 40 ? ['Perlu perhatian', 'warn'] : ['Waspada', 'bad'];
   const ls = learningState();
@@ -1297,7 +1370,7 @@ function financialHealth() {
 function moneyInsight() {
   const p = moneyPosition(), s = safeToSpend();
   return {title: 'Uang yang benar-benar kamu miliki', icon: 'wallet', text: `Total di semua akun ${rp(p.total)}. Setelah tagihan sebelum gajian ${rp(p.bills)}, yang benar-benar milikmu ${rp(p.owned)}. Dari situ ${rp(p.savings)} ada di tabungan, dan yang aman dibelanjakan sampai gajian ${rp(s.safe)}.${p.debtTracked ? '' : ' Utang di luar tagihan rutin belum tercatat, jadi belum ikut dikurangkan.'}`,
-    tables: [{head: ['Rincian', 'Nominal'], rows: [['Total semua akun', rp(p.total)], ['Siap pakai', rp(p.ready)], ['Tabungan', rp(p.savings)], ['Tagihan sebelum gajian', rp(-p.bills)], ['Benar-benar milikmu', rp(p.owned)], ['Setoran tabungan belum dilakukan', rp(p.savingsLeft)], ['Aman dibelanjakan s.d. gajian', rp(s.safe)]]}]};
+    tables: [{head: ['Rincian', 'Nominal'], rows: [['Siap pakai', rp(p.ready)], ['Tabungan', rp(p.savings)], ...(p.receivable ? [['Piutang', rp(p.receivable)]] : []), ...(p.debt ? [['Sisa utang', rp(-p.debt)]] : []), ['Kekayaan bersih', rp(p.total)], ['Tagihan sebelum gajian', rp(-p.bills)], ['Benar-benar milikmu', rp(p.owned)], ['Aman dibelanjakan s.d. gajian', rp(s.safe)]]}]};
 }
 function plannerInsight() {
   const p = moneyPosition(), s = safeToSpend(), h = financialHealth(), unskipped = safeToSpend({reserveSavings: false});
@@ -1315,7 +1388,7 @@ function plannerInsight() {
 // Total aman dibelanjakan tidak berubah; hanya pembagiannya. Budget Makanan juga tidak diubah.
 function foodSwept(st) {
   if (!S.settings.foodSweep) return 0;
-  const c = st.c, perDay = (S.budgets.makanan || 0) / c.days; if (!perDay) return 0;
+  const c = st.c, perDay = (st.budgets.makanan || 0) / c.days; if (!perDay) return 0;
   const byDay = {};
   for (const t of st.list) if (t.type === 'expense' && t.cat === 'makanan') byDay[t.date] = (byDay[t.date] || 0) + t.amount;
   const from = S.demo === false && S.startedAt > c.startISO ? pISO(S.startedAt) : c.start;
@@ -1325,7 +1398,7 @@ function foodSwept(st) {
 }
 // Ringkasan sisa jatah makan untuk Beranda, chat, dan push pagi.
 function foodSweepInfo(st = stats(0)) {
-  const c = st.c, perDay = (S.budgets.makanan || 0) / c.days, y = iso(addDays(TODAY, -1)), byDay = {};
+  const c = st.c, perDay = (st.budgets.makanan || 0) / c.days, y = iso(addDays(TODAY, -1)), byDay = {};
   for (const t of st.list) if (t.type === 'expense' && t.cat === 'makanan') byDay[t.date] = (byDay[t.date] || 0) + t.amount;
   const yInCycle = y >= c.startISO && !(S.demo === false && S.startedAt > y);
   const on = !!S.settings.foodSweep && perDay > 0;
@@ -1334,11 +1407,11 @@ function foodSweepInfo(st = stats(0)) {
 }
 function safeSplit(s = safeToSpend()) {
   const swept = foodSwept(s.st);
-  const foodLeft = Math.max(0, (S.budgets.makanan || 0) - (s.st.byCat.makanan || 0) - swept);
+  const foodLeft = Math.max(0, (s.st.budgets.makanan || 0) - (s.st.byCat.makanan || 0) - swept);
   // Sisa jatah makan yang sudah dipindah dijamin masuk uang bebas lebih dulu (selama uang amannya ada).
   const free = Math.min(s.safe, Math.max(swept, s.safe - foodLeft)), food = s.safe - free;
   const foodToday = sum(S.tx.filter(t => t.date === TODAY_ISO && t.type === 'expense' && t.cat === 'makanan').map(t => t.amount));
-  return {food, free, swept, foodDaily: Math.floor(food / s.daysLeft), freeDaily: Math.floor(free / s.daysLeft), foodToday, foodBudget: S.budgets.makanan || 0};
+  return {food, free, swept, foodDaily: Math.floor(food / s.daysLeft), freeDaily: Math.floor(free / s.daysLeft), foodToday, foodBudget: s.st.budgets.makanan || 0};
 }
 
 // Status: ok (aman), warn (hampir habis), bad (terlampaui), none (belum dianggarkan tapi ada pengeluaran).
@@ -1356,13 +1429,13 @@ function insights() {
   const st = stats(0), c = st.c;
   const elapsed = dayDiff(c.start, TODAY) + 1;
   const out = [];
-  const proj = FLEX.map(k => ({k, spent: st.byCat[k], budget: S.budgets[k], proj: Math.round(st.byCat[k] / elapsed * c.days)}));
+  const proj = FLEX.map(k => ({k, spent: st.byCat[k], budget: st.budgets[k], proj: Math.round(st.byCat[k] / elapsed * c.days)}));
   proj.filter(p => p.spent > p.budget).forEach(p => out.push({tone:'warn', icon:'triangle-alert', title:`${CATS[p.k].label} melewati budget`, text:`Sudah ${rp(p.spent)} dari ${rp(p.budget)}. Tahan pengeluaran ${CATS[p.k].label.toLowerCase()} sampai gajian ${fmtD(c.next)}.`}));
   proj.filter(p => p.spent <= p.budget && p.proj > p.budget * 1.05).sort((a, b) => (b.proj - b.budget) - (a.proj - a.budget)).slice(0, 1).forEach(p => {
     const perDay = Math.max(0, Math.floor((p.budget - p.spent) / Math.max(1, c.days - elapsed)));
     out.push({tone:'warn', icon:'trending-up', title:`${CATS[p.k].label} diproyeksikan ${rp(p.proj)}`, text:`Dengan ritme sekarang, kamu akan lewat ${rp(p.proj - p.budget)} dari budget. Batasi ${rp(perDay)} per hari agar aman.`});
   });
-  const flexSpent = sum(FLEX.map(k => st.byCat[k])), flexBudget = sum(FLEX.map(k => S.budgets[k]));
+  const flexSpent = sum(FLEX.map(k => st.byCat[k])), flexBudget = sum(FLEX.map(k => st.budgets[k]));
   const pace = flexSpent / (flexBudget * elapsed / c.days);
   out.push(pace <= 1.03
     ? {tone:'good', icon:'circle-check', title:'Ritme belanja harian sesuai rencana', text:`Pengeluaran fleksibel ${rp(flexSpent)} di hari ke-${elapsed}, sejalan dengan jatah ${rp(Math.round(flexBudget * elapsed / c.days))}.`}
@@ -1410,6 +1483,8 @@ function parseAmount(text) {
     if (/^\d{1,3}([.,]\d{3})+$/.test(raw) && !(mult > 1 && /,/.test(raw) && raw.split(',')[1].length < 3)) v = Number(raw.replace(/[.,]/g, ''));
     else v = parseFloat(raw.replace(',', '.'));
     v = Math.round(v * mult);
+    // Angka kecil tanpa satuan/Rp biasanya nomor model atau jumlah barang ("iPhone 16", "2 kopi"), bukan harga.
+    if (v < 500 && mult === 1 && !/rp/i.test(m[0])) continue;
     if (!best || v > best.v) best = {v, text: m[0]};
   }
   return best;
@@ -1443,7 +1518,9 @@ function parseMessage(text) {
   if (/gaji|gajian|bonus|\bthr\b|terima|dapat|diterima|cashback|refund|\bjual\b|freelance|honor|uang masuk/.test(t)) type = 'income';
   else if (/nabung|menabung|tabung|setor/.test(t)) type = 'saving';
   let cat = type === 'income' ? (/gaji|gajian|thr/.test(t) ? 'gaji' : 'pemasukan') : type === 'saving' ? 'tabungan' : 'lainnya';
-  if (type === 'expense') for (const [k, r] of KW) if (r.test(t)) { cat = k; break; }
+  // Sebutan akun pembayaran ("pakai kredivo", "via gopay") tidak ikut menentukan kategori.
+  const tCat = t.replace(/\s*\b(pakai|pake|via|lewat|bayar pakai)\b\s+(?!utang|cicilan).*$/, '');
+  if (type === 'expense') for (const [k, r] of KW) if (r.test(tCat)) { cat = k; break; }
   const date = dt.date;
   const esc2 = x => x.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   let desc = text.replace(dt.hit ? new RegExp(esc2(dt.hit), 'i') : /$^/, ' ').replace(new RegExp(SETTLED_RX.source, 'i'), ' ').replace(new RegExp(esc2(amt.text), 'i'), ' ')
@@ -1461,8 +1538,8 @@ function answerQuestion(text) {
   if (/aman|boleh belanja|jatah|bisa belanja/.test(t)) return {kind:'insight', title:'Aman dibelanjakan', text:`Sampai gajian ${fmtD(s.st.c.next)}, kamu masih punya ruang ${rp(s.safe)} setelah tagihan ${rp(s.obligations)}${s.savingsLeft ? ` dan setoran tabungan ${rp(s.savingsLeft)}` : ''} disisihkan.`, rows:[['Jatah per hari', rp(s.daily)], ['Hari tersisa', `${s.daysLeft} hari`]]};
   if (/tagihan|bayar apa|jatuh tempo/.test(t)) { const b = upcomingBills(); return {kind:'insight', title:'Tagihan mendatang', text:`Ada ${b.length} tagihan terjadwal.`, rows: b.map(x => [`${x.name} · ${fmtD(x.due)}`, rp(x.amount)])}; }
   if (/sisa|budget|anggaran/.test(t)) {
-    if (catHit && S.budgets[catHit] != null) { const sp = st.byCat[catHit], b = S.budgets[catHit]; return {kind:'insight', title:`Budget ${CATS[catHit].label}`, text: !b ? `Kategori ini belum dianggarkan. Terpakai ${rp(sp)} siklus ini.` : sp > b ? `Sudah lewat ${rp(sp - b)} dari budget.` : `Masih tersisa ${rp(b - sp)} (${100 - pct(sp, b)}%).`, rows:[['Terpakai', rp(sp)], ['Budget', rp(b)]]}; }
-    const top = FLEX.map(k => [k, S.budgets[k] - st.byCat[k]]).sort((a, b) => a[1] - b[1]).slice(0, 4);
+    if (catHit && st.budgets[catHit] != null) { const sp = st.byCat[catHit], b = st.budgets[catHit]; return {kind:'insight', title:`Budget ${CATS[catHit].label}`, text: !b ? `Kategori ini belum dianggarkan. Terpakai ${rp(sp)} siklus ini.` : sp > b ? `Sudah lewat ${rp(sp - b)} dari budget.` : `Masih tersisa ${rp(b - sp)} (${100 - pct(sp, b)}%).`, rows:[['Terpakai', rp(sp)], ['Budget', rp(b)]]}; }
+    const top = FLEX.map(k => [k, st.budgets[k] - st.byCat[k]]).sort((a, b) => a[1] - b[1]).slice(0, 4);
     return {kind:'insight', title:'Sisa budget siklus ini', text:`Total sisa ${rp(s.remaining)} dari ${rp(s.budgetTotal)}. Kategori paling ketat:`, rows: top.map(([k, v]) => [CATS[k].label, v < 0 ? rp(v) : rp(v)])};
   }
   if (/ringkas|laporan|rekap|bulan ini|minggu ini|boros|hemat/.test(t)) {
@@ -1625,7 +1702,8 @@ const accBrand = a => BRAND_BY_K[a.brand] || null;
 const accIcon = a => a.brand === 'cash' ? `<span class="tx-ic cash">${ic('banknote')}</span>` : accBrand(a) ? logoHTML(accBrand(a)) : `<span class="tx-ic">${ic('wallet')}</span>`;
 const accColor = a => a.brand === 'cash' ? '#16A36A' : accBrand(a)?.c || '#85889A';
 const accKind = a => a.brand === 'cash' ? 'Uang tunai' : accBrand(a)?.t === 'ewallet' ? 'E-wallet' : 'Rekening';
-const accRole = a => a.purpose || (a.main ? 'Rekening utama · gaji & transaksi' : a.savings ? 'Tabungan' : accKind(a));
+const accRole = a => isDebt(a) ? `${a.debtType === 'cash' ? 'Pinjaman uang' : 'Paylater / kartu kredit'}${a.monthly ? ` · cicilan ${rp(a.monthly, {short: true})}/bln` : ''}${a.rate ? ` · bunga ${String(a.rate).replace('.', ',')}%/bln` : ''}`
+  : isRecv(a) ? `Piutang${a.purpose ? ' · ' + a.purpose : ' · uang yang dipinjam orang'}` : a.purpose || (a.main ? 'Rekening utama · gaji & transaksi' : a.savings ? 'Tabungan' : accKind(a));
 const PURPOSES = ['Transaksi harian', 'Gaji masuk', 'Bayar tagihan', 'Dana darurat', 'Tabungan', 'Belanja online', 'Ojol & kopi', 'Jajan harian', 'Investasi', 'Dana keluarga'];
 function findAccount(name) {
   const n = (name || '').toLowerCase().trim(); if (!n) return null;
@@ -1739,6 +1817,9 @@ function renderHome() {
 const healthState = score => score >= 60 ? 'ok' : score >= 40 ? 'warn' : 'bad';
 function healthCard() {
   const h = financialHealth(), p = moneyPosition(), s = safeToSpend();
+  // Riwayat skor per siklus (nilai terakhir di siklus itu yang tersimpan).
+  const hk = s.st.c.startISO, hh = (S.healthHist ||= {})[hk];
+  if (S.demo === false && (!hh || hh.score !== h.score || hh.date !== TODAY_ISO)) { S.healthHist[hk] = {score: h.score, status: h.status, date: TODAY_ISO, comps: Object.fromEntries(h.comps.map(x => [x.key, x.score]))}; setTimeout(save, 0); }
   return `<section class="card" aria-label="Kondisi keuangan">
     <div class="sec-head"><h2 class="sec-title">Kondisi keuangan</h2><button class="sec-link" data-act="health">Rincian${ic('chevron-right')}</button></div>
     <div class="ov"><div class="ov-row"><div class="ov-top"><b>${h.status}</b><span class="num">${h.score}/100</span></div>${barHTML(h.score, 100, {state: healthState(h.score)})}<div class="ov-foot"><span>Dinilai dari rencanamu sendiri: budget, tabungan, dana darurat, tagihan, cicilan</span></div></div></div>
@@ -1755,9 +1836,9 @@ function healthSheet() {
   const row = (l, v, strong) => `<div class="ov-top" style="margin:6px 0"><span${strong ? ' style="font-weight:600"' : ''}>${l}</span><span class="num"${strong ? ' style="font-weight:600"' : ''}>${v}</span></div>`;
   sheet('Kondisi keuangan', `<div class="sheet-body">
     <h3 class="setup-h">1. Berapa uang yang benar-benar aku miliki?</h3>
-    ${row('Total di semua akun', money(p.total))}${row('· siap pakai', money(p.ready))}${row('· tabungan', money(p.savings))}${row('Tagihan sebelum gajian', money(-p.bills))}${row('Benar-benar milikmu', money(p.owned), true)}
+    ${row('Siap pakai', money(p.ready))}${row('Tabungan', money(p.savings))}${p.receivable ? row('Piutang (uang di orang lain)', money(p.receivable)) : ''}${p.debt ? row('Sisa utang', money(-p.debt)) : ''}${row('Kekayaan bersih', money(p.total))}${row('Tagihan sebelum gajian', money(-p.bills))}${row('Benar-benar milikmu', money(p.owned), true)}
     ${p.negative.length ? `<p class="caption">Akun bersaldo minus (utang): ${p.negative.map(a => `${esc(a.name)} ${rp(a.balance)}`).join(', ')}.</p>` : ''}
-    ${p.debtTracked ? '' : '<p class="caption">Utang di luar tagihan rutin (paylater, kartu kredit, pinjaman) belum tercatat. Tambahkan sebagai tagihan rutin kategori Cicilan supaya ikut dihitung.</p>'}
+    ${p.debtTracked ? '' : '<p class="caption">Belum ada utang tercatat. Kalau punya paylater, kartu kredit, atau pinjaman, catat lewat Beranda → Catat utang / piutang supaya ikut dihitung.</p>'}
     <h3 class="setup-h">2. Berapa yang aman aku belanjakan?</h3>
     ${row('Siap pakai', money(p.ready))}${row('Tagihan sebelum gajian', money(-s.obligations))}${row('Setoran tabungan yang belum dilakukan', money(-s.savingsLeft))}${row('Sisa budget pengeluaran (batas atas)', money(Math.max(0, s.remaining - s.obligations)))}${row(`Aman dibelanjakan · ${s.daysLeft} hari`, money(s.safe), true)}${row('Per hari', money(s.daily))}
     ${s.savingsLeft && skip.safe > s.safe ? `<p class="caption">Kalau setoran tabungan ditunda, aman jadi ${rp(skip.safe)}, tapi targetmu mundur.</p>` : ''}
@@ -1769,14 +1850,21 @@ function healthSheet() {
   </div>`);
 }
 function accountsCard() {
-  const bal = accountBalances(), pos = S.accounts.filter(a => bal[a.id] > 0), total = sum(pos.map(a => bal[a.id])) || 1;
-  const rows = [...S.accounts].sort((a, b) => bal[b.id] - bal[a.id]);
+  const bal = accountBalances(), cash = S.accounts.filter(a => !a.kind), extra = S.accounts.filter(a => a.kind);
+  const pos = cash.filter(a => bal[a.id] > 0), total = sum(pos.map(a => bal[a.id])) || 1;
+  const rows = [...cash].sort((a, b) => bal[b.id] - bal[a.id]);
+  const debtSum = sum(extra.filter(isDebt).map(a => Math.min(0, bal[a.id]))), recvSum = sum(extra.filter(isRecv).map(a => Math.max(0, bal[a.id])));
+  const extraRow = a => { const po = isDebt(a) ? debtPayoff(a, bal[a.id]) : null; return `<button class="acc-row" data-act="accOpen" data-id="${a.id}">${accIcon(a)}<span class="tx-main"><span class="tx-desc">${esc(a.name)}</span><span class="tx-meta">${accRole(a)}${po?.months ? ` · lunas ±${fmtD(po.date, 'my')}` : po?.never ? ' · cicilan < bunga' : ''}</span></span><span class="acc-v"><b class="num" style="color:${bal[a.id] < 0 ? 'var(--danger)' : 'inherit'}">${money(bal[a.id])}</b><small>${isDebt(a) ? 'sisa utang' : 'piutang'}</small></span></button>`; };
   return `<section class="card">
     <div class="sec-head"><h2 class="sec-title">Dompet & rekening</h2><button class="sec-link" data-act="accAdd">${ic('plus')}Tambah akun</button></div>
-    <div class="acc-total"><span class="caption">Total di ${S.accounts.length} akun</span><b class="num">${cm(sum(Object.values(bal)), 'acct')}</b></div>
+    <div class="acc-total"><span class="caption">${extra.length ? 'Kekayaan bersih (uang + piutang - utang)' : `Total di ${S.accounts.length} akun`}</span><b class="num">${cm(sum(Object.values(bal)), 'acct')}</b></div>
+    ${extra.length ? `<p class="caption" style="margin:-4px 0 8px">Uang ${money(sum(cash.map(a => bal[a.id])))}${recvSum ? ` · piutang ${money(recvSum)}` : ''}${debtSum ? ` · utang ${money(debtSum)}` : ''}</p>` : ''}
     <div class="acc-dist" role="img" aria-label="Persebaran saldo: ${pos.map(a => `${esc(a.name)} ${pct(bal[a.id], total)}%`).join(', ')}">${pos.map(a => `<span style="flex:${bal[a.id]};background:${accColor(a)}"></span>`).join('')}</div>
     <div>${rows.map(a => `<button class="acc-row" data-act="accOpen" data-id="${a.id}">${accIcon(a)}<span class="tx-main"><span class="tx-desc">${esc(a.name)}</span><span class="tx-meta">${accRole(a)}</span></span><span class="acc-v"><b class="num">${money(bal[a.id])}</b><small>${bal[a.id] > 0 ? pct(bal[a.id], total) + '%' : '—'}</small></span></button>`).join('')}</div>
+    ${extra.length ? `<h3 class="setup-h" style="margin-top:12px">Utang & piutang</h3><div>${extra.sort((a, b) => bal[a.id] - bal[b.id]).map(extraRow).join('')}</div>` : ''}
     <button class="btn btn-secondary btn-block btn-sm" style="margin-top:8px" data-act="transferSheet">${ic('arrow-left-right')}Pindah dana antar akun</button>
+    <div class="sum2" style="margin-top:4px"><button class="btn btn-ghost btn-sm" data-act="accAddDebt">${ic('hand-coins')}Utang / piutang</button><button class="btn btn-ghost btn-sm" data-act="recon">${ic('scale')}Cocokkan saldo</button></div>
+    <p class="caption" style="text-align:center">${S.lastRecon ? `Saldo terakhir dicocokkan ${relDay(S.lastRecon)?.toLowerCase() || fmtD(S.lastRecon)}` : 'Saldo belum pernah dicocokkan dengan rekening asli'}</p>
   </section>`;
 }
 function nudgeCard() {
@@ -1790,10 +1878,12 @@ function emptyState(icon, title, text, action = '') { return `<div class="empty"
 
 function notifications() {
   const out = [];
-  if (S.demo === false && (!S.lastBackup || dayDiff(pISO(S.lastBackup), TODAY) >= 14)) out.push({icon:'hard-drive-download', tone:'warn', title:'Cadangkan datamu', text: S.lastBackup ? `Cadangan terakhir ${fmtD(S.lastBackup, 'long')}. Data hanya tersimpan di perangkat ini; buat cadangan baru di Profil → Cadangkan data.` : 'Data hanya tersimpan di perangkat ini. Buat cadangan di Profil → Cadangkan data supaya tidak hilang kalau ganti HP atau aplikasi terhapus.'});
+  if (S.demo === false && (!S.lastRecon || dayDiff(pISO(S.lastRecon), TODAY) >= 7)) out.push({icon: 'scale', tone: 'warn', title: 'Cocokkan saldo minggu ini', text: 'Samakan saldo Dexter dengan aplikasi bank/e-wallet supaya angkanya tetap jujur. Beranda → Dompet & rekening → Cocokkan saldo.'});
+  if (S.demo === false && S.ritualPending === cycle(0).startISO && thread().msgs.some(m => m.group && m.status === 'pending')) out.push({icon: 'party-popper', tone: 'warn', title: 'Ritual hari gajian menunggu', text: 'Gaji, setoran tabungan, dan tagihan siklus ini sudah disiapkan Dexter di chat. Tinggal Simpan semua.'});
+  if (S.demo === false && !vaultMeta()?.syncedAt && (!S.lastBackup || dayDiff(pISO(S.lastBackup), TODAY) >= 14)) out.push({icon:'hard-drive-download', tone:'warn', title:'Cadangkan datamu', text: S.lastBackup ? `Cadangan terakhir ${fmtD(S.lastBackup, 'long')}. Data hanya tersimpan di perangkat ini; buat cadangan baru di Profil → Cadangkan data.` : 'Data hanya tersimpan di perangkat ini. Buat cadangan di Profil → Cadangkan data supaya tidak hilang kalau ganti HP atau aplikasi terhapus.'});
   if (S.settings.notifBills) upcomingBills().filter(b => b.inDays <= 3).forEach(b => out.push({icon:'calendar-clock', tone:'warn', title:`${b.name} jatuh tempo ${b.inDays === 0 ? 'hari ini' : b.inDays + ' hari lagi'}`, text:`${rp(b.amount)} · ${fmtD(b.due, 'day')}`}));
   nudges().filter(n => n.tone === 'warn' || n.tone === 'bad').slice(0, 2).forEach(n => out.push({icon:'sparkles', tone: n.tone === 'bad' ? 'bad' : 'warn', title:'Kata Dexter', text: n.text}));
-  if (S.settings.notifBudget) { const st = stats(0); FLEX.forEach(k => { const s = catState(st.byCat[k], S.budgets[k]); if (isAlert(s)) out.push({icon:'triangle-alert', tone: s === 'bad' ? 'bad' : 'warn', title:`Budget ${CATS[k].label} ${s === 'bad' ? 'terlampaui' : 'hampir habis'}`, text:`${rp(st.byCat[k])} dari ${rp(S.budgets[k])} (${pct(st.byCat[k], S.budgets[k])}%)`}); }); }
+  if (S.settings.notifBudget) { const st = stats(0); FLEX.forEach(k => { const s = catState(st.byCat[k], st.budgets[k]); if (isAlert(s)) out.push({icon:'triangle-alert', tone: s === 'bad' ? 'bad' : 'warn', title:`Budget ${CATS[k].label} ${s === 'bad' ? 'terlampaui' : 'hampir habis'}`, text:`${rp(st.byCat[k])} dari ${rp(st.budgets[k])} (${pct(st.byCat[k], st.budgets[k])}%)`}); }); }
   return out;
 }
 
@@ -1824,7 +1914,7 @@ function renderLog() {
   const seen = UI.seen[th.id] ?? th.msgs.length;
   th.msgs.forEach((m, i) => { const h = msgHTML(m, i); parts.push(i >= seen ? h.replace('<div class="msg ', '<div class="msg new ') : h); });
   UI.seen[th.id] = th.msgs.length;
-  if (UI.typing) parts.push(`<div class="msg ai new"><span class="dex-av sm"><svg><use href="#spark"/></svg></span><div class="msg-body"><div class="bubble typing" aria-label="Dexter sedang mengetik"><i></i><i></i><i></i></div></div></div>`);
+  if (UI.typing) parts.push(`<div class="msg ai new"><span class="dex-av sm"><svg><use href="#spark"/></svg></span><div class="msg-body"><div class="bubble typing" aria-label="Dexter sedang mengetik"><i></i><i></i><i></i></div>${UI.typingNote ? `<span class="caption">${esc(UI.typingNote)}</span>` : ''}</div></div>`);
   $('#chatLog').innerHTML = parts.join('');
   const inp = $('#chatInput'); $('#sendBtn').disabled = UI.typing || !inp.value.trim();
   $('#sendBtn').innerHTML = UI.typing ? ic('loader-circle', 'spin') : ic('send-horizontal');
@@ -1867,7 +1957,7 @@ function mdLite(text) {
 }
 function insightHTML(m, i) {
   let title = m.title, text = m.text, rows = m.rows;
-  if (m.key) { const st = stats(0), k = m.key; title = 'Catatan dari Dexter'; text = `Budget ${CATS[k].label} sudah terpakai ${pct(st.byCat[k], S.budgets[k])}% dan gajian masih ${safeToSpend().daysLeft} hari lagi.`; rows = [['Terpakai', rp(st.byCat[k])], ['Sisa', rp(Math.max(0, S.budgets[k] - st.byCat[k]))]]; }
+  if (m.key) { const st = stats(0), k = m.key; title = 'Catatan dari Dexter'; text = `Budget ${CATS[k].label} sudah terpakai ${pct(st.byCat[k], st.budgets[k])}% dan gajian masih ${safeToSpend().daysLeft} hari lagi.`; rows = [['Terpakai', rp(st.byCat[k])], ['Sisa', rp(Math.max(0, st.budgets[k] - st.byCat[k]))]]; }
   const verdict = m.verdict ? `<span class="pill ${m.verdict.tone}">${esc(m.verdict.label)}</span>` : '';
   const steps = m.steps?.length ? `<p class="ins-sub">${esc(m.stepsTitle || 'Langkah yang disarankan')}</p><ol class="ins-steps">${m.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>` : '';
   const btns = m.done ? `<span class="pill ok">${ic('check')}${esc(m.done)}</span>` : m.btns?.length && i != null ? `<div class="ins-btns">${m.btns.map(b => `<button class="btn ${b.primary ? 'btn-primary' : 'btn-secondary'} btn-sm" data-act="${b.act}" data-m="${i}">${b.icon ? ic(b.icon) : ''}${esc(b.label)}</button>`).join('')}</div>` : '';
@@ -1881,7 +1971,7 @@ function txCardHTML(m, i) {
   const dateTxt = `${relDay(d.date) || ''}${relDay(d.date) ? ', ' : ''}${fmtD(d.date)}`;
   let note = '';
   if (st === 'confirmed' && d.type === 'expense' && S.budgets[d.cat] != null) {
-    const sp = stats(0).byCat[d.cat], b = S.budgets[d.cat];
+    const st0 = stats(0), sp = st0.byCat[d.cat], b = st0.budgets[d.cat];
     note = `<p class="txcard-note">${ic('chart-no-axes-column')}${!b ? `${CATS[d.cat].label} belum dianggarkan. Terpakai ${rp(sp)} siklus ini.` : sp > b ? `Budget ${CATS[d.cat].label} lewat ${rp(sp - b)}.` : `Sisa budget ${CATS[d.cat].label} ${rp(b - sp)} (${100 - pct(sp, b)}%).`}</p>`;
   } else if (st === 'confirmed' && d.type === 'income') note = `<p class="txcard-note">${ic('wallet')}Saldo sekarang ${rp(balance())}.</p>`;
   return `<div class="txcard ${st === 'undone' || st === 'cancelled' ? 'is-undone' : ''}">
@@ -1998,7 +2088,7 @@ function goalCoach(g) {
 
 /* ---------- Jatah harian, strategi kategori, rapor bulanan, dan cek keinginan ---------- */
 function todaySpend() {
-  const list = S.tx.filter(t => t.date === TODAY_ISO && t.type === 'expense' && !CATS[t.cat]?.fixed && t.via !== 'bill');
+  const list = S.tx.filter(t => t.date === TODAY_ISO && t.type === 'expense' && !CATS[t.cat]?.fixed && t.via !== 'bill' && !isCreditBuy(t));
   const spent = sum(list.map(t => t.amount)), s = safeToSpend();
   return {spent, list, allowance: Math.max(0, Math.floor((s.safe + spent) / s.daysLeft)), s};
 }
@@ -2020,7 +2110,7 @@ function checkDailyLimit() {
 }
 function categoryStrategy() {
   const st = stats(0), c = st.c, el = dayDiff(c.start, TODAY) + 1, left = Math.max(1, c.days - el), s = safeToSpend();
-  const plan = FLEX.map(k => { const sp = st.byCat[k], b = S.budgets[k], proj = Math.round(sp / el * c.days); return {k, sp, b, proj, over: proj - b}; });
+  const plan = FLEX.map(k => { const sp = st.byCat[k], b = st.budgets[k], proj = Math.round(sp / el * c.days); return {k, sp, b, proj, over: proj - b}; });
   const hot = plan.filter(x => x.b && x.over > 0).sort((a, b) => b.over - a.over);
   const cool = plan.filter(x => x.b && x.k !== 'kesehatan' && x.over < -20000).sort((a, b) => a.over - b.over).map(x => ({...x, slack: Math.floor(-x.over / 10000) * 10000}));
   const steps = [], rebalance = [];
@@ -2045,7 +2135,7 @@ function monthlyReport(off = -1) {
   const st = stats(off), c = st.c;
   if (!st.expense && !st.income) return null;
   const prevs = [off - 1, off - 2].map(o => stats(o)).filter(x => x.expense > 0);
-  const total = sum(Object.values(S.budgets)), reco = {};
+  const total = sum(Object.values(st.budgets)), reco = {};
   EXP_CATS.forEach(k => {
     const a = st.byCat[k], avgPrev = prevs.length ? sum(prevs.map(x => x.byCat[k])) / prevs.length : null;
     if (!a && avgPrev == null) { reco[k] = S.budgets[k]; return; }
@@ -2053,8 +2143,8 @@ function monthlyReport(off = -1) {
     reco[k] = CATS[k].fixed ? Math.ceil(Math.max(a, base) / 10000) * 10000 : Math.ceil(base * 1.05 / 10000) * 10000;
   });
   const recoTotal = sum(Object.values(reco)), steps = [];
-  const over = EXP_CATS.filter(k => S.budgets[k] && st.byCat[k] > S.budgets[k]);
-  if (over.length) steps.push(`Lewat budget: ${over.map(k => `${CATS[k].label} (${rp(st.byCat[k] - S.budgets[k])})`).join(', ')}.`);
+  const over = EXP_CATS.filter(k => st.budgets[k] && st.byCat[k] > st.budgets[k]);
+  if (over.length) steps.push(`Lewat budget: ${over.map(k => `${CATS[k].label} (${rp(st.byCat[k] - st.budgets[k])})`).join(', ')}.`);
   if (st.list.length) {
     const exp = st.list.filter(t => t.type === 'expense'), brands = {};
     exp.forEach(t => { const b = brandFor(t.desc); if (b) { brands[b.n] ??= {n: 0, v: 0}; brands[b.n].n++; brands[b.n].v += t.amount; } });
@@ -2069,7 +2159,7 @@ function monthlyReport(off = -1) {
   steps.push(`Budget realistis berdasarkan polamu: total ${rp(recoTotal)} (sekarang ${rp(total)}). ${recoTotal > S.salary - sum(S.goals.map(g => g.monthly)) ? 'Ini melebihi sisa gaji setelah tabungan, jadi perlu ada pos yang benar-benar dikurangi.' : 'Masih muat di gajimu setelah tabungan.'}`);
   return {title: `Rapor ${cycleLabel(c)}`, icon: 'clipboard-list', reco,
     text: `Pengeluaran ${rp(st.expense)} dari budget ${rp(total)} (${pct(st.expense, total)}%), ${st.expense > total ? `lewat ${rp(st.expense - total)}` : `hemat ${rp(total - st.expense)}`}. Pemasukan ${rp(st.income)}, ditabung ${rp(st.saving)}.`,
-    tables: [{head: ['Kategori', 'Budget', 'Realisasi', 'Saran'], rows: EXP_CATS.filter(k => S.budgets[k] || st.byCat[k]).map(k => [CATS[k].label, rp(S.budgets[k], {short: true}), rp(st.byCat[k], {short: true}), rp(reco[k], {short: true})])}],
+    tables: [{head: ['Kategori', 'Budget', 'Realisasi', 'Saran'], rows: EXP_CATS.filter(k => st.budgets[k] || st.byCat[k]).map(k => [CATS[k].label, rp(st.budgets[k], {short: true}), rp(st.byCat[k], {short: true}), rp(reco[k], {short: true})])}],
     stepsTitle: 'Yang Dexter pelajari', steps, btns: [{label: 'Terapkan budget realistis', act: 'applyReco', primary: true, icon: 'check'}]};
 }
 function learningState() {
@@ -2080,7 +2170,7 @@ function learningState() {
 function purchaseCheck(item, price, t) {
   const s = safeToSpend(), free = freeAllocation(), st = s.st;
   const cat = catFromText(item) || (/(liburan|jalan|trip|traveling|staycation|nonton|konser|healing)/.test(t) ? 'hiburan' : 'belanja');
-  const catLeft = S.budgets[cat] != null ? S.budgets[cat] - st.byCat[cat] : 0;
+  const catLeft = st.budgets[cat] != null ? st.budgets[cat] - st.byCat[cat] : 0;
   const hours = price / (S.salary / 173), after = s.safe - price, dailyAfter = after > 0 ? Math.floor(after / s.daysLeft) : 0;
   const tier = price <= Math.max(0, catLeft) && price <= s.safe * 0.25 ? 'ok' : price <= s.safe * 0.6 ? 'think' : 'no';
   const verdict = {ok: {tone: 'ok', label: 'Aman, masih dalam budget'}, think: {tone: 'warn', label: 'Bisa, tapi pikir dulu'}, no: {tone: 'bad', label: 'Jangan dulu'}}[tier];
@@ -2111,7 +2201,7 @@ function nudges() {
   const ls = learningState();
   if (ls && !ls.ready) out.push({tone: 'info', text: `Dexter sedang mempelajari pola belanjamu: ${ls.days} hari data, ${ls.txCount} transaksi. Rapor bulanan pertama siap setelah gajian ${fmtD(ls.nextReport, 'long')}.`});
   FLEX.forEach(k => {
-    const sp = st.byCat[k], b = S.budgets[k];
+    const sp = st.byCat[k], b = st.budgets[k];
     if (b && sp > b) out.push({tone: 'bad', text: `Budget ${CATS[k].label} sudah jebol ${rp(sp - b)}. Rem dulu ya, gajian masih ${s.daysLeft} hari lagi. Kamu pasti bisa!`});
     else if (b && sp / b * 100 >= S.settings.warnAt) out.push({tone: 'warn', text: `${CATS[k].label} tinggal ${rp(b - sp)} buat ${s.daysLeft} hari ke depan. Pelan-pelan aja, jangan sampai jebol.`});
   });
@@ -2122,7 +2212,7 @@ function nudges() {
     else if (free > 0) out.push({tone: 'warn', goal: g.id, text: `${why}, kok tabungan ${g.name} baru ${pr}%? Targetmu tinggal ${p.months} bulan lagi. Dana bebasmu masih ${rp(free)}/bulan, sisihkan ${rp(Math.min(free, Math.max(p.need - g.monthly, 50000)))} buat ${g.name} yuk!`});
     else out.push({tone: 'info', goal: g.id, text: `${why}? ${g.name} butuh ${rp(p.need)}/bulan, tapi alokasi gajimu sudah habis. Gakpapa, kerja lebih keras dan cari tambahan, nanti sisihkan extra buat ${g.name}. Pelan-pelan asal konsisten.`});
   });
-  const flexSpent = sum(FLEX.map(k => st.byCat[k])), flexB = sum(FLEX.map(k => S.budgets[k]));
+  const flexSpent = sum(FLEX.map(k => st.byCat[k])), flexB = sum(FLEX.map(k => st.budgets[k]));
   if (flexB && flexSpent <= flexB * el / c.days) out.push({tone: 'good', text: `Ritme belanjamu bulan ini rapi, jatah harian ${rp(s.daily)} masih aman. Pertahankan!`});
   if (s.daysLeft <= 3) out.push({tone: 'info', text: `Gajian ${s.daysLeft} hari lagi. Rencanakan dari sekarang: tabung dulu di hari gajian, baru belanja.`});
   if (!S.tx.some(t => t.date === TODAY_ISO)) out.push({tone: 'info', text: 'Hari ini belum ada catatan. Uang yang dicatat adalah uang yang terkendali, yuk catat sekarang.'});
@@ -2196,7 +2286,7 @@ function aiContext() {
     balance: balance(), totalBalance: totalBalance(), safeToSpend: s.safe, dailyAllowance: s.daily,
     planner: (() => { const p = moneyPosition(), h = financialHealth(), sk = safeToSpend({reserveSavings: false}); return {
       note: 'Hasil perencana Dexter untuk tiga pertanyaan utama. Pakai angka ini apa adanya.',
-      q1_moneyOwned: {totalAllAccounts: p.total, readyToUse: p.ready, inSavings: p.savings, billsBeforePayday: p.bills, ownedAfterBills: p.owned, debtTracked: p.debtTracked, negativeAccounts: p.negative},
+      q1_moneyOwned: {netWorth: p.total, readyToUse: p.ready, inSavings: p.savings, receivables: p.receivable, debtOutstanding: p.debt, billsBeforePaydayExcludingDebt: p.bills, ownedAfterBills: p.owned, debtTracked: p.debtTracked, negativeAccounts: p.negative, debts: p.debts, receivableList: p.receivables},
       q2_safeToSpend: {safe: s.safe, perDay: s.daily, daysLeft: s.daysLeft, billsReserved: s.obligations, savingsDepositStillPlanned: s.savingsLeft, budgetRemainingAfterBills: s.remaining - s.obligations, safeIfSavingsPostponed: sk.safe},
       q3_health: {score: h.score, status: h.status, components: h.comps.map(x => ({aspect: x.label, score: x.score, weight: x.weight, detail: x.detail})), priorities: h.actions, dataNote: h.note},
     }; })(),
@@ -2204,7 +2294,7 @@ function aiContext() {
     safeBreakdown: (() => { const sp = safeSplit(s); return {foodAllowance: sp.food, foodPerDay: sp.foodDaily, foodSpentToday: sp.foodToday, foodMonthlyBudget: sp.foodBudget, freeMoney: sp.free, freePerDay: sp.freeDaily, foodLeftoverMovedToFree: sp.swept, foodLeftoverYesterday: foodSweepInfo(st).yesterday, note: 'safeToSpend = foodAllowance (sisa budget Makanan) + freeMoney (uang bebas untuk kebutuhan lain). Bila appSettings.foodSweep aktif, sisa jatah makan hari-hari yang sudah lewat sudah dipindah ke freeMoney (foodLeftoverMovedToFree).'}; })(), billsBeforePayday: s.obligations, warnAtPercent: S.settings.warnAt,
     appSettings: Object.fromEntries(Object.keys(APP_SETTINGS).map(k => [k, {label: APP_SETTINGS[k].label, value: APP_SETTINGS[k].kind === 'bool' ? !!S.settings[k] : S.settings[k]}])),
     aggregates: aggregates(),
-    budgets: EXP_CATS.map(k => ({category: k, label: CATS[k].label, budget: S.budgets[k], spentThisCycle: st.byCat[k], spentPreviousCycle: prev.byCat[k]})),
+    budgets: EXP_CATS.map(k => ({category: k, label: CATS[k].label, budget: st.budgets[k], basePlan: S.budgets[k], spentThisCycle: st.byCat[k], spentPreviousCycle: prev.byCat[k]})),
     bills: S.bills.map(b => ({name: b.name, amount: b.amount, dayOfMonth: b.day, nextDue: up.find(x => x.id === b.id)?.due || null, lastPaidDue: S.paidBills[b.id] || null})),
     goals: S.goals.map(g => { const pl = goalPlan(g); return {name: g.name, saved: g.saved, target: g.target, monthlyDeposit: g.monthly, targetMonth: g.by, monthsLeft: pl.months, needPerMonth: pl.need, reason: g.why || '', account: accOf(g.account || savingsAcc().id).name}; }),
     accounts: (() => { const b = accountBalances(); return S.accounts.map(a => ({name: a.name, purpose: accRole(a), balance: b[a.id], main: !!a.main, savings: !!a.savings, kind: a.brand === 'cash' ? 'cash' : accBrand(a)?.t || 'other'})); })(),
@@ -2244,6 +2334,7 @@ function transferAction(fromName, toName, amount) {
   const from = findAccount(fromName) || mainAcc(), to = findAccount(toName);
   if (!to) return toName ? newAccAction(toName, from, amount) : null;
   if (to.id === from.id) return null;
+  if (isDebt(to) && !isDebt(from)) return {kind: 'tx', draft: {...debtPayment(to, from.id, amount), date: TODAY_ISO, note: to.debtType === 'cash' ? `Pelunasan pinjaman ${to.name}: pindah dana, bukan pengeluaran baru.` : `Pembayaran ${to.name}: dicatat sebagai pengeluaran Cicilan dan sisa utangnya berkurang.`}};
   // Pindah ke rekening tabungan = setoran tabungan (masuk hitungan Tabungan dan progres target di akun itu).
   if (to.savings && !from.savings) {
     const g = S.goals.find(x => x.id === defaultGoalId('', to.id) && (x.account || savingsAcc().id) === to.id);
@@ -2262,6 +2353,7 @@ function deleteLastAction() { const t = sortTx(S.tx)[0]; return t ? {kind: 'del'
 // Pengaturan aplikasi yang boleh diubah Dexter (selalu lewat kartu konfirmasi dan bisa diurungkan).
 const APP_SETTINGS = {
   foodSweep: {label: 'Sisa jatah makan harian pindah ke uang bebas', kind: 'bool', effect: on => on ? 'Sisa jatah makan dari hari-hari yang sudah lewat di siklus ini langsung pindah ke uang bebas, lalu setiap hari berikutnya juga. Total aman dibelanjakan dan budget Makanan tidak berubah.' : 'Sisa jatah makan tetap di jatah makan sampai gajian.'},
+  rollover: {label: 'Bawa sisa budget ke siklus berikut', kind: 'bool', effect: on => on ? 'Sisa budget kategori fleksibel (makanan, kopi, belanja, dll.) siklus lalu ditambahkan ke budget siklus ini. Budget dasarmu tidak berubah.' : 'Setiap siklus mulai dari budget dasar.'},
   warnAt: {label: 'Ambang peringatan budget', kind: 'pct', min: 50, max: 100, effect: v => `Peringatan "hampir habis" muncul saat budget terpakai ${v}%.`},
   notifBudget: {label: 'Peringatan budget', kind: 'bool'},
   notifBills: {label: 'Pengingat tagihan', kind: 'bool'},
@@ -2276,6 +2368,60 @@ function settingAction(key, raw) {
   if ((def.kind === 'bool' ? !!S.settings[key] : S.settings[key]) === v) return null;
   return {kind: 'setting', key, to: v, label: def.label};
 }
+/* ---------- Ritual hari gajian ---------- */
+// Di awal siklus, Dexter menyiapkan satu set kartu: gaji masuk, setoran tabungan rutin (bayar diri sendiri dulu),
+// tagihan yang jatuh tempo 7 hari ke depan, dan kiriman keluarga. Semua bisa disimpan dengan "Simpan semua".
+function paydayActions() {
+  const c = cycle(0), st = stats(0), main = mainAcc(), out = [];
+  if (!st.list.some(t => t.type === 'income' && t.cat === 'gaji')) out.push({kind: 'tx', draft: {type: 'income', amount: currentSalary(), cat: 'gaji', desc: `Gaji ${BULAN[c.start.getMonth()]}`, date: c.startISO <= TODAY_ISO ? c.startISO : TODAY_ISO, account: main.id}});
+  for (const g of S.goals.filter(x => x.monthly > 0 && x.saved < x.target)) {
+    const left = g.monthly - sum(st.list.filter(t => t.type === 'saving' && t.goal === g.id).map(t => t.amount));
+    if (left > 0) out.push({kind: 'tx', draft: {type: 'saving', amount: left, cat: 'tabungan', desc: `Setor ${g.name}`, date: TODAY_ISO, goal: g.id, account: main.id}});
+  }
+  upcomingBills().filter(b => b.inDays <= 7 && b.due <= c.endISO).forEach(b => out.push({kind: 'bill', billId: b.id, name: b.name, amount: b.amount, due: b.due, cat: b.cat}));
+  if ((st.budgets.keluarga || 0) > 0 && !st.byCat.keluarga) out.push({kind: 'tx', draft: {type: 'expense', amount: st.budgets.keluarga, cat: 'keluarga', desc: 'Kirim ke keluarga', date: TODAY_ISO, account: main.id}});
+  return out;
+}
+function paydayRitual() {
+  const acts = paydayActions(), c = cycle(0);
+  if (!acts.length) return {reply: 'Semua langkah hari gajian siklus ini sudah tercatat: gaji, setoran tabungan, dan tagihan. Mantap!'};
+  return {reply: `Gajian! 🎉 Ini ritual hari gajian siklus ${cycleLabel(c)}, urut dari yang terpenting: catat gaji, bayar dirimu dulu (tabungan), lalu kewajiban. Cek nominalnya, ubah atau batalkan yang tidak perlu, lalu Simpan semua.`, actions: acts};
+}
+// Muncul otomatis sekali per siklus pada 3 hari pertama setelah gajian.
+function maybePaydayRitual() {
+  if (S.demo !== false) return;
+  const c = cycle(0);
+  if (S.ritualFor === c.startISO || dayDiff(c.start, TODAY) > 3) return;
+  S.ritualFor = c.startISO;
+  if (!paydayActions().length) return save();
+  pushResult(thread(), paydayRitual()); S.ritualPending = c.startISO; save();
+}
+/* ---------- Cocokkan saldo mingguan ---------- */
+function reconSheet() {
+  const b = accountBalances(), last = S.lastRecon ? `Terakhir ${fmtD(S.lastRecon, 'long')}.` : 'Belum pernah dicocokkan.';
+  sheet('Cocokkan saldo', `<form data-form="recon" novalidate>
+    <p class="small muted">Buka aplikasi bank/e-wallet, lalu isi saldo aslinya. Kosongkan akun yang tidak mau dicek. ${last}</p>
+    ${S.accounts.map(a => moneyField('rc-' + a.id, `${esc(a.name)}${isDebt(a) ? ' · sisa utang' : isRecv(a) ? ' · piutang' : ''} <span class="muted">(di Dexter ${rp(Math.abs(b[a.id]))})</span>`, '')).join('')}
+    <div class="field"><label for="rcMode">Kalau ada selisih di akun uang</label><select class="input" id="rcMode">
+      <option value="tx">Catat sebagai transaksi yang lupa dicatat (masuk budget & laporan)</option>
+      <option value="adjust">Koreksi saldo saja (tanpa transaksi, tercatat di laporan)</option></select></div>
+    <p class="caption">Selisih utang/piutang selalu dicatat sebagai koreksi saldo.</p>
+    <button class="btn btn-primary btn-block" type="submit">${ic('scale')}Cocokkan</button></form>`);
+}
+// Utang/piutang baru (dari chat atau Claude): membuat akun utang/piutang bila belum ada, lalu mencatat perpindahan uangnya.
+// mode: 'piutang' (meminjamkan uang), 'pinjam' (meminjam uang tunai), 'utang' (utang yang sudah ada, mis. paylater, tanpa uang berpindah).
+function debtNewAction(mode, name, amount, from = mainAcc(), dueDay = 0) {
+  name = String(name || '').trim().replace(/^\w/, c => c.toUpperCase()).slice(0, 30); if (!name || !(amount > 0)) return null;
+  const kind = mode === 'piutang' ? 'receivable' : 'debt', existing = S.accounts.find(a => a.kind === kind && a.name.toLowerCase() === name.toLowerCase());
+  return {kind: 'debtNew', mode, name, amount, from: from.id, accId: existing?.id || null, dueDay, brand: brandOfName(name)?.k || BRANDS.find(b => b.t === 'paylater' && new RegExp(b.m, 'i').test(name))?.k || 'other'};
+}
+// Target tabungan baru (mis. dari rencana membeli barang): setoran per bulan dihitung dari jumlah dan bulan target.
+function goalNewAction(name, target, by, why = '') {
+  name = String(name).trim().slice(0, 40); if (!name || !(target > 0)) return null;
+  const b = /^\d{4}-\d{2}$/.test(by || '') && by > TODAY_ISO.slice(0, 7) ? by : iso(new Date(TODAY.getFullYear() + 1, TODAY.getMonth(), 1)).slice(0, 7);
+  const months = Math.max(1, monthsBetween(TODAY, new Date(+b.slice(0, 4), +b.slice(5) - 1, 1)));
+  return {kind: 'goalNew', name, target: Math.round(target), by: b, monthly: Math.ceil(target / months / 1000) * 1000, months, why: String(why || '').slice(0, 80)};
+}
 // Ubah setoran rutin dan/atau bulan target sebuah target tabungan.
 function goalSetAction(name, monthly, by) {
   const g = findGoal(name); if (!g) return null;
@@ -2285,7 +2431,8 @@ function goalSetAction(name, monthly, by) {
 }
 function fromAIAction(a, saidSettled) {
   const amount = Math.round(+a.amount || 0);
-  if (a.kind === 'add_transaction' && amount > 0) { const d = draftFromAI({type: a.tx_type, amount, category: a.category, description: a.description, date_offset_days: a.date_offset_days}); d.account = findAccount(a.account)?.id || guessAccount(a.description); d.settled = !!a.settled || !!saidSettled || autoSettled(d.date); return {kind: 'tx', draft: d}; }
+  if (a.kind === 'add_transaction' && amount > 0) { const d = draftFromAI({type: a.tx_type, amount, category: a.category, description: a.description, date_offset_days: a.date_offset_days}); d.account = findAccount(a.account)?.id || guessAccount(a.description); d.settled = !!a.settled || !!saidSettled || autoSettled(d.date); return {kind: 'tx', draft: debtify(d)}; }
+  if (a.kind === 'debt_new' && amount > 0 && a.target) return debtNewAction(['piutang', 'pinjam', 'utang'].includes(a.value) ? a.value : 'utang', a.target, amount, findAccount(a.account) || mainAcc(), Math.round(+a.day || 0));
   if (a.kind === 'transfer' && amount > 0) return transferAction(a.account, a.target, amount);
   if (a.kind === 'update_bill') return billEditAction(a.target, Math.round(+a.day || 0), amount);
   if (a.kind === 'goal_deposit' && amount > 0) return goalAction(a.target, amount);
@@ -2294,6 +2441,7 @@ function fromAIAction(a, saidSettled) {
   if (a.kind === 'delete_last_transaction') return deleteLastAction();
   if (a.kind === 'set_setting') return settingAction(a.setting, a.value);
   if (a.kind === 'update_goal') return goalSetAction(a.target, amount, a.value);
+  if (a.kind === 'add_goal' && amount > 0 && a.target) return goalNewAction(a.target, amount, a.value, a.description);
   return null;
 }
 
@@ -2304,6 +2452,8 @@ function droppedReason(a) {
   if (a.kind === 'set_budget') return `kategori "${a.category}" tidak dikenal`;
   if (a.kind === 'transfer') return `akun "${a.account || 'utama'}" dan "${a.target}" sama`;
   if (a.kind === 'delete_last_transaction') return 'belum ada transaksi';
+  if (a.kind === 'debt_new') return `utang/piutang "${a.target}" tanpa nominal`;
+  if (a.kind === 'add_goal') return `target "${a.target}" tanpa jumlah`;
   if (a.kind === 'set_setting') return APP_SETTINGS[a.setting] ? `pengaturan "${APP_SETTINGS[a.setting].label}" sudah ${settingTxt(a.setting, S.settings[a.setting])} atau nilainya tidak valid` : `pengaturan "${a.setting}" tidak dikenal`;
   if (a.kind === 'update_goal') return `target "${a.target}" tidak ditemukan atau tidak ada perubahan`;
   return a.kind;
@@ -2318,7 +2468,7 @@ function tipsAnswer() {
   const st = stats(0), s = safeToSpend(), c = st.c, el = dayDiff(c.start, TODAY) + 1;
   const TIP = {makanan: 'Masak atau bawa bekal 3 kali seminggu.', kopi: 'Seduh kopi sendiri di hari kerja, kopi kafe untuk akhir pekan.', transportasi: 'Pakai transportasi umum untuk rute rutin dan gabungkan perjalanan.', belanja: 'Tunda pembelian non-darurat 24 jam sebelum checkout.', hiburan: 'Tetapkan kuota nongkrong per minggu dan cek langganan yang jarang dipakai.', kesehatan: 'Sisihkan pos kesehatan rutin agar tidak mengganggu pos lain.', lainnya: 'Catat pengeluaran kecil supaya tidak bocor halus.'};
   const tips = [];
-  FLEX.map(k => ({k, proj: st.byCat[k] / el * c.days, b: S.budgets[k]})).filter(x => x.b && x.proj > x.b)
+  FLEX.map(k => ({k, proj: st.byCat[k] / el * c.days, b: st.budgets[k]})).filter(x => x.b && x.proj > x.b)
     .sort((a, b) => (b.proj - b.b) - (a.proj - a.b)).slice(0, 2)
     .forEach(x => tips.push(`${CATS[x.k].label} diproyeksikan ${rp(x.proj)} (budget ${rp(x.b)}). ${TIP[x.k] || ''}`));
   tips.push(`Jaga belanja harian di bawah ${rp(s.daily)} sampai gajian ${fmtD(c.next)}.`);
@@ -2390,8 +2540,8 @@ function localAnswer(t) {
     return {title: 'Saldo', text: `Total uangmu ${rp(totalBalance())}, yang siap pakai ${rp(balance())}. Setelah tagihan ${rp(s.obligations)}${s.savingsLeft ? ` dan setoran tabungan ${rp(s.savingsLeft)}` : ''} disisihkan, aman dibelanjakan ${rp(s.safe)}: jatah makan ${rp(sp.food)} (${rp(sp.foodDaily)}/hari) dan uang bebas ${rp(sp.free)} (${rp(sp.freeDaily)}/hari).`, rows: S.accounts.map(a => [a.name, rp(b[a.id])]), instant: true};
   }
   if (/(over|lewat|melebihi|jebol|hampir habis|waspada).*(budget|anggaran)|(budget|anggaran).*(lewat|jebol|over|hampir habis|habis)/.test(t)) {
-    const st = stats(0), list = EXP_CATS.map(k2 => [k2, catState(st.byCat[k2], S.budgets[k2], k2)]).filter(([, x]) => isAlert(x));
-    return list.length ? {title: 'Budget yang perlu diwaspadai', text: `${list.length} kategori perlu perhatian.`, rows: list.map(([k2, x]) => [CATS[k2].label, x === 'bad' ? `Lewat ${rp(st.byCat[k2] - S.budgets[k2])}` : `${pct(st.byCat[k2], S.budgets[k2])}% terpakai`])}
+    const st = stats(0), list = EXP_CATS.map(k2 => [k2, catState(st.byCat[k2], st.budgets[k2], k2)]).filter(([, x]) => isAlert(x));
+    return list.length ? {title: 'Budget yang perlu diwaspadai', text: `${list.length} kategori perlu perhatian.`, rows: list.map(([k2, x]) => [CATS[k2].label, x === 'bad' ? `Lewat ${rp(st.byCat[k2] - st.budgets[k2])}` : `${pct(st.byCat[k2], st.budgets[k2])}% terpakai`])}
       : {title: 'Budget aman', text: `Semua kategori masih di bawah ${S.settings.warnAt}% budget.`};
   }
   if (/(transaksi|catatan) (terakhir|terbaru)|riwayat transaksi|tadi (aku|saya) (beli|catat) apa/.test(t)) {
@@ -2437,6 +2587,32 @@ function localBrain(text) {
   // Pertanyaan, rencana, atau pengandaian bukan transaksi ("mau pesan makan 15rb aman gak", "kalau beli kue 20rb").
   const asks = isQ || /\b(aman|boleh|bisa|oke|cukup|worth)\s*(gak|ga|nggak|enggak|engga|tidak|ndak|kah|ya)\b|\b(kalau|kalo|seandainya|andai|misal(nya)?|rencana|rencananya|pengen|pingin|ingin|kepengen)\b|^(aku |saya |gue |gw )?mau\b/.test(t);
   let m;
+  // Utang & piutang lewat chat: "pinjamin andi 200rb", "andi pinjam 200rb", "pinjam ke budi 500rb",
+  // "andi balikin 100rb", "bayar utang ke budi 200rb".
+  if (amt && !isQ && !/\b(bayar|lunasin|lunasi|balikin|kembaliin|mengembalikan|cicil|nyicil|angsur)\b/.test(t)) {
+    const nm = x => (x || '').replace(/\b(aku|saya|gue|gw|ku|uang|duit)\b/g, '').trim();
+    let mm;
+    if ((mm = t.match(/\b(?:pinjamin|minjemin|meminjamkan|pinjamkan|ngutangin|kasih pinjam(?:an)?(?: ke)?)\s+([a-z]{2,20})/)) || ((mm = t.match(/^([a-z]{2,20})\s+(?:pinjam|minjem|ngutang)\b(?!\s+(?:ke|dari|sama))/)) && !/^(aku|saya|gue|gw|mau|lagi)$/.test(mm[1]))) {
+      const a = debtNewAction('piutang', nm(mm[1]), amt.v, mainAcc()); if (a) return {reply: `Meminjamkan ${rp(amt.v)} ke ${a.name} dicatat sebagai piutang: uangnya keluar dari ${accOf(a.from).name}, tapi tetap milikmu sampai dikembalikan.`, actions: [a]};
+    }
+    if ((mm = t.match(/\b(?:pinjam|minjem|ngutang|utang)\s+(?:ke|dari|sama)\s+([a-z]{2,20})/))) {
+      const a = debtNewAction('pinjam', nm(mm[1]), amt.v, mainAcc()); if (a) return {reply: `Pinjaman ${rp(amt.v)} dari ${a.name} dicatat sebagai utang: uangnya masuk ke ${accOf(a.from).name}, bukan pemasukan.`, actions: [a]};
+    }
+  }
+  if (amt && !isQ) {
+    const recv = S.accounts.find(x => isRecv(x) && new RegExp(`\\b${x.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(t));
+    if (recv && /\b(bayar|balikin|kembaliin|mengembalikan|lunasin|nyicil|transfer|kirim)\b/.test(t)) {
+      const a = transferAction(recv.name, mainAcc().name, amt.v);
+      if (a) { a.draft.desc = `Pengembalian dari ${recv.name}`; return {reply: `Pengembalian ${rp(amt.v)} dari ${recv.name} siap dicatat; piutangnya berkurang.`, actions: [a]}; }
+    }
+    const debt = S.accounts.find(x => isDebt(x) && new RegExp(`\\b${x.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`).test(t));
+    if (debt && /\b(bayar|balikin|kembaliin|lunasin|cicil|nyicil|angsur)\b/.test(t)) {
+      const a = transferAction(mainAcc().name, debt.name, amt.v);
+      if (a) return {reply: `Pembayaran ${rp(amt.v)} ke ${debt.name} siap dicatat.`, actions: [a]};
+    }
+  }
+  if (!amt && /ritual (hari )?gaji(an)?|(baru|udah|sudah|habis) gajian|hari gajian/.test(t)) return {...paydayRitual(), instant: true};
+  if (!amt && /cocok(kan|in)? saldo|samakan saldo|rekonsiliasi/.test(t)) { setTimeout(reconSheet, 300); return {reply: 'Aku buka formulir cocokkan saldo. Isi saldo asli dari aplikasi bank/e-wallet; selisihnya bisa dicatat sebagai transaksi yang lupa dicatat atau sebagai koreksi.', instant: true}; }
   // Wewenang atas pengaturan aplikasi: "sisa jatah makan pindah ke uang bebas", "ambang peringatan 90%".
   if (/sisa (jatah )?makan.*(uang|dana) bebas|(pindah|alihkan|alokasikan|masukkan|lempar)(kan)? sisa (jatah )?makan/.test(t)) {
     const off = /\b(matikan|nonaktifkan|jangan|stop|berhenti|batalkan|tidak usah|gak usah|ga usah)\b/.test(t), a = settingAction('foodSweep', !off);
@@ -2463,10 +2639,26 @@ function localBrain(text) {
       if (a) return {reply: `Tagihan ${b.name} akan diubah.${a.day !== a.prevDay ? ` Jatuh temponya jadi tiap tanggal ${a.day}. Kalau tanggal itu jatuh setelah gajian, tagihan ini tidak lagi mengurangi "aman dibelanjakan" siklus ini, tapi uangnya tetap perlu disiapkan.` : ''}`, actions: [a]};
     }
   }
+  // Nama barang dari kalimat ("kalau mau beli iphone 16 rencana tabung gimana" → "iPhone 16").
+  const itemFrom = s => s.replace(amt ? amt.text : '\u0000', ' ')
+    .replace(/^.*?\b(beli|membeli|ambil|checkout|order|pesan|harga(nya)?|nabung buat|menabung (buat|untuk)|tabung(an)? (buat|untuk)|target)\b\s*/, '')
+    .replace(/\b(rencana|nabung|menabung|tabung(an)?|yang|ideal(nya)?|gimana|bagaimana|berapa|brp|kira-kira|sekarang|dong|ya|nih|deh|aman|boleh|bisa|gak|ga|nggak|enggak|kah|seharga|harga|rp\.?|terbaru|di indonesia|sih|itu|buat|untuk|aku|saya|kalau|kalo|mau|pengen|ingin)\b.*$/, '')
+    .replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60).replace(/^\w/, c => c.toUpperCase()).replace(/\biphone\b/i, 'iPhone').replace(/\b(ps|pc|tv|hp)(\d*)\b/gi, (x, a, b) => a.toUpperCase() + b);
+  // Tanya harga barang: diteruskan ke Claude dengan riset harga online.
+  if (!amt && /\b(harga(nya)?|cek harga)\b/.test(t) && /\b(berapa|brp|sekarang|terbaru|cek|kisaran|range)\b/.test(t)) {
+    const item = itemFrom(t);
+    if (item.length >= 2) return {reply: `Aku belum bisa cek harga ${item} secara online di mode lokal. Kalau Dexter AI tersambung, aku cari harga terbarunya di toko resmi Indonesia.`, priceQuery: item};
+  }
   // Rencana membeli sesuatu: cek dulu kemampuan dan beri rem psikologis.
   const wants = /^(aku |saya |gue |gw )?(mau|pengen|pingin|ingin|kepengen|rencana|plan|kepikiran|lagi mikir|kalau|kalo)\b/.test(t) || /\b(boleh|worth|layak|sebaiknya|bagusnya)\b.*\b(beli|gak|ga|nggak|engga)\b/.test(t) || /\b(mampu|sanggup|kuat)\s+(gak|ga|nggak)?\s*beli\b/.test(t) || /\b(aman|boleh|bisa|oke|cukup)\s*(gak|ga|nggak|enggak|engga|tidak|kah)\b/.test(t);
   if (wants && /(beli|liburan|jalan-?jalan|traveling|trip|nonton|ngopi|kopi|checkout|upgrade|ganti|ambil|healing|staycation|konser|pesan|order|jajan|makan|belanja|nongkrong)/.test(t)) {
-    if (!amt) return {reply: 'Boleh, aku bantu cek dulu biar nggak boros. Berapa harganya? Ketik misalnya “mau beli jam tangan 500rb”.'};
+    // Tanpa harga, atau pertanyaan rencana menabung: Claude yang menjawab, dengan riset harga online lebih dulu.
+    const planQ = /\b(rencana|nabung|menabung|tabung|cicil|ideal|strategi|gimana|bagaimana)\b/.test(t);
+    if (!amt || planQ) {
+      const item = itemFrom(t) || 'Barang ini';
+      return {reply: amt ? `Aku hitung dulu rencana untuk ${item} ${rp(amt.v)}.` : `Aku perlu harga ${item} dulu. Di mode lokal aku belum bisa cek harga online; ketik misalnya “mau beli ${item.toLowerCase()} 15jt”, nanti aku hitung rencananya.`,
+        priceQuery: amt ? undefined : item, instant: false, ...(amt ? {insight: purchaseCheck(item, amt.v, t)} : {})};
+    }
     const kw = t.match(/\b(beli|liburan|jalan-?jalan|traveling|trip|nonton|ngopi|kopi|checkout|upgrade|ganti|ambil|healing|staycation|konser|pesan|order|jajan|makan|belanja|nongkrong)\b\s*(.*)/);
     let item = (['beli', 'checkout', 'ambil', 'pesan', 'order'].includes(kw?.[1]) ? kw[2] : `${kw?.[1] || ''} ${kw?.[2] || ''}`).replace(amt.text, ' ').replace(/\b(seharga|harga|rp\.?|dong|ya|nih|deh|gak|ga|nggak|enggak|engga|tidak|kah|aman|boleh|bisa|oke|cukup|worth it|kira-kira|kayaknya|sekitar)\b/g, ' ').replace(/[?!.,]/g, ' ').replace(/\s+/g, ' ').trim();
     item = item ? item.charAt(0).toUpperCase() + item.slice(1) : 'Barang ini';
@@ -2515,7 +2707,7 @@ function localBrain(text) {
   if (amt && !asks) {
     const parts = text.split(/\s*(?:,(?!\d)|;|\n|\+|&|\bdan\b|\bterus\b|\blalu\b)\s*/i).filter(p => parseAmount(p.toLowerCase()));
     // Sebutan akun ("pakai GoPay", "cash") dipakai untuk memilih akun, lalu dibuang dari deskripsi.
-    const drafts = (parts.length > 1 ? parts : [text]).map(p => { const d = parseMessage(p); if (d) { d.account = guessAccount(p); d.desc = d.desc.replace(/\s*\b(pakai|pake|via|lewat|bayar pakai)\b.*$/i, '').replace(/\s*\b(cash|tunai)\b/ig, '').trim() || d.desc; } return d; }).filter(Boolean);
+    const drafts = (parts.length > 1 ? parts : [text]).map(p => { const d = parseMessage(p); if (d) { d.account = guessAccount(p); d.desc = d.desc.replace(/\s*\b(pakai|pake|via|lewat|bayar pakai)\b.*$/i, '').replace(/\s*\b(cash|tunai)\b/ig, '').trim() || d.desc; } return debtify(d); }).filter(Boolean);
     const note = drafts.some(dr => dr.settled) ? ' Dicatat tanpa mengubah saldo karena sudah termasuk di saldomu.' : drafts.some(dr => dr.date !== TODAY_ISO) ? ` Tanggal: ${fmtD(drafts[0].date, 'long')}.` : '';
     if (drafts.length) return {reply: (drafts.length > 1 ? `${drafts.length} transaksi berhasil dikenali.` : `${typeLabel(drafts[0].type)} ${drafts[0].desc.toLowerCase()} berhasil dikenali.`) + note, actions: drafts.map(dr => ({kind: 'tx', draft: dr}))};
   }
@@ -2527,12 +2719,13 @@ function localBrain(text) {
   return {error: 'Aku belum paham maksudnya. Coba “Makan siang 25rb”, “Kategori terboros bulan ini?”, atau ketik “bisa apa” untuk melihat semua kemampuanku.'};
 }
 // Mengembalikan jawaban AI, {error} yang perlu ditampilkan, atau null untuk memakai parser lokal.
-async function askServer(text, attachment) {
-  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), attachment ? 60000 : 25000);
+async function askServer(text, attachment, priceQuery) {
+  // Riset harga online butuh waktu tambahan (pencarian web sebelum jawaban).
+  const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), attachment || priceQuery ? 58000 : 25000);
   try {
     const headers = {'content-type':'application/json'};
     if (S.settings.accessCode) headers['x-dexter-code'] = S.settings.accessCode;
-    const r = await fetch('/api/chat', {method:'POST', headers, body: JSON.stringify({text, context: aiContext(), attachment}), signal: ctrl.signal});
+    const r = await fetch('/api/chat', {method:'POST', headers, body: JSON.stringify({text, context: aiContext(), attachment, ...(priceQuery ? {priceQuery} : {})}), signal: ctrl.signal});
     if (r.status === 503) { UI.ai.state = 'nokey'; return null; }
     if (r.status === 401) return {error:'Kode akses Dexter AI belum diisi atau salah. Isi di Profil → Kode akses AI.'};
     if (r.status === 429) return {error:'Dexter sedang sibuk. Coba lagi sebentar.'};
@@ -2581,6 +2774,19 @@ function confirmAct(i, silent) {
   if (m.status === 'confirmed') return;
   if (a.kind === 'budget') { a.prev = S.budgets[a.cat]; S.budgets[a.cat] = a.to; }
   else if (a.kind === 'setting') { a.prev = S.settings[a.key]; S.settings[a.key] = a.to; }
+  else if (a.kind === 'goalNew') { const g = {id: uid(), name: a.name, icon: goalIcon(a.name), target: a.target, saved: 0, monthly: a.monthly, by: a.by, kind: 'Target pribadi', account: savingsAcc().id, why: a.why}; S.goals.push(g); a.goalId = g.id; }
+  else if (a.kind === 'debtNew') {
+    let acc = a.accId && accById(a.accId);
+    if (!acc) {
+      acc = {id: uid(), name: a.name, brand: a.brand, opening: 0, kind: a.mode === 'piutang' ? 'receivable' : 'debt', ...(a.mode === 'piutang' ? {} : {debtType: a.mode === 'pinjam' ? 'cash' : 'credit', dueDay: a.dueDay || undefined})};
+      S.accounts.push(acc); a.created = acc.id;
+    }
+    if (a.mode === 'utang') { acc.opening = (acc.opening || 0) - a.amount; a.openingAdded = a.amount; }
+    else {
+      const t = {id: uid(), date: TODAY_ISO, time: nowTime(), type: 'transfer', cat: 'pindah', amount: a.amount, via: 'chat', ...(a.mode === 'piutang' ? {desc: `Pinjamkan ke ${acc.name}`, account: a.from, to: acc.id} : {desc: `Pinjaman dari ${acc.name}`, account: acc.id, to: a.from})};
+      S.tx.push(t); a.txId = t.id;
+    }
+  }
   else if (a.kind === 'goalSet') {
     const g = S.goals.find(x => x.id === a.goalId);
     if (!g) { m.status = 'cancelled'; save(); return toast('Target itu sudah tidak ada'); }
@@ -2589,7 +2795,7 @@ function confirmAct(i, silent) {
   else if (a.kind === 'bill') {
     const b = S.bills.find(x => x.id === a.billId);
     if (!b || S.paidBills[b.id] === a.due) { m.status = 'cancelled'; save(); return toast('Tagihan ini sudah lunas'); }
-    const t = {id: uid(), date: TODAY_ISO, time: nowTime(), desc: b.name, cat: b.cat, amount: b.amount, type: 'expense', via: 'chat', account: mainAcc().id, bill: b.id, billDue: a.due, billPrev: S.paidBills[b.id] || null};
+    const t = {id: uid(), date: TODAY_ISO, time: nowTime(), desc: b.name, cat: b.cat, amount: b.amount, type: 'expense', via: 'chat', account: mainAcc().id, ...(accById(b.debt) ? debtPayment(accById(b.debt), mainAcc().id, b.amount) : {}), bill: b.id, billDue: a.due, billPrev: S.paidBills[b.id] || null};
     S.tx.push(t); a.txId = t.id; a.prevPaid = S.paidBills[b.id] || null; S.paidBills[b.id] = a.due;
   } else if (a.kind === 'newAcc') {
     const from = accOf(a.from), acc = findAccount(a.name) || {id: uid(), name: a.name, brand: a.brand, opening: 0, purpose: 'Top up & bayar'};
@@ -2602,12 +2808,18 @@ function confirmAct(i, silent) {
     a.prevDay = b.day; a.prevAmount = b.amount; b.day = a.day; b.amount = a.amount;
   } else if (a.kind === 'del' && !removeTx(a.txId)) { m.status = 'cancelled'; save(); return toast('Transaksi itu sudah tidak ada'); }
   m.status = 'confirmed'; save();
-  toast(silent ? 'Dexter menjalankan otomatis' : {budget: 'Budget diperbarui', bill: 'Tagihan ditandai lunas', billEdit: 'Tagihan diperbarui', del: 'Transaksi dihapus', newAcc: `Akun ${a.name} ditambahkan`, setting: 'Pengaturan diubah', goalSet: `Rencana ${a.name} diperbarui`}[a.kind], {label: 'Urungkan', fn: () => undoAct(i)});
+  toast(silent ? 'Dexter menjalankan otomatis' : {budget: 'Budget diperbarui', bill: 'Tagihan ditandai lunas', billEdit: 'Tagihan diperbarui', del: 'Transaksi dihapus', newAcc: `Akun ${a.name} ditambahkan`, setting: 'Pengaturan diubah', goalNew: `Target ${a.name} dibuat`, debtNew: a.mode === 'piutang' ? `Piutang ${a.name} dicatat` : `Utang ${a.name} dicatat`, goalSet: `Rencana ${a.name} diperbarui`}[a.kind], {label: 'Urungkan', fn: () => undoAct(i)});
 }
 function undoAct(i) {
   const m = thread().msgs[i], a = m.act; if (m.status !== 'confirmed') return;
   if (a.kind === 'budget') S.budgets[a.cat] = a.prev;
   else if (a.kind === 'setting') S.settings[a.key] = a.prev;
+  else if (a.kind === 'goalNew') S.goals = S.goals.filter(g => g.id !== a.goalId || g.saved > 0);
+  else if (a.kind === 'debtNew') {
+    if (a.txId) removeTx(a.txId);
+    const acc = accById(a.accId || a.created); if (acc && a.openingAdded) acc.opening += a.openingAdded;
+    if (a.created && !S.tx.some(t => t.account === a.created || t.to === a.created || t.debt === a.created)) { S.accounts = S.accounts.filter(x => x.id !== a.created); S.bills = S.bills.filter(b => b.debt !== a.created); }
+  }
   else if (a.kind === 'goalSet') { const g = S.goals.find(x => x.id === a.goalId); if (g) { g.monthly = a.prevMonthly; g.by = a.prevBy; } }
   else if (a.kind === 'bill') { removeTx(a.txId); if (a.prevPaid) S.paidBills[a.billId] = a.prevPaid; else delete S.paidBills[a.billId]; }
   else if (a.kind === 'newAcc') { removeTx(a.txId); if (a.accId && !S.tx.some(t => t.account === a.accId || t.to === a.accId)) S.accounts = S.accounts.filter(x => x.id !== a.accId); }
@@ -2623,10 +2835,12 @@ function actCardHTML(m, i) {
   if (a.kind === 'bill') { amt = rp(-a.amount); rows = [['Tagihan', a.name], ['Jatuh tempo', fmtD(a.due, 'long')], ['Dicatat sebagai', CATS[a.cat]?.label || 'Lainnya']]; }
   if (a.kind === 'billEdit') { amt = rp(-a.amount); rows = [['Tagihan', a.name], ['Jatuh tempo', a.day === a.prevDay ? `Tiap tanggal ${a.day}` : `Tanggal ${a.prevDay} → ${a.day}`], ...(a.amount !== a.prevAmount ? [['Nominal sebelumnya', rp(a.prevAmount)]] : [])]; }
   if (a.kind === 'newAcc') { amt = rp(a.amount); rows = [['Akun baru', a.name], ['Dari', accOf(a.from).name], ['Dicatat sebagai', 'Pindah dana (bukan pengeluaran)'], ['Saldo awal akun', 'Rp0, ubah di akun bila sudah ada isinya']]; }
+  if (a.kind === 'goalNew') { amt = rp(a.target); rows = [['Target', a.name], ['Tercapai', fmtD(new Date(+a.by.slice(0, 4), +a.by.slice(5) - 1, 1), 'my')], ['Setoran per bulan', `${rp(a.monthly)} (${a.months} bulan)`], ['Dana bebas per bulan', rp(Math.max(0, freeAllocation()))], ['Disimpan di', savingsAcc().name]]; }
+  if (a.kind === 'debtNew') { amt = rp(a.amount); rows = [[a.mode === 'piutang' ? 'Dipinjam oleh' : 'Utang ke', a.name], ['Akun', a.accId ? `${accOf(a.accId).name} (sudah ada)` : `${a.name} (baru, akun ${a.mode === 'piutang' ? 'piutang' : 'utang'})`], ...(a.mode === 'utang' ? [['Uang berpindah', 'Tidak ada; hanya sisa utang yang dicatat']] : [[a.mode === 'piutang' ? 'Keluar dari' : 'Masuk ke', accOf(a.from).name], ['Dicatat sebagai', 'Pindah dana (bukan pengeluaran/pemasukan)']]), ['Kekayaan bersih', a.mode === 'utang' ? `berkurang ${rp(a.amount)}` : 'tidak berubah']]; }
   if (a.kind === 'setting') { amt = settingTxt(a.key, a.to); rows = [['Pengaturan', a.label], ['Sebelumnya', settingTxt(a.key, a.prev ?? S.settings[a.key])], ...(APP_SETTINGS[a.key].effect ? [['Dampaknya', APP_SETTINGS[a.key].effect(a.to)]] : [])]; }
   if (a.kind === 'goalSet') { amt = `${rp(a.monthly)}/bln`; rows = [['Target', a.name], ['Setoran per bulan', `${rp(a.prevMonthly)} → ${rp(a.monthly)}`], ['Target tercapai', a.by === a.prevBy ? fmtD(new Date(+a.by.slice(0, 4), +a.by.slice(5) - 1, 1), 'my') : `${fmtD(new Date(+a.prevBy.slice(0, 4), +a.prevBy.slice(5) - 1, 1), 'my')} → ${fmtD(new Date(+a.by.slice(0, 4), +a.by.slice(5) - 1, 1), 'my')}`]]; }
   if (a.kind === 'del') { const t = a.snap; amt = t.type === 'income' ? rp(t.amount, {sign: true}) : rp(-t.amount); rows = [['Deskripsi', t.desc], ['Kategori', CATS[t.cat]?.label || '-'], ['Tanggal', `${fmtD(t.date)}, ${t.time}`]]; }
-  const title = {budget: 'Ubah budget', bill: 'Bayar tagihan', billEdit: 'Ubah tagihan', del: 'Hapus transaksi', newAcc: 'Tambah akun & pindah dana', setting: 'Ubah pengaturan aplikasi', goalSet: 'Ubah rencana tabungan'}[a.kind], ok = {budget: 'Simpan budget', bill: 'Tandai lunas', billEdit: 'Simpan tagihan', del: 'Hapus', newAcc: 'Tambah & catat', setting: 'Terapkan', goalSet: 'Simpan rencana'}[a.kind];
+  const title = {budget: 'Ubah budget', bill: 'Bayar tagihan', billEdit: 'Ubah tagihan', del: 'Hapus transaksi', newAcc: 'Tambah akun & pindah dana', setting: 'Ubah pengaturan aplikasi', goalSet: 'Ubah rencana tabungan', debtNew: a.mode === 'piutang' ? 'Catat piutang' : a.mode === 'pinjam' ? 'Catat pinjaman' : 'Catat utang', goalNew: 'Buat target tabungan'}[a.kind], ok = {debtNew: 'Catat', goalNew: 'Buat target',budget: 'Simpan budget', bill: 'Tandai lunas', billEdit: 'Simpan tagihan', del: 'Hapus', newAcc: 'Tambah & catat', setting: 'Terapkan', goalSet: 'Simpan rencana'}[a.kind];
   return `<div class="txcard ${st === 'undone' || st === 'cancelled' ? 'is-undone' : ''}">
     <div class="txcard-h"><span class="caption">${title}</span>${tag}</div>
     <p class="txcard-amt num">${amt}</p>
@@ -2645,6 +2859,12 @@ function renderChips() {
 
 // Lampiran (foto struk, nota, bukti transfer, PDF) dikirim ke Claude Vision lewat server.
 async function prepareAttachment(file) {
+  // Mutasi rekening CSV (ekspor internet banking): dikirim sebagai teks ke Claude.
+  if (/\.csv$/i.test(file.name) || /csv/.test(file.type)) {
+    if (file.size > 400 * 1024) throw new Error('CSV maksimal 400 KB. Potong ke periode yang lebih pendek.');
+    const text = await file.text();
+    return {media_type: 'text/csv', data: btoa(unescape(encodeURIComponent(text))), thumb: null};
+  }
   if (file.type === 'application/pdf') {
     if (file.size > 3 * 1024 * 1024) throw new Error('PDF maksimal 3 MB.');
     const data = await new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = fail; r.readAsDataURL(file); });
@@ -2674,7 +2894,17 @@ async function sendAttachment(file) {
   const ai = UI.ai.state === 'ready' ? await askServer(caption, {media_type: att.media_type, data: att.data}) : null;
   UI.typing = false;
   if (ai?.error) pushResult(th, {error: ai.error});
-  else if (ai) { const acts = (ai.actions || []).map(a => fromAIAction(a)); pushResult(th, {ai: true, reply: ai.reply, actions: acts.filter(Boolean)}); if (acts.some(a => !a)) th.msgs.push({role: 'ai', kind: 'error', time: nowTime(), text: `${acts.filter(a => !a).length} transaksi dari lampiran tidak bisa diproses (nominal kosong atau data tidak lengkap). Catat manual bagian itu.`}); }
+  else if (ai) {
+    // Impor mutasi: lewati transaksi yang sudah tercatat (jenis, nominal, dan tanggal sama) supaya tidak dobel.
+    const all = (ai.actions || []).map(a => fromAIAction(a)), seen = new Set(), skipped = [];
+    const acts = all.filter(a => {
+      if (!a || a.kind !== 'tx') return true;
+      const d = a.draft, key = `${d.type}|${d.amount}|${d.date}`, n = [...seen].filter(x => x === key).length;
+      const have = S.tx.filter(t => t.type === d.type && t.amount === d.amount && t.date === d.date).length;
+      seen.add(key + '#' + n); if (have > n) { skipped.push(d); return false; } return true;
+    });
+    pushResult(th, {ai: true, reply: ai.reply, actions: acts.filter(Boolean)});
+    if (skipped.length) th.msgs.push({role: 'ai', kind: 'text', time: nowTime(), text: [`${skipped.length} transaksi dilewati karena sudah tercatat (tanggal & nominal sama):`, ...skipped.slice(0, 8).map(d => `- ${fmtD(d.date)} · ${d.desc} · ${rp(d.amount)}`), ...(skipped.length > 8 ? [`- dan ${skipped.length - 8} lainnya`] : []), 'Kalau ternyata transaksi berbeda, catat manual.'].join('\n')}); if (acts.some(a => !a)) th.msgs.push({role: 'ai', kind: 'error', time: nowTime(), text: `${acts.filter(a => !a).length} transaksi dari lampiran tidak bisa diproses (nominal kosong atau data tidak lengkap). Catat manual bagian itu.`}); }
   else pushResult(th, {error: UI.ai.state === 'ready'
     ? 'Dexter gagal membaca lampiran. Coba lagi sebentar.'
     : 'Membaca foto struk dan bukti transfer butuh Dexter AI yang tersambung ke Claude (pasang ANTHROPIC_API_KEY di Vercel). Sementara, ketik totalnya, misal “Indomaret 87rb”.'});
@@ -2695,7 +2925,9 @@ async function sendChat(text) {
   }
   // Jawaban data yang pasti (saldo, kategori terboros, rencana tabungan, dll.) langsung dari perangkat; sisanya ke Claude.
   const local = localBrain(text);
-  let ai = !local.instant && UI.ai.state === 'ready' ? await askServer(text) : null;
+  if (local.priceQuery && UI.ai.state === 'ready') { UI.typingNote = `Mencari harga ${local.priceQuery} terbaru di toko resmi…`; renderLog(); scrollChat(); }
+  let ai = !local.instant && UI.ai.state === 'ready' ? await askServer(text, null, local.priceQuery) : null;
+  UI.typingNote = '';
   // Claude gagal: pakai jawaban lokal, dan jelaskan penyebabnya bila lokal juga tidak paham.
   if (ai?.soft) { const why = ai.soft; ai = null; if (local.error) local.error = `Claude sedang tidak bisa dihubungi (${why}), dan mode lokal belum paham pesan ini. Coba lagi sebentar.`; }
   await new Promise(r => setTimeout(r, Math.max(0, (local.instant ? 280 : 650) - (Date.now() - started))));
@@ -2715,8 +2947,8 @@ function confirmMsg(i, silent) {
   if (!(d.amount > 0)) { $('#da' + i)?.focus(); return toast('Isi nominalnya dulu'); }
   if (!d.desc?.trim()) { $('#dd' + i)?.focus(); return toast('Isi deskripsinya dulu'); }
   const from = d.account || mainAcc().id;
-  if ((d.type === 'transfer' || d.type === 'saving') && !d.settled) { const avail = accountBalances()[from] ?? 0; if (d.amount > avail) return toast(`Saldo ${accOf(from).name} tidak cukup (sisa ${rp(avail)}). Ubah nominal atau akunnya.`); }
-  const t = {id: uid(), date: d.date, time: nowTime(), desc: d.desc, cat: d.cat, amount: d.amount, type: d.type, via: 'chat', goal: d.goal, account: from, ...(d.type === 'transfer' || (d.type === 'saving' && d.to) ? {to: d.to} : {}), ...(d.settled ? {settled: true} : {})};
+  if ((d.type === 'transfer' || d.type === 'saving') && !d.settled && !isDebt(accById(from)) && !isRecv(accById(from))) { const avail = accountBalances()[from] ?? 0; if (d.amount > avail) return toast(`Saldo ${accOf(from).name} tidak cukup (sisa ${rp(avail)}). Ubah nominal atau akunnya.`); }
+  const t = {id: uid(), date: d.date, time: nowTime(), desc: d.desc, cat: d.cat, amount: d.amount, type: d.type, via: 'chat', goal: d.goal, account: from, ...(d.type === 'transfer' || (d.type === 'saving' && d.to) ? {to: d.to} : {}), ...(d.debt && d.type === 'expense' ? {debt: d.debt} : {}), ...(d.settled ? {settled: true} : {})};
   S.tx.push(t); m.txId = t.id; m.status = 'confirmed';
   if (d.type === 'saving') { const g = S.goals.find(g => g.id === d.goal); if (g) g.saved += d.amount; }
   const b = linkBill(t);
@@ -2748,10 +2980,22 @@ function restoreTx(t) {
 }
 // Pengeluaran yang cocok dengan tagihan rutin siklus ini (kategori sama, dan nama mirip atau nominal ±10%) menandai tagihan itu lunas.
 function matchBill(t) {
-  if (t.type !== 'expense' || t.bill) return null;
+  if (t.bill || !(t.type === 'expense' || (t.type === 'transfer' && isDebt(accById(t.to))))) return null;
   const c = cycle(0); if (t.date < c.startISO) return null;
   const words = x => String(x).toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3), dw = words(t.desc);
-  return upcomingBills().find(b => b.cat === t.cat && b.due <= c.endISO && (Math.abs(t.amount - b.amount) <= b.amount * 0.1 || words(b.name).some(w => dw.includes(w)))) || null;
+  const debtId = t.debt || (t.type === 'transfer' ? t.to : null);
+  return upcomingBills().find(b => b.due <= c.endISO && (debtId ? b.debt === debtId : !b.debt && b.cat === t.cat && (Math.abs(t.amount - b.amount) <= b.amount * 0.1 || words(b.name).some(w => dw.includes(w))))) || null;
+}
+// Draf pengeluaran yang menyebut akun utang: "bayar kredivo" = pembayaran utang; belanja dari akun paylater = utang bertambah.
+function debtify(d) {
+  if (!d || d.type !== 'expense' || d.debt) return d;
+  const acc = accById(d.account);
+  if (isDebt(acc) && acc.debtType !== 'cash') { d.note = `Belanja pakai ${acc.name}: utangnya bertambah, dan baru dihitung pengeluaran (Cicilan) saat tagihannya kamu bayar.`; return d; }
+  const txt = String(d.desc).toLowerCase(), debt = S.accounts.find(a => isDebt(a) && (txt.includes(a.name.toLowerCase()) || (accBrand(a) && new RegExp(accBrand(a).m, 'i').test(txt))));
+  if (debt && (/bayar|cicil|angsur|lunas|tagihan/.test(txt) || d.cat === 'cicilan')) {
+    Object.assign(d, debtPayment(debt, isDebt(acc) ? mainAcc().id : (d.account || mainAcc().id), d.amount), {note: `Dicatat sebagai pembayaran ${debt.name}: sisa utangnya berkurang ${rp(d.amount)}.`});
+  }
+  return d;
 }
 function linkBill(t) {
   const b = matchBill(t); if (!b) return null;
@@ -2817,8 +3061,8 @@ function renderTxList() {
 function renderBudget() {
   const off = UI.bOff, st = stats(off), c = st.c;
   const isNow = off === 0, isFuture = off > 0;
-  const total = sum(Object.values(S.budgets));
-  const flexBudget = sum(FLEX.map(k => S.budgets[k])), dailyAllow = flexBudget / c.days;
+  const total = sum(Object.values(st.budgets));
+  const flexBudget = sum(FLEX.map(k => st.budgets[k])), dailyAllow = flexBudget / c.days;
   const elapsed = isNow ? dayDiff(c.start, TODAY) + 1 : isFuture ? 0 : c.days;
   if (!(UI.selDay >= c.startISO && UI.selDay <= c.endISO)) UI.selDay = isNow ? TODAY_ISO : c.startISO;
   const billDays = new Set(S.bills.map(b => b.day));
@@ -2848,7 +3092,7 @@ function renderBudget() {
   const dayFlex = st.dailyFlex[sdi] || 0, dayAll = st.daily[sdi] || 0;
   const dayFuture = isFuture || (isNow && UI.selDay > TODAY_ISO);
 
-  const warns = EXP_CATS.map(k => ({k, s: st.byCat[k], b: S.budgets[k], state: catState(st.byCat[k], S.budgets[k], k)})).filter(x => isAlert(x.state)).sort((a, b) => b.s / b.b - a.s / a.b);
+  const warns = EXP_CATS.map(k => ({k, s: st.byCat[k], b: st.budgets[k], state: catState(st.byCat[k], st.budgets[k], k)})).filter(x => isAlert(x.state)).sort((a, b) => b.s / b.b - a.s / a.b);
   const timePct = Math.round(elapsed / c.days * 100);
 
   $('#s-budget').innerHTML = `
@@ -2891,8 +3135,8 @@ function renderBudget() {
         <div class="warn-row ${w.state}"><span class="w-ic">${ic(w.state === 'bad' ? 'octagon-alert' : 'triangle-alert')}</span><div><b>${CATS[w.k].label} ${w.state === 'bad' ? `lewat ${rp(w.s - w.b)}` : `sudah ${pct(w.s, w.b)}%`}</b><span>${w.state === 'bad' ? 'Budget terlampaui. Pertimbangkan memindahkan sisa dari kategori lain.' : `Tersisa ${rp(w.b - w.s)}${isNow ? ` untuk ${safeToSpend().daysLeft} hari` : ''}.`}</span></div></div>`).join('')}</section>` : ''}
       <section class="card">
         <div class="sec-head"><h2 class="sec-title">Budget per kategori</h2><span class="caption">Ketuk untuk mengubah</span></div>
-        ${EXP_CATS.filter(k => S.budgets[k] || st.byCat[k]).map(k => {
-          const sp = st.byCat[k], b = S.budgets[k] || 0, s = catState(sp, b, k), p = pct(sp, b);
+        ${EXP_CATS.filter(k => st.budgets[k] || st.byCat[k]).map(k => {
+          const sp = st.byCat[k], b = st.budgets[k] || 0, s = catState(sp, b, k), p = pct(sp, b);
           if (!b) return `<button class="bcat" data-act="editBudget" data-k="${k}">
             <span class="tx-ic">${ic(CATS[k].icon)}</span>
             <span class="bcat-m"><span class="bcat-t"><b>${CATS[k].label}</b><span class="pct">Tanpa budget</span></span>
@@ -2902,9 +3146,10 @@ function renderBudget() {
             <span class="bcat-m"><span class="bcat-t"><b>${CATS[k].label}</b><span class="pct ${s === 'ok' ? '' : s}">${p}%</span></span>
             ${barHTML(sp, b, {state: s})}
             <span class="bcat-f"><span><span class="num">${money(sp)}</span> / ${money(b)}</span><span>${sp > b ? `Lewat ${money(sp - b)}` : `Sisa ${money(b - sp)}`}</span></span>
+            ${st.carry?.[k] ? `<span class="caption">Termasuk sisa siklus lalu ${money(st.carry[k])} (budget dasar ${money(S.budgets[k])})</span>` : ''}
             ${CATS[k].note ? `<span class="caption">${CATS[k].note}</span>` : ''}</span></button>`;
         }).join('')}
-        ${(() => { const rest = EXP_CATS.filter(k => !S.budgets[k] && !st.byCat[k]); return rest.length ? `<p class="caption" style="margin:12px 0 6px">Kategori lain (belum ada budget dan transaksi). Ketuk untuk mengatur budget:</p><div class="chip-row">${rest.map(k => `<button class="chip" type="button" data-act="editBudget" data-k="${k}">${ic(CATS[k].icon)}${CATS[k].label}</button>`).join('')}</div>` : ''; })()}
+        ${(() => { const rest = EXP_CATS.filter(k => !st.budgets[k] && !st.byCat[k]); return rest.length ? `<p class="caption" style="margin:12px 0 6px">Kategori lain (belum ada budget dan transaksi). Ketuk untuk mengatur budget:</p><div class="chip-row">${rest.map(k => `<button class="chip" type="button" data-act="editBudget" data-k="${k}">${ic(CATS[k].icon)}${CATS[k].label}</button>`).join('')}</div>` : ''; })()}
       </section>
       <section class="card">
         <div class="sec-head"><h2 class="sec-title">Alokasi tabungan</h2><button class="sec-link" data-go="tabungan">Target${ic('chevron-right')}</button></div>
@@ -2937,6 +3182,19 @@ function reportCard() {
     <ul class="ins-steps" style="margin-top:10px;padding-left:18px">${rep.steps.map(x => `<li class="small">${esc(x)}</li>`).join('')}</ul>
     ${rep.done ? `<span class="pill ok" style="margin-top:10px">${ic('check')}${esc(rep.done)}</span>` : `<button class="btn btn-primary btn-sm" style="margin-top:10px" data-act="applyReco">${ic('check')}Terapkan budget realistis</button>`}</section>`;
 }
+// Riwayat per siklus: realisasi vs budget yang berlaku saat itu, dan skor kesehatan terakhir di siklus itu.
+function historyCard() {
+  const rows = [];
+  for (let off = 0; off > -6; off--) {
+    const st = stats(off); if (!st.archived && !st.list.length && off < 0) continue;
+    const bt = sum(Object.values(st.budgets)), h = S.healthHist?.[st.c.startISO];
+    rows.push([cycleLabel(st.c).replace(/ \d{4}$/, ''), rp(st.expense, {short: true}), bt ? pct(st.expense, bt) + '%' : '—', h ? String(h.score) : '—']);
+  }
+  if (rows.length < 2) return '';
+  return `<section class="card"><div class="sec-head"><h2 class="sec-title">Riwayat per siklus</h2><span class="caption">Budget sesuai yang berlaku saat itu</span></div>
+    ${tableHTML({head: ['Siklus', 'Keluar', 'Budget', 'Skor'], rows})}
+    <p class="caption" style="margin-top:6px">Skor = kondisi keuangan terakhir yang tercatat di siklus itu (0–100).</p></section>`;
+}
 function renderAna() {
   const ser = cycleSeries(UI.anaRange), cur = ser[ser.length - 1], prev = ser[ser.length - 2];
   const st = cur.s, c = st.c, elapsed = dayDiff(c.start, TODAY) + 1;
@@ -2950,6 +3208,7 @@ function renderAna() {
   <div class="stack" style="margin-bottom:16px"><div class="seg" role="group" aria-label="Rentang analitik" style="max-width:360px">${[[3, '3 bulan'], [6, '6 bulan']].map(([v, l]) => `<button data-act="anaRange" data-v="${v}" aria-pressed="${UI.anaRange === v}">${l}</button>`).join('')}</div></div>
   <div class="ana-grid stack">
     ${reportCard()}
+    ${historyCard()}
     <section class="card">
       <div class="sec-head"><h2 class="sec-title">Rasio tabungan</h2><span class="caption">Pemasukan dikurangi pengeluaran</span></div>
       <div class="hero-stat"><div><p class="big num">${cm(cur.rate * 100, 'rate', 'pct')}</p><p class="caption" style="margin-top:6px">Siklus berjalan, hari ke-${elapsed}. ${ser.slice(0, -1).some(x => x.s.income) ? `Rata-rata ${UI.anaRange - 1} siklus lalu ${Math.round(avgRate * 100)}%.` : 'Belum ada data siklus sebelumnya.'}</p></div>
@@ -3021,7 +3280,7 @@ function trendSVG(st, prev) {
   const W = 640, H = 220, pl = 40, pb = 26, pt = 12, ih = H - pt - pb, iw = W - pl - 8;
   const c = st.c, elapsed = dayDiff(c.start, TODAY) + 1;
   const cur = cumul(st.dailyFlex).slice(0, elapsed), last = cumul(prev.dailyFlex);
-  const flexB = sum(FLEX.map(k => S.budgets[k]));
+  const flexB = sum(FLEX.map(k => st.budgets[k]));
   const max = Math.ceil(Math.max(5e5, flexB, ...last, ...cur) / 5e5) * 5e5;
   const n = Math.max(c.days, prev.c.days);
   const x = i => pl + iw * i / (n - 1), y = v => pt + ih * (1 - v / max);
@@ -3043,7 +3302,7 @@ function bindTrend(st, prev) {
   const W = 640, pl = 40, iw = W - pl - 8, H = 220, pt = 12, ih = H - pt - 26;
   const c = st.c, elapsed = dayDiff(c.start, TODAY) + 1, n = Math.max(c.days, prev.c.days);
   const cur = cumul(st.dailyFlex).slice(0, elapsed), last = cumul(prev.dailyFlex);
-  const flexB = sum(FLEX.map(k => S.budgets[k]));
+  const flexB = sum(FLEX.map(k => st.budgets[k]));
   const max = Math.ceil(Math.max(5e5, flexB, ...last, ...cur) / 5e5) * 5e5;
   const move = e => {
     const r = svg.getBoundingClientRect(); const sx = (e.clientX - r.left) / r.width * W;
@@ -3170,11 +3429,12 @@ function renderProfile() {
           ${setRow({icon:'calendar-check', title:'Hari gajian', act:'payday', value:`Tanggal ${S.payday}`})}
           ${setRow({icon:'receipt-text', title:'Tagihan rutin', act:'billsEdit', value:`${S.bills.length} tagihan`})}
           ${setRow({icon:'sliders-horizontal', title:'Preferensi budget', sub: st.method === 'zero' ? 'Zero-based · semua gaji dialokasikan' : '50/30/20', act:'budgetPref', value:''})}
-          ${setRow({icon:'repeat', title:'Bawa sisa budget ke siklus berikut', toggle: st.rollover, k:'rollover'})}
+          ${setRow({icon:'repeat', title:'Bawa sisa budget ke siklus berikut', sub:'Sisa budget kategori fleksibel siklus lalu ditambahkan ke budget siklus ini. Kos, tagihan, dan keluarga tidak dibawa.', toggle: !!st.rollover, k:'rollover'})}
           ${setRow({icon:'arrow-right-left', title:'Sisa jatah makan ke uang bebas', sub:'Sisa jatah makan harian (budget Makanan ÷ hari siklus) yang tidak terpakai pindah ke uang bebas setelah harinya lewat', toggle: !!st.foodSweep, k:'foodSweep'})}
         </section>
         <section class="set-g"><h3>Data</h3>
           ${setRow({icon:'download', title:'Ekspor data', sub:'Laporan PDF atau CSV', act:'export'})}
+          ${(() => { const m = vaultMeta(); return setRow({icon:'refresh-cw', title:'Sinkron & cadangan otomatis', sub: m ? (m.error ? `Perlu perhatian: ${m.error}` : m.syncedAt ? `Aktif · tersinkron ${fmtD(new Date(m.syncedAt))} ${pad(new Date(m.syncedAt).getHours())}.${pad(new Date(m.syncedAt).getMinutes())}` : 'Aktif · menunggu sinkron') : 'Nonaktif · cadangan terenkripsi & pakai di laptop', act:'vault'}); })()}
           ${setRow({icon:'hard-drive-download', title:'Cadangkan data', sub: S.lastBackup ? `Terakhir ${fmtD(S.lastBackup, 'long')}` : 'Belum pernah. Data hanya ada di perangkat ini', act:'backup'})}
           ${setRow({icon:'archive-restore', title:'Pulihkan dari cadangan', sub:'Ganti data di perangkat ini dengan file cadangan', act:'restore'})}
           ${setRow({icon:'rocket', title:'Mulai dengan data saya', sub:'Atur gaji, saldo, budget, dan tagihanmu', act:'setup'})}
@@ -3360,7 +3620,124 @@ function txDetailSheet(id) {
 /* ---------- Akun & pindah dana ---------- */
 function brandOptions(sel) {
   const grp = (label, list) => `<optgroup label="${label}">${list.map(b => `<option value="${b.k}" ${b.k === sel ? 'selected' : ''}>${esc(b.n)}</option>`).join('')}</optgroup>`;
-  return grp('Bank', BRANDS.filter(b => b.t === 'bank')) + grp('E-wallet', BRANDS.filter(b => b.t === 'ewallet')) + `<optgroup label="Lainnya"><option value="cash" ${sel === 'cash' ? 'selected' : ''}>Uang tunai</option><option value="other" ${sel === 'other' ? 'selected' : ''}>Lainnya</option></optgroup>`;
+  return grp('Bank', BRANDS.filter(b => b.t === 'bank')) + grp('E-wallet', BRANDS.filter(b => b.t === 'ewallet')) + grp('Paylater & kartu kredit', BRANDS.filter(b => b.t === 'paylater')) + `<optgroup label="Lainnya"><option value="cash" ${sel === 'cash' ? 'selected' : ''}>Uang tunai</option><option value="other" ${sel === 'other' ? 'selected' : ''}>Lainnya</option></optgroup>`;
+}
+/* ---------- Sinkron & cadangan otomatis (terenkripsi end-to-end) ----------
+   Kode sinkron pengguna → id brankas (SHA-256) dan kunci AES-GCM (PBKDF2, 210.000 iterasi). Data dienkripsi di perangkat,
+   server hanya menyimpan teks acak + nomor versi. Kode tidak pernah dikirim; tanpa kode, data di server tidak bisa dibuka. */
+const VAULT_KEY = KEY + ':vault';
+const vaultMeta = () => { try { return JSON.parse(localStorage.getItem(VAULT_KEY)) || null; } catch (e) { return null; } };
+const setVaultMeta = m => { try { if (m) localStorage.setItem(VAULT_KEY, JSON.stringify(m)); else localStorage.removeItem(VAULT_KEY); } catch (e) {} };
+const b64 = buf => { const a = new Uint8Array(buf); let s = ''; for (let i = 0; i < a.length; i += 0x8000) s += String.fromCharCode.apply(null, a.subarray(i, i + 0x8000)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function sha256hex(text) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+async function vaultDerive(code) {
+  const id = (await sha256hex('dexter-vault-id:' + code)).slice(0, 48);
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(code), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey({name: 'PBKDF2', salt: new TextEncoder().encode('dexter-vault-salt:' + id), iterations: 210000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, true, ['encrypt', 'decrypt']);
+  return {id, k: b64(await crypto.subtle.exportKey('raw', key))};
+}
+const vaultCryptoKey = m => crypto.subtle.importKey('raw', unb64(m.k), 'AES-GCM', false, ['encrypt', 'decrypt']);
+// Yang khusus perangkat ini tidak ikut disinkronkan: foto profil, PIN, notifikasi push, kode akses.
+const DEVICE_ONLY = ['avatar', 'avatarSrc', 'avatarCrop', 'rev'], DEVICE_SETTINGS = ['pinHash', 'pinSalt', 'pinLen', 'pushOn', 'pushSlots', 'accessCode', 'hideOnOpen'];
+function vaultPayload() { const o = JSON.parse(JSON.stringify(S)); DEVICE_ONLY.forEach(k => delete o[k]); DEVICE_SETTINGS.forEach(k => delete o.settings?.[k]); return o; }
+function vaultAdopt(remote) {
+  const keep = Object.fromEntries(DEVICE_ONLY.filter(k => S[k] !== undefined).map(k => [k, S[k]]));
+  const ks = Object.fromEntries(DEVICE_SETTINGS.filter(k => S.settings[k] !== undefined).map(k => [k, S.settings[k]]));
+  S = {...remote, ...keep, settings: {...remote.settings, ...ks}};
+}
+async function gz(bytes, dir) {
+  if (typeof CompressionStream === 'undefined') return null;
+  const s = new Blob([bytes]).stream().pipeThrough(dir === 'c' ? new CompressionStream('gzip') : new DecompressionStream('gzip'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function vaultEncrypt(m, obj) {
+  let bytes = new TextEncoder().encode(JSON.stringify(obj)), flag = 'n';
+  const z = await gz(bytes, 'c').catch(() => null); if (z) { bytes = z; flag = 'g'; }
+  const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await vaultCryptoKey(m), bytes));
+  const all = new Uint8Array(12 + ct.length); all.set(iv); all.set(ct, 12);
+  return `v1:${flag}:${b64(all)}`;
+}
+async function vaultDecrypt(m, blob) {
+  const [, flag, data] = blob.split(':'), all = unb64(data);
+  let bytes = new Uint8Array(await crypto.subtle.decrypt({name: 'AES-GCM', iv: all.slice(0, 12)}, await vaultCryptoKey(m), all.slice(12)));
+  if (flag === 'g') bytes = await gz(bytes, 'd');
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+const deviceName = () => { const u = navigator.userAgent; return /iphone/i.test(u) ? 'iPhone' : /ipad/i.test(u) ? 'iPad' : /android/i.test(u) ? 'HP Android' : /macintosh/i.test(u) ? 'Mac' : /windows/i.test(u) ? 'PC Windows' : 'Perangkat lain'; };
+const vaultOnline = () => /^https?:$/.test(location.protocol) && !!crypto.subtle;
+async function vaultInfo(id) {
+  try {
+    const headers = {}; if (S.settings.accessCode) headers['x-dexter-code'] = S.settings.accessCode;
+    const r = await fetch(`/api/vault?id=${id}`, {headers}); return {status: r.status, ...(await r.json().catch(() => ({})))};
+  } catch (e) { return {status: 0}; }
+}
+const vaultErr = st => st === 401 ? 'Kode akses AI belum diisi atau salah (Profil → Kode akses AI).' : st === 503 ? 'Penyimpanan server (Upstash Redis) belum dipasang di Vercel.' : st === 413 ? 'Data terlalu besar untuk disinkronkan.' : st === 0 ? 'Tidak ada koneksi.' : `Gagal sinkron (kode ${st}).`;
+let VAULT_BUSY = false, vaultT;
+function vaultSyncSoon(ms = 8000) { if (!vaultMeta() || !vaultOnline()) return; clearTimeout(vaultT); vaultT = setTimeout(() => vaultPush(), ms); }
+async function vaultPush(force = false) {
+  const m = vaultMeta(); if (!m || VAULT_BUSY || !vaultOnline()) return;
+  VAULT_BUSY = true; let conflict = null;
+  try {
+    const payload = vaultPayload(), hash = await sha256hex(JSON.stringify(payload));
+    if (!force && hash === m.hash) return;
+    const r = await apiPost('/api/vault', {action: 'put', id: m.id, blob: await vaultEncrypt(m, payload), baseRev: m.rev || 0, device: deviceName(), force});
+    if (r.status === 200) setVaultMeta({...m, rev: r.json.rev, hash, syncedAt: new Date().toISOString(), error: ''});
+    else if (r.status === 409) conflict = r.json;
+    else setVaultMeta({...m, error: vaultErr(r.status)});
+  } catch (e) { setVaultMeta({...m, error: 'Gagal sinkron: ' + e.message}); }
+  finally { VAULT_BUSY = false; }
+  if (conflict) vaultConflict(conflict);
+}
+// Tarik versi terbaru dari perangkat lain: otomatis bila perangkat ini tidak punya perubahan yang belum tersinkron.
+async function vaultCheck() {
+  const m = vaultMeta(); if (!m || VAULT_BUSY || !vaultOnline()) return;
+  const info = await vaultInfo(m.id);
+  if (info.status !== 200) return setVaultMeta({...m, error: vaultErr(info.status)});
+  if (!info.exists) return vaultPush(true);
+  if (info.rev > (m.rev || 0)) {
+    const dirty = (await sha256hex(JSON.stringify(vaultPayload()))) !== m.hash;
+    return dirty && m.hash ? vaultConflict(info) : vaultDownload(m);
+  }
+  vaultSyncSoon(500);
+}
+async function vaultDownload(m, quiet) {
+  VAULT_BUSY = true;
+  try {
+    const r = await apiPost('/api/vault', {action: 'get', id: m.id});
+    if (r.status !== 200) { setVaultMeta({...m, error: vaultErr(r.status)}); return false; }
+    let remote;
+    try { remote = await vaultDecrypt(m, r.json.blob); } catch (e) { setVaultMeta({...m, error: 'Data di server tidak bisa dibuka dengan kode ini.'}); toast('Kode sinkron tidak cocok dengan data di server'); return false; }
+    try { localStorage.setItem(KEY + ':sebelum-sinkron', JSON.stringify(S)); } catch (e) {}
+    vaultAdopt(remote); VAULT_BUSY = false; save();
+    setVaultMeta({...m, rev: r.json.rev, hash: await sha256hex(JSON.stringify(vaultPayload())), syncedAt: new Date().toISOString(), error: ''});
+    closeSheet(); renderNav(); render(); if (UI.chatOpen) renderLog();
+    if (!quiet) toast(`Data disinkronkan dari ${r.json.device || 'perangkat lain'}`);
+    return true;
+  } finally { VAULT_BUSY = false; }
+}
+function vaultConflict(info) {
+  UI.vaultInfo = info;
+  sheet('Data berbeda dengan perangkat lain', `<div class="sheet-body">
+    <p class="small muted">${esc(info.device || 'Perangkat lain')} menyimpan versi lebih baru${info.updatedAt ? ` (${fmtD(new Date(info.updatedAt), 'long')} ${pad(new Date(info.updatedAt).getHours())}.${pad(new Date(info.updatedAt).getMinutes())})` : ''}, sementara perangkat ini juga punya perubahan yang belum tersinkron. Pilih versi yang dipakai; versi yang tidak dipilih disimpan sebagai cadangan darurat di perangkat ini.</p>
+    <button class="btn btn-primary btn-block" data-act="vaultUseServer">${ic('cloud-download')}Pakai versi ${esc(info.device || 'server')}</button>
+    <button class="btn btn-secondary btn-block" data-act="vaultUseLocal">${ic('smartphone')}Pakai versi perangkat ini</button></div>`);
+}
+function vaultSheet() {
+  const m = vaultMeta();
+  sheet('Sinkron & cadangan otomatis', m ? `<div class="sheet-body">
+    <div class="warn-row ${m.error ? 'warn' : 'ok'}"><span class="w-ic">${ic(m.error ? 'triangle-alert' : 'cloud-check')}</span><div><b>${m.error ? 'Perlu perhatian' : 'Aktif'}</b><span>${m.error ? esc(m.error) : m.syncedAt ? `Tersinkron ${fmtD(new Date(m.syncedAt), 'long')} ${pad(new Date(m.syncedAt).getHours())}.${pad(new Date(m.syncedAt).getMinutes())} · versi ${m.rev}` : 'Menunggu sinkron pertama'}</span></div></div>
+    <p class="small muted" style="margin-top:12px">Setiap perubahan otomatis dienkripsi di perangkat ini lalu dicadangkan ke server. Di laptop atau HP lain, buka Dexter, masuk ke menu ini, dan isi kode sinkron yang sama.</p>
+    <button class="btn btn-primary btn-block" data-act="vaultNow">${ic('refresh-cw')}Sinkronkan sekarang</button>
+    <button class="btn btn-secondary btn-block" data-act="vaultOff">Matikan di perangkat ini</button>
+    <button class="btn btn-danger btn-block" data-act="vaultWipe">${ic('trash-2')}Hapus cadangan di server</button></div>`
+  : `<form data-form="vault" novalidate>
+    <p class="small muted">Data dienkripsi di perangkat ini dengan <b>kode sinkron</b> milikmu sebelum dikirim. Server hanya menyimpan teks acak, jadi tidak ada yang bisa membacanya, termasuk server Dexter.</p>
+    <div class="field" id="f-vCode"><label for="vCode">Kode sinkron (minimal 10 karakter)</label><input class="input" id="vCode" type="password" autocomplete="new-password" placeholder="Kalimat rahasia yang mudah kamu ingat"><span class="err">${ic('circle-alert')}<span></span></span></div>
+    <label class="check"><input type="checkbox" id="vShow"><span>Tampilkan kode</span></label>
+    <p class="caption">Simpan kode ini baik-baik (mis. di password manager). Kalau lupa, cadangan di server tidak bisa dibuka. Foto profil, PIN, dan notifikasi tetap hanya di perangkat masing-masing.</p>
+    <div id="vStatus"></div>
+    <button class="btn btn-primary btn-block" type="submit">${ic('cloud-upload')}Aktifkan</button></form>`);
 }
 /* ---------- Cadangan data & jejak koreksi saldo ---------- */
 // Koreksi saldo awal (edit saldo akun, penyesuaian gaji, akun digabung) dicatat supaya bisa ditelusuri di laporan.
@@ -3393,17 +3770,24 @@ async function readBackup(file) {
     <button class="btn btn-danger btn-block" style="margin-top:12px" data-act="restoreDo">${ic('check')}Ganti dengan cadangan ini</button>`;
   icons();
 }
-function accountSheet(id) {
+function accountSheet(id, preKind = '') {
   const a = id ? S.accounts.find(x => x.id === id) : null, bal = a ? accountBalances()[a.id] : 0;
+  const kv = a ? (isDebt(a) ? 'debt-' + (a.debtType || 'credit') : a.kind || '') : preKind, dk = kv.startsWith('debt'), po = a && isDebt(a) ? debtPayoff(a, bal) : null;
   const recent = a ? sortTx(S.tx.filter(t => accOf(t.account).id === a.id || t.to === a.id)).slice(0, 5) : [];
   sheet(a ? esc(a.name) : 'Tambah akun', `<form data-form="account" data-id="${a?.id || ''}" novalidate>
     ${a ? `<div class="prof">${accIcon(a)}<div><b class="num">${rp(bal)}</b><span class="muted small">${accRole(a)}</span></div></div>` : '<p class="small muted">Tambahkan rekening bank, e-wallet, atau uang tunai supaya persebaran uangmu terlihat jelas.</p>'}
-    <div class="field"><label for="acBrand">Jenis akun</label><select class="input" id="acBrand">${brandOptions(a?.brand || 'bri')}</select></div>
+    <div class="field"><label for="acKind">Fungsi akun</label><select class="input" id="acKind">${[['', 'Uang: rekening, e-wallet, tunai'], ['debt-credit', 'Utang: paylater / kartu kredit'], ['debt-cash', 'Utang: pinjaman uang'], ['receivable', 'Piutang: uang yang dipinjam orang']].map(([v, l]) => `<option value="${v}" ${v === kv ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="field"><label for="acBrand">Jenis akun</label><select class="input" id="acBrand">${brandOptions(a?.brand || (kv ? 'other' : 'bri'))}</select></div>
     <div class="field" id="f-acName"><label for="acName">Nama akun</label><input class="input" id="acName" value="${esc(a?.name || '')}" placeholder="Contoh: BRI Tabungan" maxlength="30" ${a ? '' : 'data-auto="1"'}><span class="err">${ic('circle-alert')}<span></span></span></div>
     <div class="field"><label for="acPurpose">Kegunaan akun</label><input class="input" id="acPurpose" value="${esc(a?.purpose || '')}" placeholder="Contoh: Transaksi harian, Dana darurat" maxlength="40">
       <div class="ds-row" style="margin-top:4px" role="group" aria-label="Pilihan cepat kegunaan">${PURPOSES.map(x => `<button type="button" class="chip" data-act="acPurpose" data-v="${x}" aria-pressed="${a?.purpose === x}">${x}</button>`).join('')}</div>
       <span class="caption">Tampil di bawah nama akun. Dexter juga memakainya untuk memahami fungsi tiap akun.</span></div>
-    ${moneyField('acBal', a ? 'Saldo saat ini (koreksi bila beda)' : 'Saldo saat ini', a ? Math.max(0, bal) : '')}
+    ${moneyField('acBal', dk ? 'Sisa utang saat ini' : kv === 'receivable' ? 'Jumlah yang belum dikembalikan' : a ? 'Saldo saat ini (koreksi bila beda)' : 'Saldo saat ini', a ? Math.abs(bal) : '')}
+    <div id="acDebt" ${dk ? '' : 'hidden'}>
+      <div class="sum2">${moneyField('acMonthly', 'Cicilan per bulan', a?.monthly || '')}<div class="field"><label for="acDue">Jatuh tempo (tanggal)</label><input class="input" id="acDue" type="number" inputmode="numeric" min="1" max="31" value="${a?.dueDay || ''}" placeholder="mis. 5"></div></div>
+      <div class="field"><label for="acRate">Bunga per bulan (%) <span class="muted">(opsional)</span></label><input class="input" id="acRate" inputmode="decimal" value="${a?.rate ? String(a.rate).replace('.', ',') : ''}" placeholder="mis. 2,95"></div>
+      <p class="caption">Cicilan + tanggal otomatis jadi tagihan rutin. Paylater/kartu kredit: belanjanya menambah utang dan baru dihitung pengeluaran (Cicilan) saat dibayar. Pinjaman uang: pelunasannya pindah dana, bukan pengeluaran.${po?.months ? ` Perkiraan lunas ${fmtD(po.date, 'my')} (${po.months} bulan${po.interest ? `, total bunga ±${rp(po.interest)}` : ''}).` : po?.never ? ' Cicilan belum menutup bunganya, jadi utang tidak akan lunas.' : ''}</p>
+    </div>
     ${a ? '<p class="caption">Koreksi saldo tidak membuat transaksi, tapi tercatat di bagian "Koreksi saldo" laporan PDF.</p>' : ''}
     <label class="check"><input type="checkbox" id="acMain" ${a?.main ? 'checked' : ''}><span>Rekening utama: gaji masuk ke sini dan jadi akun default transaksi</span></label>
     <label class="check"><input type="checkbox" id="acSave" ${a?.savings ? 'checked' : ''}><span>Akun tabungan: tidak dihitung sebagai uang siap pakai</span></label>
@@ -3532,7 +3916,7 @@ function syncPayload(email) {
     notifBills: S.settings.notifBills, notifBudget: S.settings.notifBudget, warnAt: S.settings.warnAt,
     cycle: {start: st.c.startISO, end: st.c.endISO}, safe: s.safe, daily: s.daily,
     bills: S.bills.map(b => ({name: b.name, amount: b.amount, day: b.day, paidDue: S.paidBills[b.id] || null})),
-    budgets: EXP_CATS.map(k => ({label: CATS[k].label, spent: st.byCat[k], budget: S.budgets[k], ...(CATS[k].fixed ? {fixed: true} : {})})),
+    budgets: EXP_CATS.map(k => ({label: CATS[k].label, spent: st.byCat[k], budget: st.budgets[k], ...(CATS[k].fixed ? {fixed: true} : {})})),
     morning: S.settings.emailMorning, evening: S.settings.emailEvening, nudge: S.settings.emailNudge,
     lastTxDate: S.tx.reduce((m, t) => t.date > m ? t.date : m, ''), appUrl: /^https?:$/.test(location.protocol) ? location.origin : '',
     nudges: nudges().map(n => n.text).slice(0, 12),
@@ -3604,7 +3988,9 @@ const pRp = (n, sign) => `${n < 0 ? '-' : sign && n > 0 ? '+' : ''}Rp${Math.roun
 // Ringkasan keuangan satu periode. Dipakai Beranda, PDF, dan Dexter supaya angkanya sama di mana pun.
 function cashflow(st) {
   const net = st.income - st.expense, saved = st.saving - (st.withdraw || 0);
-  return {income: st.income, expense: st.expense, net, saving: st.saving, withdraw: st.withdraw || 0, saved, unallocated: net - saved};
+  const debtPaid = st.debtPaid || 0, borrowed = st.borrowed || 0, lent = st.lent || 0, collected = st.collected || 0;
+  return {income: st.income, expense: st.expense, net, saving: st.saving, withdraw: st.withdraw || 0, saved, debtPaid, borrowed, lent, collected, creditBuy: st.creditBuy || 0,
+    unallocated: net - saved - debtPaid + borrowed - lent + collected};
 }
 const longDate = d => `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
 const pctTxt = (a, b) => `${pct1(a, b).toLocaleString('id-ID', {maximumFractionDigits: 1})}%`;
@@ -3678,6 +4064,10 @@ async function buildReport(off) {
   section('Arus kas', 'Pindah dana antar akun tidak dihitung sebagai pemasukan atau pengeluaran. Setoran ke rekening tabungan dicatat sebagai uang yang dialokasikan, bukan konsumsi.');
   const cfRows = [['Pemasukan', signed(cf.income)], ['Pengeluaran', signed(-cf.expense)], ['Arus kas bersih (pemasukan - pengeluaran)', pRp(cf.net)], ['Disisihkan ke tabungan', signed(-cf.saving)]];
   if (cf.withdraw) cfRows.push(['Diambil dari tabungan', signed(cf.withdraw)]);
+  if (cf.debtPaid) cfRows.push(['Pelunasan pinjaman uang (bukan pengeluaran)', signed(-cf.debtPaid)]);
+  if (cf.borrowed) cfRows.push(['Pinjaman uang diterima (bukan pemasukan)', signed(cf.borrowed)]);
+  if (cf.lent) cfRows.push(['Dipinjamkan ke orang lain (piutang)', signed(-cf.lent)]);
+  if (cf.collected) cfRows.push(['Piutang yang dikembalikan', signed(cf.collected)]);
   table({head: [['Keterangan', 'Nominal']], body: cfRows, foot: [['Belum dialokasikan (sama dengan angka di Beranda)', pRp(cf.unallocated)]], columnStyles: {1: {halign: 'right', cellWidth: 45}},
     didParseCell: d => { if (d.section === 'body' && d.row.index === 2) d.cell.styles.fontStyle = 'bold'; if (d.section === 'body' && d.column.index === 1 && /^\+/.test(d.cell.raw)) tint(d, GREEN, false); }});
 
@@ -3720,15 +4110,15 @@ async function buildReport(off) {
   }
 
   // ---------- 3. Budget ----------
-  const total = sum(Object.values(S.budgets));
+  const total = sum(Object.values(st.budgets));
   const STATUS = {ok: ['Aman', GREEN], warn: ['Hampir habis', AMBER], bad: ['Terlampaui', RED], none: ['Belum dianggarkan', MUTED]};
-  const cats = EXP_CATS.filter(k => S.budgets[k] || st.byCat[k]).sort((a, b) => (S.budgets[b] ? 1 : 0) - (S.budgets[a] ? 1 : 0) || st.byCat[b] - st.byCat[a]);
+  const cats = EXP_CATS.filter(k => st.budgets[k] || st.byCat[k]).sort((a, b) => (st.budgets[b] ? 1 : 0) - (st.budgets[a] ? 1 : 0) || st.byCat[b] - st.byCat[a]);
   const bRows = cats.map(k => {
-    const sp = st.byCat[k], b = S.budgets[k] || 0, s = catState(sp, b, k);
+    const sp = st.byCat[k], b = st.budgets[k] || 0, s = catState(sp, b, k);
     return b ? [CATS[k].label, pRp(b), pRp(sp), pRp(b - sp), pctTxt(sp, b), STATUS[s][0]] : [CATS[k].label, '-', pRp(sp), '-', '-', STATUS.none[0]];
   });
-  const spentBud = sum(cats.filter(k => S.budgets[k]).map(k => st.byCat[k])), spentFree = st.expense - spentBud;
-  section('Budget per kategori', `Hanya kategori yang punya budget atau pengeluaran. "Belum dianggarkan" berarti budgetnya Rp0 (belum diatur), bukan jebol. Persen = terpakai dibagi budget.${isNow ? '' : ' Budget memakai pengaturan saat ini.'}`);
+  const spentBud = sum(cats.filter(k => st.budgets[k]).map(k => st.byCat[k])), spentFree = st.expense - spentBud;
+  section('Budget per kategori', `Hanya kategori yang punya budget atau pengeluaran. "Belum dianggarkan" berarti budgetnya Rp0 (belum diatur), bukan jebol. Persen = terpakai dibagi budget.${isNow ? '' : S.budgetHist?.[c.startISO] ? ' Budget sesuai yang berlaku di siklus itu.' : ' Riwayat budget siklus ini belum tercatat, jadi memakai budget saat ini.'}${Object.keys(st.carry || {}).length ? ' Termasuk sisa budget siklus lalu (rollover).' : ''}`);
   table({head: [['Kategori', 'Budget', 'Terpakai', 'Sisa', 'Terpakai %', 'Status']], body: bRows.length ? bRows : [[{content: 'Belum ada budget atau pengeluaran.', colSpan: 6, styles: {halign: 'center', textColor: MUTED}}]],
     foot: [['Total kategori ber-budget', pRp(total), pRp(spentBud), pRp(total - spentBud), pctTxt(spentBud, total), ''], ...(spentFree ? [['Pengeluaran belum dianggarkan', '-', pRp(spentFree), '', '', '']] : []), ['Total pengeluaran', '', pRp(st.expense), '', '', '']],
     columnStyles: {...right([1, 2, 3, 4]), 5: {cellWidth: 34}},
@@ -3972,7 +4362,7 @@ const ACT = {
   },
   confirmBill(el) {
     const b = upcomingBills().find(x => x.id === el.dataset.id); if (!b) return;
-    const t = {id: uid(), date: TODAY_ISO, time: nowTime(), desc: b.name, cat: b.cat, amount: b.amount, type:'expense', via:'bill', account: mainAcc().id, bill: b.id, billDue: b.due, billPrev: S.paidBills[b.id] || null};
+    const t = {id: uid(), date: TODAY_ISO, time: nowTime(), desc: b.name, cat: b.cat, amount: b.amount, type:'expense', via:'bill', account: mainAcc().id, ...(accById(b.debt) ? debtPayment(accById(b.debt), mainAcc().id, b.amount) : {}), bill: b.id, billDue: b.due, billPrev: S.paidBills[b.id] || null};
     S.tx.push(t); S.paidBills[b.id] = b.due; save(); closeSheet(); render();
     toast(`${b.name} dibayar`, {label:'Urungkan', fn: () => { removeTx(t.id); save(); render(); }});
   },
@@ -4303,6 +4693,15 @@ GET  /api/health   status kunci API dan model</div><p class="caption">Tahap beri
     if (on && /tabungan|darurat|investasi/i.test(el.dataset.v)) $('#acSave').checked = true;
   },
   accAdd() { accountSheet(null); },
+  accAddDebt() { accountSheet(null, 'debt-credit'); },
+  recon() { reconSheet(); },
+  vault() { vaultSheet(); },
+  async vaultNow() { const m = vaultMeta(); if (!m) return; toast('Menyinkronkan…'); await vaultCheck(); await vaultPush(); const n = vaultMeta(); toast(n?.error ? n.error : 'Tersinkron'); if ($('#sheetRoot').innerHTML && !UI.vaultInfo) vaultSheet(); },
+  vaultOff() { setVaultMeta(null); closeSheet(); render(); toast('Sinkron dimatikan di perangkat ini. Cadangan di server tetap ada.'); },
+  async vaultWipe() { const m = vaultMeta(); if (!m) return; const r = await apiPost('/api/vault', {action: 'delete', id: m.id}); if (r.status !== 200) return toast(vaultErr(r.status)); setVaultMeta(null); closeSheet(); render(); toast('Cadangan di server dihapus dan sinkron dimatikan'); },
+  async vaultUseServer() { const m = UI.vaultPending || vaultMeta(); UI.vaultPending = null; UI.vaultInfo = null; if (!m) return; setVaultMeta({...m, rev: 0, hash: ''}); await vaultDownload(m); },
+  async vaultUseLocal() { const m = UI.vaultPending || vaultMeta(); UI.vaultPending = null; UI.vaultInfo = null; if (!m) return; try { localStorage.setItem(KEY + ':versi-server-ditimpa', 'lihat server'); } catch (e) {} setVaultMeta({...m, hash: ''}); closeSheet(); await vaultPush(true); toast(vaultMeta()?.error || 'Versi perangkat ini dipakai dan dicadangkan'); render(); },
+  ritual() { closeSheet(); if (!UI.chatOpen) openChat(); sendChat('ritual gajian'); },
   transferSheet() { transferSheet(); },
   accDel(el) {
     const a = S.accounts.find(x => x.id === el.dataset.id), m = mainAcc();
@@ -4311,7 +4710,9 @@ GET  /api/health   status kunci API dan model</div><p class="caption">Tahap beri
   },
   accDelDo(el) {
     const a = S.accounts.find(x => x.id === el.dataset.id), m = mainAcc(); if (!a || a.id === m.id) return;
-    const snap = JSON.parse(JSON.stringify({accounts: S.accounts, tx: S.tx, goals: S.goals, adjustLog: S.adjustLog || []}));
+    const snap = JSON.parse(JSON.stringify({accounts: S.accounts, tx: S.tx, goals: S.goals, adjustLog: S.adjustLog || [], bills: S.bills, paidBills: S.paidBills}));
+    S.bills.filter(b => b.debt === a.id).forEach(b => delete S.paidBills[b.id]); S.bills = S.bills.filter(b => b.debt !== a.id);
+    S.tx.forEach(t => { if (t.debt === a.id) delete t.debt; });
     // Riwayat tetap utuh: transaksi dipindah ke rekening utama dan diberi keterangan, tidak ada yang dihapus.
     m.opening = (m.opening || 0) + (a.opening || 0);
     logAdjust(m.id, a.opening || 0, `Saldo awal ${a.name} digabung karena akun dihapus`);
@@ -4469,6 +4870,7 @@ const FORMS = {
     const c = cycle(0);
     const salNow = readMoney('suSalNow');
     if (salNow && salNow !== salary) S.salaryOverride = {cycle: c.startISO, amount: salNow};
+    S.ritualFor = c.startISO; S.lastRecon = TODAY_ISO;
     if (paidIncome) S.tx.push({id: uid(), date: c.startISO, time:'09:00', desc:'Gaji', cat:'gaji', amount: salNow || salary, type:'income', via:'manual', account: 'main'});
     if (paidBills) bills.forEach(b => {
       for (let d = c.start; d < TODAY; d = addDays(d, 1)) {
@@ -4486,22 +4888,65 @@ const FORMS = {
   },
   account(f) {
     const name = $('#acName').value.trim(); fieldErr('acName', name ? '' : 'Beri nama akun.'); if (!name) return;
-    const want = readMoney('acBal'), id = f.dataset.id;
+    const kv = $('#acKind')?.value || '', kind = kv.startsWith('debt') ? 'debt' : kv || undefined;
+    const want = kind === 'debt' ? -readMoney('acBal') : readMoney('acBal'), id = f.dataset.id;
     let a = S.accounts.find(x => x.id === id);
     if (!a) { a = {id: uid(), opening: 0}; S.accounts.push(a); }
     const cur = accountBalances()[a.id] || 0;
-    Object.assign(a, {name, brand: $('#acBrand').value, savings: $('#acSave').checked, purpose: $('#acPurpose').value.trim()});
+    Object.assign(a, {name, brand: $('#acBrand').value, savings: kind ? false : $('#acSave').checked, purpose: $('#acPurpose').value.trim(), kind,
+      debtType: kind === 'debt' ? (kv === 'debt-cash' ? 'cash' : 'credit') : undefined,
+      monthly: kind === 'debt' ? readMoney('acMonthly') || 0 : undefined, dueDay: kind === 'debt' ? Math.min(31, Math.max(0, +$('#acDue').value || 0)) || undefined : undefined,
+      rate: kind === 'debt' ? parseFloat(($('#acRate').value || '').replace(',', '.')) || 0 : undefined});
+    if (kind) a.main = false;
     a.opening = (a.opening || 0) + (want - cur);
-    if (id) logAdjust(a.id, want - cur, `Koreksi saldo ${name}`);
-    if ($('#acMain').checked) S.accounts.forEach(x => { x.main = x.id === a.id; });
+    if (id) logAdjust(a.id, want - cur, kind === 'debt' ? `Koreksi sisa utang ${name}` : `Koreksi saldo ${name}`);
+    syncDebtBill(a);
+    if ($('#acMain').checked && !kind) S.accounts.forEach(x => { x.main = x.id === a.id; });
     if (!S.accounts.some(x => x.main)) S.accounts[0].main = true;
     save(); closeSheet(); render(); toast(id ? `${name} diperbarui` : `${name} ditambahkan`);
   },
+  async vault() {
+    const code = $('#vCode').value; fieldErr('vCode', code.length >= 10 ? '' : 'Minimal 10 karakter.'); if (code.length < 10) return;
+    if (!vaultOnline()) return setStatus('vStatus', 'bad', 'circle-alert', 'Sinkron hanya bisa dari aplikasi versi Vercel (https).');
+    setStatus('vStatus', 'info', 'loader-circle', 'Menyiapkan kunci enkripsi…');
+    const m = await vaultDerive(code), info = await vaultInfo(m.id);
+    if (info.status !== 200) return setStatus('vStatus', 'bad', 'circle-alert', vaultErr(info.status));
+    if (info.exists) {
+      UI.vaultPending = m;
+      $('#vStatus').innerHTML = `<div class="warn-row warn" style="margin-top:12px"><span class="w-ic">${ic('cloud')}</span><div><b>Sudah ada cadangan dengan kode ini</b><span>Dari ${esc(info.device || 'perangkat lain')}, diperbarui ${fmtD(new Date(info.updatedAt), 'long')}. Pakai data itu di perangkat ini, atau timpa dengan data perangkat ini?</span></div></div>
+        <button class="btn btn-primary btn-block" type="button" style="margin-top:8px" data-act="vaultUseServer">${ic('cloud-download')}Pakai data dari ${esc(info.device || 'server')}</button>
+        <button class="btn btn-secondary btn-block" type="button" data-act="vaultUseLocal">Timpa dengan data perangkat ini</button>`;
+      return icons();
+    }
+    setVaultMeta({...m, rev: 0, hash: ''}); await vaultPush(true);
+    const n = vaultMeta(); closeSheet(); render(); toast(n?.error ? n.error : 'Sinkron aktif. Datamu dicadangkan otomatis dan terenkripsi.');
+  },
+  recon() {
+    const b = accountBalances(), mode = $('#rcMode').value, snap = JSON.parse(JSON.stringify({accounts: S.accounts, tx: S.tx, adjustLog: S.adjustLog || [], lastRecon: S.lastRecon || null}));
+    let changed = 0, same = 0;
+    for (const a of S.accounts) {
+      const raw = ($('#rc-' + a.id)?.value || '').replace(/\D/g, ''); if (raw === '') continue;
+      const real = isDebt(a) ? -Number(raw) : Number(raw), diff = real - b[a.id];
+      if (!diff) { same++; continue; }
+      changed++;
+      if (mode === 'tx' && !a.kind) S.tx.push({id: uid(), date: TODAY_ISO, time: nowTime(), desc: `Selisih saldo ${a.name} (belum tercatat)`, cat: diff < 0 ? 'lainnya' : 'pemasukan', amount: Math.abs(diff), type: diff < 0 ? 'expense' : 'income', via: 'recon', account: a.id});
+      else { a.opening = (a.opening || 0) + diff; logAdjust(a.id, diff, `Cocokkan saldo ${a.name} dengan rekening asli`); }
+    }
+    S.lastRecon = TODAY_ISO; save(); closeSheet(); render();
+    toast(changed ? `${changed} akun disesuaikan${same ? `, ${same} sudah cocok` : ''}` : same ? 'Semua saldo sudah cocok 👍' : 'Tidak ada saldo yang diisi', changed ? {label: 'Urungkan', fn: () => { Object.assign(S, snap); save(); render(); }} : undefined);
+  },
   transfer() {
     const from = $('#tfFrom').value, to = $('#tfTo').value, amt = readMoney('tfAmt'), avail = accountBalances()[from];
-    const err = from === to ? 'Pilih akun tujuan yang berbeda.' : !(amt > 0) ? 'Masukkan nominal.' : amt > avail ? `Saldo ${accOf(from).name} tidak cukup (maks ${rp(avail)}).` : '';
+    const fromK = accById(from), canNeg = isDebt(fromK) || isRecv(fromK);
+    const err = from === to ? 'Pilih akun tujuan yang berbeda.' : !(amt > 0) ? 'Masukkan nominal.' : amt > avail && !canNeg ? `Saldo ${accOf(from).name} tidak cukup (maks ${rp(avail)}).` : '';
     fieldErr('tfAmt', err); if (err) return;
     const toA = accOf(to), fromA = accOf(from);
+    // Bayar utang paylater/kartu kredit = pengeluaran Cicilan; pinjaman uang = pindah dana biasa.
+    if (isDebt(toA) && !isDebt(fromA) && toA.debtType !== 'cash') {
+      const t = {id: uid(), date: TODAY_ISO, time: nowTime(), ...debtPayment(toA, from, amt), ...($('#tfDesc').value.trim() ? {desc: $('#tfDesc').value.trim()} : {}), via: 'manual'};
+      S.tx.push(t); const b = linkBill(t); save(); closeSheet(); render();
+      return toast(`${rp(amt)} dibayar ke ${toA.name}${b ? ' · tagihan ditandai lunas' : ''}`, {label: 'Urungkan', fn: () => { removeTx(t.id); save(); render(); }});
+    }
     // Ke rekening tabungan = setoran tabungan (masuk hitungan Tabungan dan progres target yang disimpan di akun itu).
     if (toA.savings && !fromA.savings) {
       const g = S.goals.find(x => (x.account || savingsAcc().id) === to);
@@ -4510,8 +4955,8 @@ const FORMS = {
       return toast(`${rp(amt)} ditabung${g ? ` ke ${g.name}` : ''} di ${toA.name}`, {label: 'Urungkan', fn: () => { removeTx(t.id); save(); render(); }});
     }
     const desc = $('#tfDesc').value.trim() || (toA.brand === 'cash' ? 'Tarik tunai' : accBrand(toA)?.t === 'ewallet' ? `Top up ${toA.name}` : `Pindah ke ${toA.name}`);
-    const t = {id: uid(), date: TODAY_ISO, time: nowTime(), desc, cat: 'pindah', amount: amt, type: 'transfer', account: from, to, via: 'manual'};
-    S.tx.push(t); save(); closeSheet(); render();
+    const t = {id: uid(), date: TODAY_ISO, time: nowTime(), desc: $('#tfDesc').value.trim() || (isDebt(toA) ? `Bayar ${toA.name}` : isRecv(toA) ? `Pinjamkan ke ${toA.name}` : isRecv(fromA) ? `Pengembalian dari ${fromA.name}` : isDebt(fromA) ? `Pinjaman dari ${fromA.name}` : desc), cat: 'pindah', amount: amt, type: 'transfer', account: from, to, via: 'manual'};
+    S.tx.push(t); linkBill(t); save(); closeSheet(); render();
     toast(`${rp(amt)} dipindah ke ${toA.name}`, {label: 'Urungkan', fn: () => { removeTx(t.id); save(); render(); }});
   },
   bills() {
@@ -4644,6 +5089,11 @@ document.addEventListener('change', e => {
   if (t.dataset.draftdate != null && t.value) { const d = thread().msgs[+t.dataset.draftdate].draft; d.date = t.value > TODAY_ISO ? TODAY_ISO : t.value; if (autoSettled(d.date)) d.settled = true; save(); renderLog(); }
   if (t.dataset.draftsettle != null) { thread().msgs[+t.dataset.draftsettle].draft.settled = !t.checked; save(); renderLog(); }
   if (t.id === 'qaDate' && $('#qaBal')) $('#qaBal').checked = !autoSettled(t.value);
+  if (t.id === 'vShow') $('#vCode').type = t.checked ? 'text' : 'password';
+  if (t.id === 'acKind') {
+    const dk = t.value.startsWith('debt'); $('#acDebt').hidden = !dk;
+    const l = $('label[for=acBal]'); if (l) l.textContent = dk ? 'Sisa utang saat ini' : t.value === 'receivable' ? 'Jumlah yang belum dikembalikan' : 'Saldo saat ini';
+  }
   if (t.id === 'acBrand') { const n = $('#acName'), b = BRAND_BY_K[t.value]; if (!n.value || n.dataset.auto) { n.value = t.value === 'cash' ? 'Tunai' : b ? b.n.replace(/ by .*/, '') : ''; n.dataset.auto = '1'; } }
   if (t.dataset.txcat) { const tx = S.tx.find(x => x.id === t.dataset.txcat); tx.cat = t.value; save(); render(); toast(`Kategori diubah ke ${CATS[t.value].label}`); }
   if (t.id === 'avatarFile' && t.files[0]) {
@@ -4668,20 +5118,22 @@ window.addEventListener('resize', () => requestAnimationFrame(moveNavIndicator))
 function checkDateRollover() {
   if (iso(new Date()) === TODAY_ISO) return;
   if (S.demo !== false) reseedDemo();
-  setToday(); UI.selDay = ''; renderNav(); render();
+  setToday(); UI.selDay = ''; maybePaydayRitual(); renderNav(); render();
 }
 setInterval(checkDateRollover, 60000);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) checkDateRollover(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { checkDateRollover(); vaultCheck(); } else if (vaultMeta()) { clearTimeout(vaultT); vaultPush(); } });
 
 route();
 // Awal siklus baru: Dexter menaruh rapor bulan lalu di chat (sekali per siklus).
 (() => {
   const key = cycle(0).startISO, rep = S.lastReport !== key && monthlyReport(-1);
   if (rep) { thread().msgs.push({role: 'ai', kind: 'insight', time: nowTime(), ...rep}); S.lastReport = key; save(); }
+  maybePaydayRitual();
   setTimeout(checkDailyLimit, 2500);
 })();
 if (pinOn() && (ss.get(SESSION_KEY) !== '1' || Date.now() - (+ss.get(HIDDEN_KEY) || Date.now()) > IDLE_MS)) lockApp();
 checkHealth().then(() => { if (UI.chatOpen) renderChat(); if (UI.route === 'profil') render(); icons(); });
+vaultCheck();
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }
 if (S.settings.pushOn) pushSyncSoon();
 </script>

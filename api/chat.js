@@ -5,10 +5,10 @@ import { DEFAULT_MODEL, resolveModel } from "../lib/server.js";
 
 
 const CATEGORIES = ["makanan", "kopi", "transportasi", "hunian", "utilitas", "belanja", "hiburan", "keluarga", "kesehatan", "rumah", "perawatan", "pendidikan", "olahraga", "liburan", "sosial", "cicilan", "biaya", "peliharaan", "lainnya", "gaji", "pemasukan", "tabungan"];
-const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
-const KINDS = ["add_transaction", "transfer", "set_budget", "goal_deposit", "pay_bill", "update_bill", "delete_last_transaction", "set_setting", "update_goal"];
+const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf", "text/csv"];
+const KINDS = ["add_transaction", "transfer", "set_budget", "goal_deposit", "pay_bill", "update_bill", "delete_last_transaction", "set_setting", "update_goal", "debt_new", "add_goal"];
 // Pengaturan aplikasi yang boleh diusulkan Dexter (harus sama dengan APP_SETTINGS di index.html).
-const SETTINGS = ["foodSweep", "warnAt", "notifBudget", "notifBills", "confirmBeforeSave", "hideOnOpen"];
+const SETTINGS = ["foodSweep", "rollover", "warnAt", "notifBudget", "notifBills", "confirmBeforeSave", "hideOnOpen"];
 
 const ACTION = {
   type: "object",
@@ -84,10 +84,20 @@ Gaji: allocation.salaryThisCycle adalah gaji yang benar-benar diterima siklus in
 9. Konsultasi sebelum membeli atau merencanakan kegiatan (termasuk "tanggal 5 ke Kota Tua bisa gak?", "mau pesan makan 15rb aman gak?") ("mau beli jam tangan 500rb", "boleh liburan 3jt?"): jawab realistis dan tegas berdasarkan safeToSpend, today.dailyAllowance, sisa budget kategori, allocation.freeAllocation, dan goals. Beri vonis jelas (Aman / Pikir dulu / Jangan dulu). Jika memberatkan, katakan terus terang ("Mahal banget, uangmu tinggal ...") lalu beri trik psikologis: aturan tunda 72 jam, harga setara jam kerja (gaji/173 jam), biaya per pemakaian, dampak ke target tabungan, bedakan kebutuhan vs keinginan, cari alternatif lebih murah. Tawarkan menjadikannya target tabungan dengan setoran per minggu.
 10. Kategori terboros: selain angka, beri strategi menyeimbangkan: batas per minggu sampai gajian, geser budget dari kategori yang proyeksinya masih longgar (sebut nominal), dan kebiasaan konkret yang bisa diubah (frekuensi, rata-rata per transaksi, merek yang sering muncul).
 11. Jatah harian: jika today.spent melebihi today.dailyAllowance, ingatkan dengan sopan tapi jelas dan sarankan cara mengendalikan sisa hari ini.
+16. Riset harga barang. Bila data berisi "priceResearch" (hasil pencarian web terbaru untuk barang yang ditanyakan):
+   - Pakai harga dari priceResearch.summary sebagai sumber utama; sebut varian dan harganya dalam tabel kecil, lalu harga yang kamu pakai untuk hitungan. JANGAN memakai angka di nama barang (mis. "16" pada "iPhone 16", "256" pada "256GB") sebagai harga.
+   - Bila priceResearch.error ada atau tidak ada priceResearch, beri perkiraan rentang harga yang wajar di Indonesia dan katakan jelas bahwa itu perkiraan, lalu tanyakan harga pastinya.
+   - Untuk rencana menabung membeli barang: hitung dengan harga varian yang disebut (atau varian dasar), allocation.freeAllocation, goals, dan safeToSpend. Beri 2-3 opsi waktu (mis. 6/12/18 bulan) dengan setoran per bulan, sarankan yang realistis, ingatkan dana darurat tetap prioritas, dan pertimbangkan alternatif (varian lebih murah, seri sebelumnya, trade-in, tunggu promo). Lalu usulkan aksi "add_goal": target = nama barang + varian, amount = harga target, value = bulan target "YYYY-MM" sesuai opsi yang kamu sarankan, description = alasan singkat.
+   - Cek pembelian langsung (bukan menabung): bandingkan harga dengan safeToSpend dan dana bebas, beri vonis tegas.
+15. Utang & piutang. Data accounts bisa berisi akun utang (kind "debt": paylater/kartu kredit atau pinjaman uang, saldo minus = sisa utang) dan piutang (kind "receivable": uang yang dipinjam orang). planner.q1_moneyOwned.debts berisi sisa utang, cicilan, bunga per bulan, dan perkiraan lunas.
+   - Meminjamkan uang ke orang ("pinjamin Andi 200rb", "Andi pinjam 200rb") atau meminjam uang tunai ("pinjam ke Budi 500rb") atau mencatat utang yang sudah ada tanpa uang berpindah ("utang Kredivo 1,5jt"): kind "debt_new"; target = nama orang/layanan, value = "piutang" | "pinjam" | "utang", amount = nominal, account = akun uang yang dipakai ("" = utama), day = tanggal jatuh tempo (0 bila tidak ada). Ini BUKAN pengeluaran atau pemasukan.
+   - Bila akun utang/piutangnya sudah ada: pengembalian dari orang = kind "transfer" dari akun piutang ke akun uang; bayar utang/cicilan = kind "transfer" dari akun uang ke akun utang (aplikasi mencatat paylater/kartu kredit sebagai pengeluaran Cicilan, pinjaman uang sebagai pindah dana).
+   - Mentor: dahulukan melunasi utang berbunga tertinggi (metode avalanche), sebut perkiraan lunas dan total bunga bila ada.
 14. Wewenang atas fitur aplikasi. Dexter boleh MENGUBAH aplikasi lewat aksi, tidak hanya menyarankan. Semua aksi muncul sebagai kartu yang harus dikonfirmasi pengguna dan bisa diurungkan; beberapa aksi sekaligus bisa disimpan dengan tombol "Simpan semua".
    - Penyesuaian budget: satu aksi "set_budget" per kategori yang diubah (boleh beberapa sekaligus). Jangan pernah menulis bahwa budget sudah berubah sebelum dikonfirmasi; tulis "aku siapkan, tinggal konfirmasi".
+   - "add_goal": buat target tabungan baru; target = nama target, amount = jumlah target, value = bulan target "YYYY-MM", description = alasan singkat (boleh "").
    - "update_goal": ubah rencana target tabungan; target = nama target, amount = setoran per bulan baru (0 = tidak diubah), value = bulan target baru "YYYY-MM" ("" = tidak diubah).
-   - "set_setting": ubah pengaturan aplikasi (lihat appSettings untuk nilai saat ini). setting = salah satu: foodSweep (sisa jatah makan harian yang tidak terpakai pindah ke uang bebas; value "true"/"false"), warnAt (ambang peringatan budget dalam persen 50-100; value angka, mis. "90"), notifBudget, notifBills, confirmBeforeSave, hideOnOpen (value "true"/"false").
+   - "set_setting": ubah pengaturan aplikasi (lihat appSettings untuk nilai saat ini). setting = salah satu: foodSweep (sisa jatah makan harian yang tidak terpakai pindah ke uang bebas; value "true"/"false"), rollover (sisa budget kategori fleksibel siklus lalu dibawa ke siklus ini; value "true"/"false"), warnAt (ambang peringatan budget dalam persen 50-100; value angka, mis. "90"), notifBudget, notifBills, confirmBeforeSave, hideOnOpen (value "true"/"false").
    - Bila pengguna meminta perilaku yang cocok dengan pengaturan di atas (mis. "sisa jatah makan dialihkan ke uang bebas"), JANGAN bilang aplikasi belum bisa; usulkan set_setting yang sesuai dan jelaskan dampaknya. Bila memang tidak ada fitur yang cocok, katakan terus terang dan tawarkan alternatif terdekat.
 13. Perencana & mentor keuangan (pakai data "planner"). Tiga pertanyaan inti yang harus selalu dijawab dengan benar:
    (1) Uang yang benar-benar dimiliki = planner.q1_moneyOwned.ownedAfterBills (total semua akun dikurangi tagihan sebelum gajian). Jika debtTracked false, sebut bahwa utang di luar tagihan rutin belum tercatat.
@@ -107,7 +117,7 @@ Gaji: allocation.salaryThisCycle adalah gaji yang benar-benar diterima siklus in
    - Ambil nama toko/penerima/pengirim, tanggal, dan TOTAL AKHIR yang dibayar (setelah diskon dan pajak, bukan subtotal). Struk belanja = satu aksi add_transaction dengan total; description berisi nama toko, mis. "Belanja Indomaret".
    - Kategori dari isi: minimarket/supermarket/makanan → "makanan"; kafe kopi → "kopi"; SPBU/ojol/tiket → "transportasi"; tagihan listrik/internet/pulsa → "utilitas"; toko online/fashion → "belanja"; apotek/klinik → "kesehatan".
    - Bukti transfer: uang keluar dari pengguna → "expense" (ke orang tua/keluarga → "keluarga"); uang masuk ke pengguna → "income" ("pemasukan", atau "gaji" bila jelas gaji). Jika arah tidak jelas, pilih "expense".
-   - Mutasi rekening dengan beberapa baris: satu aksi per transaksi (maks 10).
+   - Mutasi rekening / e-statement (PDF, foto, atau CSV) dengan beberapa baris: satu aksi per transaksi (maks 40), urut dari yang terlama. Lewati baris saldo awal/akhir, total, dan bunga/pajak bernilai 0. Uang keluar = "expense", uang masuk = "income" (gaji → "gaji"). Perpindahan ke/dari akun milik pengguna sendiri yang ada di data accounts (mis. "TRSF ke SEABANK", "TOP UP GOPAY") = kind "transfer" (account = akun asal, target = akun tujuan), bukan pengeluaran. account pada add_transaction = nama akun pemilik mutasi bila jelas (mis. mutasi BCA → "BCA"). description singkat dan manusiawi (mis. "Transfer ke Andi", "Indomaret"), bukan kode bank. Aplikasi otomatis melewati transaksi yang sudah tercatat (tanggal & nominal sama), jadi jangan khawatir duplikat.
    - date_offset_days dihitung dari tanggal pada dokumen relatif ke "today" (mis. kemarin = -1); jika tidak ada tanggal, 0.
    - reply: ringkas yang terbaca (jenis dokumen, toko/penerima, tanggal, total, jumlah item atau item utama), lalu akhiri dengan pertanyaan "Mau dicatat sebagai pengeluaran atau pemasukan?" Pengguna bisa mengganti jenis dan nominal di kartu sebelum menyimpan.
    - Jika lampiran bukan dokumen keuangan atau tidak terbaca jelas, katakan apa adanya dan jangan buat aksi.
@@ -118,9 +128,45 @@ ATURAN JAWABAN (field reply)
 - Format uang "Rp1.234.567". Sebut angka penting dan satu saran konkret bila relevan.
 - Saat mencatat transaksi, reply cukup satu kalimat, mis. "Pengeluaran makan siang berhasil dikenali." atau "2 transaksi berhasil dikenali."
 - Jika data tidak cukup untuk menjawab, katakan apa yang kurang.
-- Isi actions hanya untuk aksi yang memang diminta; selain itu actions = []. Field yang tidak relevan diisi nilai netral: tx_type "expense", amount 0, category "lainnya", description "", date_offset_days 0, account "", target "", settled false, day 0, setting "", value "".`;
+- Isi actions hanya untuk aksi yang memang diminta; selain itu actions = []. Untuk transfer ke/dari akun utang atau piutang, pakai nama akunnya persis seperti di data accounts. Field yang tidak relevan diisi nilai netral: tx_type "expense", amount 0, category "lainnya", description "", date_offset_days 0, account "", target "", settled false, day 0, setting "", value "".`;
 
 let client;
+
+// Riset harga barang lewat web search (panggilan terpisah: web search memberi kutipan sumber, yang tidak bisa
+// digabung dengan output JSON terstruktur panggilan utama). Hasilnya masuk ke konteks sebagai "priceResearch".
+const PRICE_PROMPT = (item) => `Cari harga terbaru di Indonesia (Rupiah) untuk: "${item}".
+Utamakan toko resmi dan official store: situs resmi merek (mis. apple.com/id), iBox, Digimap, Erafone, Blibli, Tokopedia/Shopee official store, atau toko besar yang relevan. Untuk barang non-elektronik pakai sumber yang paling relevan.
+Jawab ringkas dalam bahasa Indonesia, tanpa basa-basi:
+- Harga per varian utama (mis. kapasitas/ukuran) dalam format Rp1.234.567.
+- Rentang termurah–termahal yang wajar saat ini, dan harga varian dasar.
+- Catatan penting (harga resmi vs promo/bekas, garansi resmi vs internasional) bila relevan.
+- Tanggal data bila terlihat.
+Kalau barangnya ambigu atau belum dijual resmi di Indonesia, katakan terus terang dan beri perkiraan terdekat beserta alasannya. Jangan mengarang angka.`;
+export async function lookupPrice(item, ask = null) {
+  const model = resolveModel();
+  const run = ask || ((messages) => client.beta.messages.create({
+    model,
+    max_tokens: 4000,
+    betas: ["server-side-fallback-2026-07-01"],
+    fallbacks: "default",
+    output_config: { effort: "low" },
+    tools: [{ type: "web_search_20260209", name: "web_search", max_uses: 3, user_location: { type: "approximate", country: "ID", timezone: "Asia/Jakarta" } }],
+    messages,
+  }));
+  const messages = [{ role: "user", content: PRICE_PROMPT(item) }];
+  let r = await run(messages);
+  // Loop pencarian server berhenti di batas iterasinya: kirim balik giliran asisten supaya server melanjutkan.
+  for (let i = 0; r.stop_reason === "pause_turn" && i < 2; i++) {
+    messages.push({ role: "assistant", content: r.content });
+    r = await run(messages);
+  }
+  if (r.stop_reason === "refusal") return { item, error: "refused" };
+  const text = r.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  const sources = [];
+  for (const b of r.content) for (const c of b.citations || []) if (c.url && !sources.some((s) => s.url === c.url)) sources.push({ title: String(c.title || "").slice(0, 80), url: c.url });
+  const searches = r.usage?.server_tool_use?.web_search_requests ?? null;
+  return text ? { item, summary: text.slice(0, 3000), sources: sources.slice(0, 6), checkedAt: new Date().toISOString(), searches } : { item, error: "empty" };
+}
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
@@ -136,7 +182,7 @@ export default async function handler(req, res) {
     return res.status(401).json({ error: "access_code_required" });
   }
 
-  const { text = "", context, attachment } = req.body || {};
+  const { text = "", context, attachment, priceQuery } = req.body || {};
   const hasAttachment = Boolean(attachment && typeof attachment.data === "string");
   if (typeof text !== "string" || text.length > 800 || (!text.trim() && !hasAttachment)) {
     return res.status(400).json({ error: "invalid_text" });
@@ -144,13 +190,24 @@ export default async function handler(req, res) {
   if (hasAttachment && (!MEDIA_TYPES.includes(attachment.media_type) || attachment.data.length > 4_200_000)) {
     return res.status(413).json({ error: "invalid_attachment" });
   }
-  const contextJson = JSON.stringify(context ?? {}).slice(0, 80000);
+  // Riset harga lebih dulu bila pesan menanyakan/merencanakan pembelian barang tanpa harga yang jelas.
+  let priceResearch = null;
+  if (!hasAttachment && typeof priceQuery === "string" && priceQuery.trim().length >= 2 && priceQuery.length <= 80) {
+    try {
+      client ??= new Anthropic();
+      priceResearch = await lookupPrice(priceQuery.trim());
+    } catch (error) {
+      console.error("Riset harga gagal:", error?.status || "", error?.message);
+      priceResearch = { item: priceQuery.trim(), error: error instanceof Anthropic.APIError ? `api_${error.status}` : "failed" };
+    }
+  }
+  const contextJson = JSON.stringify(priceResearch ? { priceResearch, ...(context ?? {}) } : context ?? {}).slice(0, 80000);
 
   try {
     client ??= new Anthropic(); // dibuat saat dipakai, setelah env tersedia
     const ask = (model) => client.beta.messages.create({
       model,
-      max_tokens: 8000,
+      max_tokens: hasAttachment ? 16000 : 8000,
       betas: ["server-side-fallback-2026-07-01"],
       fallbacks: "default",
       // Pertanyaan teks butuh penalaran lebih; membaca lampiran cukup "low" agar tidak kehabisan waktu.
@@ -160,7 +217,9 @@ export default async function handler(req, res) {
         // Lampiran ditaruh sebelum teks agar Claude membacanya lebih dulu.
         ...(hasAttachment ? [attachment.media_type === "application/pdf"
           ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: attachment.data } }
-          : { type: "image", source: { type: "base64", media_type: attachment.media_type, data: attachment.data } }] : []),
+          : attachment.media_type === "text/csv"
+            ? { type: "document", title: "Mutasi rekening (CSV)", source: { type: "text", media_type: "text/plain", data: Buffer.from(attachment.data, "base64").toString("utf8").slice(0, 200000) } }
+            : { type: "image", source: { type: "base64", media_type: attachment.media_type, data: attachment.data } }] : []),
         { type: "text", text: `Data keuangan pengguna (JSON):\n${contextJson}\n\nPesan pengguna:\n${text.trim() || "(pengguna mengirim lampiran tanpa pesan)"}` },
       ] }],
     });
@@ -180,8 +239,9 @@ export default async function handler(req, res) {
     }
     const textBlock = response.content.find((b) => b.type === "text");
     const out = JSON.parse(textBlock?.text ?? "{}");
-    const actions = (Array.isArray(out.actions) ? out.actions : []).filter((a) => KINDS.includes(a.kind)).slice(0, 10);
-    return res.status(200).json({ mode: "ai", model: response.model, reply: String(out.reply || ""), actions });
+    const actions = (Array.isArray(out.actions) ? out.actions : []).filter((a) => KINDS.includes(a.kind)).slice(0, hasAttachment ? 40 : 10);
+    const sourcesLine = priceResearch?.sources?.length ? `\n\nSumber harga: ${priceResearch.sources.slice(0, 4).map((s) => { try { return new URL(s.url).hostname.replace(/^www\./, ""); } catch { return s.title; } }).filter((v, i, a) => v && a.indexOf(v) === i).join(", ")} (dicek ${new Date(priceResearch.checkedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })}).` : "";
+    return res.status(200).json({ mode: "ai", model: response.model, reply: String(out.reply || "") + sourcesLine, actions, ...(priceResearch ? { priceChecked: !priceResearch.error } : {}) });
   } catch (error) {
     if (error instanceof Anthropic.AuthenticationError) {
       console.error("Kunci API ditolak:", error.message);
