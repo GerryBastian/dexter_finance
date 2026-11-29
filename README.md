@@ -143,6 +143,18 @@ Pemasangan:
 3. Pastikan Upstash Redis terpasang, lalu redeploy.
 4. Di aplikasi: Profil → Notifikasi push → **Aktifkan notifikasi** → izinkan → **Kirim uji**.
 
+## Dexter punya wewenang atas fitur aplikasi
+
+Dexter tidak hanya menyarankan, tapi bisa langsung menyiapkan perubahan di aplikasi. Setiap perubahan muncul sebagai kartu yang harus dikonfirmasi dan bisa diurungkan. Kalau ada beberapa usulan sekaligus (mis. menyesuaikan budget Hiburan dan Kopi), tombol **Simpan semua** menyimpan semuanya sekaligus, dan **Urungkan semua** di notifikasinya membatalkan semuanya.
+
+- **Budget:** ubah budget beberapa kategori sekaligus.
+- **Rencana tabungan:** ubah setoran per bulan dan bulan target sebuah target.
+- **Pengaturan aplikasi:** sisa jatah makan ke uang bebas, ambang peringatan budget (50–100%), peringatan budget, pengingat tagihan, konfirmasi sebelum mencatat, sembunyikan saldo saat dibuka.
+
+### Sisa jatah makan ke uang bebas
+
+Aktifkan di **Profil → Sisa jatah makan ke uang bebas**, atau minta ke Dexter ("kalau ada sisa jatah makan, alihkan ke uang bebas"). Jatah makan harian = budget Makanan ÷ jumlah hari siklus (mis. Rp1.500.000 ÷ 30 = Rp50.000). Untuk setiap hari yang sudah lewat, sisa di bawah jatah itu dipindah dari jatah makan ke uang bebas; hari yang makannya lebih besar tidak mengurangi uang bebas, karena kelebihannya sudah mengurangi sisa budget Makanan. Budget Makanan dan total aman dibelanjakan tidak berubah, hanya pembagiannya. Beranda menampilkan "+Rp… sisa makan" di bawah uang bebas.
+
 ## Perencana & mentor keuangan
 
 Dexter menjawab tiga pertanyaan inti dari data, bukan sekadar saldo rekening. Hasilnya tampil di kartu **Kondisi keuangan** di Beranda (ketuk **Rincian**), di bagian "Kondisi keuangan" laporan PDF, dan di chat ("kondisi keuanganku sehat?", "uangku sebenarnya berapa?", "jadi mentorku").

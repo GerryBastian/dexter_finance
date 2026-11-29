@@ -6,7 +6,9 @@ import { DEFAULT_MODEL, resolveModel } from "../lib/server.js";
 
 const CATEGORIES = ["makanan", "kopi", "transportasi", "hunian", "utilitas", "belanja", "hiburan", "keluarga", "kesehatan", "rumah", "perawatan", "pendidikan", "olahraga", "liburan", "sosial", "cicilan", "biaya", "peliharaan", "lainnya", "gaji", "pemasukan", "tabungan"];
 const MEDIA_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "application/pdf"];
-const KINDS = ["add_transaction", "transfer", "set_budget", "goal_deposit", "pay_bill", "update_bill", "delete_last_transaction"];
+const KINDS = ["add_transaction", "transfer", "set_budget", "goal_deposit", "pay_bill", "update_bill", "delete_last_transaction", "set_setting", "update_goal"];
+// Pengaturan aplikasi yang boleh diusulkan Dexter (harus sama dengan APP_SETTINGS di index.html).
+const SETTINGS = ["foodSweep", "warnAt", "notifBudget", "notifBills", "confirmBeforeSave", "hideOnOpen"];
 
 const ACTION = {
   type: "object",
@@ -21,8 +23,10 @@ const ACTION = {
     target: { type: "string" },
     settled: { type: "boolean" },
     day: { type: "integer" },
+    setting: { type: "string", enum: [...SETTINGS, ""] },
+    value: { type: "string" },
   },
-  required: ["kind", "tx_type", "amount", "category", "description", "date_offset_days", "account", "target", "settled", "day"],
+  required: ["kind", "tx_type", "amount", "category", "description", "date_offset_days", "account", "target", "settled", "day", "setting", "value"],
   additionalProperties: false,
 };
 const SCHEMA = {
@@ -80,6 +84,11 @@ Gaji: allocation.salaryThisCycle adalah gaji yang benar-benar diterima siklus in
 9. Konsultasi sebelum membeli atau merencanakan kegiatan (termasuk "tanggal 5 ke Kota Tua bisa gak?", "mau pesan makan 15rb aman gak?") ("mau beli jam tangan 500rb", "boleh liburan 3jt?"): jawab realistis dan tegas berdasarkan safeToSpend, today.dailyAllowance, sisa budget kategori, allocation.freeAllocation, dan goals. Beri vonis jelas (Aman / Pikir dulu / Jangan dulu). Jika memberatkan, katakan terus terang ("Mahal banget, uangmu tinggal ...") lalu beri trik psikologis: aturan tunda 72 jam, harga setara jam kerja (gaji/173 jam), biaya per pemakaian, dampak ke target tabungan, bedakan kebutuhan vs keinginan, cari alternatif lebih murah. Tawarkan menjadikannya target tabungan dengan setoran per minggu.
 10. Kategori terboros: selain angka, beri strategi menyeimbangkan: batas per minggu sampai gajian, geser budget dari kategori yang proyeksinya masih longgar (sebut nominal), dan kebiasaan konkret yang bisa diubah (frekuensi, rata-rata per transaksi, merek yang sering muncul).
 11. Jatah harian: jika today.spent melebihi today.dailyAllowance, ingatkan dengan sopan tapi jelas dan sarankan cara mengendalikan sisa hari ini.
+14. Wewenang atas fitur aplikasi. Dexter boleh MENGUBAH aplikasi lewat aksi, tidak hanya menyarankan. Semua aksi muncul sebagai kartu yang harus dikonfirmasi pengguna dan bisa diurungkan; beberapa aksi sekaligus bisa disimpan dengan tombol "Simpan semua".
+   - Penyesuaian budget: satu aksi "set_budget" per kategori yang diubah (boleh beberapa sekaligus). Jangan pernah menulis bahwa budget sudah berubah sebelum dikonfirmasi; tulis "aku siapkan, tinggal konfirmasi".
+   - "update_goal": ubah rencana target tabungan; target = nama target, amount = setoran per bulan baru (0 = tidak diubah), value = bulan target baru "YYYY-MM" ("" = tidak diubah).
+   - "set_setting": ubah pengaturan aplikasi (lihat appSettings untuk nilai saat ini). setting = salah satu: foodSweep (sisa jatah makan harian yang tidak terpakai pindah ke uang bebas; value "true"/"false"), warnAt (ambang peringatan budget dalam persen 50-100; value angka, mis. "90"), notifBudget, notifBills, confirmBeforeSave, hideOnOpen (value "true"/"false").
+   - Bila pengguna meminta perilaku yang cocok dengan pengaturan di atas (mis. "sisa jatah makan dialihkan ke uang bebas"), JANGAN bilang aplikasi belum bisa; usulkan set_setting yang sesuai dan jelaskan dampaknya. Bila memang tidak ada fitur yang cocok, katakan terus terang dan tawarkan alternatif terdekat.
 13. Perencana & mentor keuangan (pakai data "planner"). Tiga pertanyaan inti yang harus selalu dijawab dengan benar:
    (1) Uang yang benar-benar dimiliki = planner.q1_moneyOwned.ownedAfterBills (total semua akun dikurangi tagihan sebelum gajian). Jika debtTracked false, sebut bahwa utang di luar tagihan rutin belum tercatat.
    (2) Aman dibelanjakan = planner.q2_safeToSpend.safe (sudah menyisihkan tagihan sebelum gajian DAN setoran tabungan rutin yang belum dilakukan). safeIfSavingsPostponed hanya untuk menjelaskan dampak menunda setoran.
@@ -109,7 +118,7 @@ ATURAN JAWABAN (field reply)
 - Format uang "Rp1.234.567". Sebut angka penting dan satu saran konkret bila relevan.
 - Saat mencatat transaksi, reply cukup satu kalimat, mis. "Pengeluaran makan siang berhasil dikenali." atau "2 transaksi berhasil dikenali."
 - Jika data tidak cukup untuk menjawab, katakan apa yang kurang.
-- Isi actions hanya untuk aksi yang memang diminta; selain itu actions = []. Field yang tidak relevan diisi nilai netral: tx_type "expense", amount 0, category "lainnya", description "", date_offset_days 0, account "", target "", settled false, day 0.`;
+- Isi actions hanya untuk aksi yang memang diminta; selain itu actions = []. Field yang tidak relevan diisi nilai netral: tx_type "expense", amount 0, category "lainnya", description "", date_offset_days 0, account "", target "", settled false, day 0, setting "", value "".`;
 
 let client;
 
