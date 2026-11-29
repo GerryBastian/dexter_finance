@@ -1,9 +1,37 @@
 {
   "functions": {
-    "api/chat.js": { "maxDuration": 60 }
+    "api/chat.js": {
+      "maxDuration": 60
+    }
   },
   "crons": [
-    { "path": "/api/cron/daily", "schedule": "0 0 * * *" },
-    { "path": "/api/cron/evening", "schedule": "0 13 * * *" }
+    {
+      "path": "/api/cron/daily",
+      "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/cron/evening",
+      "schedule": "0 13 * * *"
+    },
+    {
+      "path": "/api/cron/push?slot=pagi",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/cron/push?slot=siang",
+      "schedule": "0 5 * * *"
+    },
+    {
+      "path": "/api/cron/push?slot=sore",
+      "schedule": "0 8 * * *"
+    },
+    {
+      "path": "/api/cron/push?slot=petang",
+      "schedule": "0 11 * * *"
+    },
+    {
+      "path": "/api/cron/push?slot=malam",
+      "schedule": "0 14 * * *"
+    }
   ]
 }

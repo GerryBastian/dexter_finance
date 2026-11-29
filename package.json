@@ -10,6 +10,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",
     "@upstash/redis": "1.41.0",
-    "resend": "6.38.1"
+    "resend": "6.38.1",
+    "web-push": "^3.6.7"
   }
 }

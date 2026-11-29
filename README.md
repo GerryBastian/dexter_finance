@@ -99,12 +99,57 @@ Kalau gaji bulan ini tidak penuh (mis. baru kerja dua minggu), atur di **Profil 
 - Bila budget + tabungan melebihi gaji bulan ini, Dexter menyiapkan **rencana mode hemat** berdasarkan uang yang benar-benar ada sampai gajian.
 - Mulai gajian berikutnya otomatis kembali ke gaji standar.
 
+## Mencatat transaksi lama tanpa memotong saldo
+
+Kalau saldo yang kamu isi sudah memperhitungkan pengeluaran kemarin, catat saja dengan kalimat seperti *"catat pengeluaran tanggal 28 makan siang 35rb tanpa mengurangi saldo"* atau *"kopi 20rb kemarin, saldo sudah dikurangi"*.
+
+- Transaksi tetap masuk hitungan budget, analitik, dan rapor, tapi saldo akun tidak dipotong lagi (label "tanpa potong saldo").
+- Transaksi bertanggal sebelum kamu mulai memakai data sendiri otomatis dianggap sudah termasuk di saldo.
+- Dexter paham tanggal: "kemarin", "kemarin lusa", "3 hari lalu", "tanggal 28", "tgl 15 nov", "28 November".
+- Kartu pratinjau Dexter bisa diedit penuh sebelum disimpan: nominal, jenis, kategori, deskripsi, akun, tanggal, dan centang *Kurangi saldo*.
+- Transaksi yang sudah tersimpan bisa diubah di detail transaksi (nominal, deskripsi, kategori, tanggal, akun, potong saldo atau tidak). Formulir tambah manual juga punya centang yang sama.
+
+## Dexter menjawab apa saja
+
+- Saat Claude terhubung, semua pertanyaan (keuangan, rencana liburan/belanja, pengetahuan umum) dijawab Claude. Jawaban instan lokal hanya untuk perintah singkat yang pasti (mis. "saldo", "kapan gajian", "kopi 15rb", cek pembelian).
+- Pertanyaan dan pengandaian ("mau pesan makan 15rb aman gak", "tanggal 5 ke Kota Tua bisa gak") tidak pernah dicatat sebagai transaksi; angka setelah "tanggal" dibaca sebagai tanggal.
+- Ubah tagihan lewat chat: "sewa kos ubah ke tanggal 28" atau "tagihan internet jadi 350rb".
+- `CLAUDE_MODEL` yang salah ketik diabaikan dan Dexter memakai model bawaan (`claude-sonnet-5-5`). Cek di `/api/health` (`modelEnvIgnored: true` berarti nilainya salah). Kalau Claude gagal, chat menampilkan penyebabnya.
+
+## Edit tabungan
+
+Ketuk ikon pensil di kartu target pada layar Tabungan untuk mengubah nama, alasan, jumlah terkumpul, jumlah target, setoran per bulan, tanggal target, dan akun penyimpanan, atau menghapus target. Mengubah jumlah terkumpul hanya mengoreksi catatan target, saldo akun tidak berubah.
+
 ## Pelatih tabungan & pesan motivasi
 
 - **Dana bebas** = gaji − semua budget − setoran tabungan rutin.
 - Saat membuat target baru, Dexter langsung menghitung kelayakannya, lalu menyiapkan **rencana**: berapa setor per bulan, dari mana uangnya (dana bebas, potong budget kategori yang rata-rata belanjanya di bawah budget), kapan tercapai, dan prinsip menabung (bayar diri sendiri dulu di hari gajian, akun terpisah, sisihkan THR/bonus). Rencana bisa diterapkan dengan satu tombol, dan bisa diurungkan.
 - Tombol **Rencana** di setiap kartu target, atau tanya Dexter "gimana cara nabung buat …".
 - Kartu **Kata Dexter** di Beranda berisi pesan motivasi yang realistis dari data: budget jebol, target yang tertinggal (dengan alasan yang kamu tulis, mis. "Katanya mau tampil kece…"), atau dana bebas yang habis ("kerja lebih keras, nanti sisihkan extra").
+
+## Notifikasi push (pantun & motivasi)
+
+Dexter bisa menyapa lewat push notification di iPhone/Android, berisi pantun atau motivasi unik yang ditulis Claude sesuai kondisi keuanganmu (jatah harian, sisa aman, target tabungan). Kalau Claude tidak tersedia, Dexter memakai koleksi pantun bawaan.
+
+- Jadwal: 09.00, 12.00, 15.00, 18.00, 21.00 WIB; pilih jamnya di **Profil → Notifikasi push**. Paket gratis Vercel menjalankan tiap jadwal sekali sehari dengan selisih hingga ±59 menit.
+- Di iPhone (iOS 16.4+), Dexter harus dibuka dari ikon di Layar Utama agar notifikasi bisa diaktifkan.
+
+Pemasangan:
+1. Buat kunci VAPID: `npx web-push generate-vapid-keys`.
+2. Isi `VAPID_PUBLIC_KEY` dan `VAPID_PRIVATE_KEY` di Vercel (opsional `VAPID_SUBJECT`, mis. `mailto:emailkamu@gmail.com`; default memakai URL aplikasi).
+3. Pastikan Upstash Redis terpasang, lalu redeploy.
+4. Di aplikasi: Profil → Notifikasi push → **Aktifkan notifikasi** → izinkan → **Kirim uji**.
+
+## Aman dibelanjakan: jatah makan vs uang bebas
+
+Kartu "Aman dibelanjakan" di Beranda dipisah menjadi **jatah makan** (sisa budget Makanan sampai gajian, beserta jatah per hari dan belanja makan hari ini) dan **uang bebas** (sisanya, untuk kebutuhan lain). Dexter juga memakai pemisahan ini saat menjawab soal jatah dan cek pembelian.
+
+## Kategori
+
+Selain Makanan, Kopi, Transportasi, Hunian, Utilitas, Belanja, Hiburan, Keluarga, dan Kesehatan, tersedia: **Kebutuhan rumah, Perawatan diri, Pendidikan, Olahraga, Liburan, Sosial & donasi, Cicilan & utang, Biaya & pajak, Peliharaan**. "Lainnya" hanya untuk yang benar-benar tidak cocok.
+
+- Kategori baru mulai dengan budget 0 (= belum diatur). Pengeluarannya tetap tercatat dan mengurangi "aman dibelanjakan", tapi tidak dianggap jebol. Atur budgetnya di layar Budget.
+- Transaksi "Lainnya" lama dirapikan otomatis sekali ke kategori yang cocok.
 
 ## Pengingat email harian
 
