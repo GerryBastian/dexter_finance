@@ -52,13 +52,16 @@ URL Vercel bersifat publik. Tanpa kode akses, siapa pun yang tahu URL-nya bisa m
 - Beranda menampilkan **persebaran uang** di semua akun: rekening bank, e-wallet, dan tunai, lengkap dengan porsi tiap akun.
 - Data contoh: BCA (rekening utama, gaji masuk), SeaBank (tabungan), Tunai, dan GoPay. Akun bisa ditambah, diubah, atau dihapus lewat **Tambah akun** atau dengan mengetuk akunnya.
 - **Kegunaan akun** bisa diatur sendiri (teks bebas atau pilihan cepat: Transaksi harian, Dana darurat, Tabungan, Belanja online, dll.) dan tampil di bawah nama akun. Memilih Tabungan/Dana darurat/Investasi otomatis menandai akun sebagai akun tabungan.
-- **Pindah dana** untuk tarik tunai, top up e-wallet, atau setor ke rekening tabungan. Total uang tidak berubah.
+- **Pindah dana** untuk tarik tunai, top up e-wallet, atau setor ke rekening tabungan. Total uang tidak berubah. Pindah ke akun tabungan otomatis dicatat sebagai **setoran tabungan** (masuk hitungan Tabungan dan progres target di akun itu).
+- **Top up e-wallet/e-money** (GoPay, OVO, DANA, TapCash, Flazz, Brizzi, e-money) dicatat sebagai pindah dana, bukan pengeluaran. Kalau akunnya belum ada, Dexter menawarkan kartu **Tambah akun & pindah dana**. Ketik "… sebagai pengeluaran" kalau saldonya memang tidak mau dilacak. Top up game tetap Hiburan.
+- Menghapus akun tidak menghapus riwayat: transaksinya dipindah ke rekening utama dengan keterangan "semula …", dan bisa diurungkan.
+- Mengoreksi saldo akun tercatat di bagian **Koreksi saldo** laporan PDF.
 - Setiap transaksi tercatat di sebuah akun. Dexter mengenali "pakai GoPay", "cash", "top up gopay 100rb", atau "tarik tunai 200rb".
 - "Total saldo" = semua akun. "Siap pakai" = semua akun kecuali akun tabungan; angka ini yang dipakai untuk menghitung "Aman dibelanjakan".
 
 ## Logo merek
 
-151 merek terdaftar di `assets/brands/brands.json`: bank, e-wallet, minimarket, kopi, restoran, ojol, transportasi, operator seluler, internet, listrik, kesehatan, dan langganan. Logo otomatis muncul saat deskripsi transaksi atau tagihan menyebut mereknya (mis. "Fore 30rb", "Indomaret"). Merek tanpa file logo tampil sebagai monogram dengan warna merek.
+155 merek terdaftar di `assets/brands/brands.json`: bank, e-wallet, minimarket, kopi, restoran, ojol, transportasi, operator seluler, internet, listrik, kesehatan, dan langganan. Logo otomatis muncul saat deskripsi transaksi atau tagihan menyebut mereknya (mis. "Fore 30rb", "Indomaret"). Merek tanpa file logo tampil sebagai monogram dengan warna merek.
 
 Untuk menambah merek: tambahkan entri di `brands.json` (`k` kunci, `n` nama, `d` domain, `c` warna, `t` jenis, `m` regex pencocokan), lalu jalankan `node scripts/fetch-logos.mjs --only=kunci`. Logo diambil dari ikon resmi situs tiap merek dan tetap milik pemilik mereknya; dipakai hanya untuk identifikasi di aplikasi pribadi ini.
 
@@ -140,6 +143,16 @@ Pemasangan:
 3. Pastikan Upstash Redis terpasang, lalu redeploy.
 4. Di aplikasi: Profil → Notifikasi push → **Aktifkan notifikasi** → izinkan → **Kirim uji**.
 
+## Perencana & mentor keuangan
+
+Dexter menjawab tiga pertanyaan inti dari data, bukan sekadar saldo rekening. Hasilnya tampil di kartu **Kondisi keuangan** di Beranda (ketuk **Rincian**), di bagian "Kondisi keuangan" laporan PDF, dan di chat ("kondisi keuanganku sehat?", "uangku sebenarnya berapa?", "jadi mentorku").
+
+1. **Uang yang benar-benar kumiliki** = total semua akun − tagihan sebelum gajian. Akun bersaldo minus dihitung sebagai utang; paylater/kartu kredit/pinjaman sebaiknya dicatat sebagai tagihan rutin kategori Cicilan.
+2. **Aman dibelanjakan** = siap pakai − tagihan sebelum gajian − **setoran tabungan rutin yang belum dilakukan** siklus ini, dibatasi sisa budget pengeluaran. Dexter juga menunjukkan berapa jadinya kalau setoran ditunda.
+3. **Sehat menurut rencanaku** = skor 0–100 dari enam aspek: rencana realistis (gaji ≥ budget + tabungan), disiplin budget (belanja fleksibel vs jatah sampai hari ini, kategori terlampaui, belanja tanpa budget), tabungan sesuai rencana, dana darurat (bulan pengeluaran, minimal 3), kewajiban tertutup, dan beban cicilan (≤30% gaji). Status: Sehat ≥80, Cukup sehat ≥60, Perlu perhatian ≥40, Waspada.
+
+Dari aspek terlemah, Dexter menyusun maksimal tiga **prioritas**. Tombol **Tanya mentor Dexter** meneruskan kondisi lengkap ke Claude, yang menimbang pilihan (beli/tunda, nabung vs lunasi utang, pakai dana darurat, alokasi bonus) dengan urutan prioritas: kebutuhan & tagihan → dana darurat 1 bulan → utang berbunga tinggi → dana darurat 3–6 bulan → target lain → keinginan. Budget yang kamu tetapkan dianggap keputusanmu: Dexter tidak memaksakan penghematan dan tidak mengubah budget tanpa persetujuan.
+
 ## Aman dibelanjakan: jatah makan vs uang bebas
 
 Kartu "Aman dibelanjakan" di Beranda dipisah menjadi **jatah makan** (sisa budget Makanan sampai gajian, beserta jatah per hari dan belanja makan hari ini) dan **uang bebas** (sisanya, untuk kebutuhan lain). Dexter juga memakai pemisahan ini saat menjawab soal jatah dan cek pembelian.
@@ -148,7 +161,8 @@ Kartu "Aman dibelanjakan" di Beranda dipisah menjadi **jatah makan** (sisa budge
 
 Selain Makanan, Kopi, Transportasi, Hunian, Utilitas, Belanja, Hiburan, Keluarga, dan Kesehatan, tersedia: **Kebutuhan rumah, Perawatan diri, Pendidikan, Olahraga, Liburan, Sosial & donasi, Cicilan & utang, Biaya & pajak, Peliharaan**. "Lainnya" hanya untuk yang benar-benar tidak cocok.
 
-- Kategori baru mulai dengan budget 0 (= belum diatur). Pengeluarannya tetap tercatat dan mengurangi "aman dibelanjakan", tapi tidak dianggap jebol. Atur budgetnya di layar Budget.
+- Kategori baru mulai dengan budget 0 (= belum diatur). Pengeluarannya tetap tercatat dan mengurangi "aman dibelanjakan", dengan status **Belum dianggarkan** (bukan jebol, bukan "aman"). Atur budgetnya di layar Budget.
+- Persentase budget dihitung tanpa galat pembulatan (Rp502.500 dari Rp500.000 = 100,5%, bukan 100%).
 - Transaksi "Lainnya" lama dirapikan otomatis sekali ke kategori yang cocok.
 
 ## Pengingat email harian
@@ -166,7 +180,32 @@ Server hanya menyimpan ringkasan tagihan dan budget. Rincian transaksi tidak per
 
 ## Ekspor laporan PDF
 
-Buka **Profil → Ekspor data** atau ikon unduh di halaman Analitik, pilih periode siklus, lalu klik **Unduh laporan PDF**. Laporan berisi tabel ringkasan, budget per kategori, tagihan rutin, tabungan, dan rincian transaksi.
+Buka **Profil → Ekspor data** atau ikon unduh di halaman Analitik, pilih periode siklus, lalu klik **Unduh laporan PDF**. PDF disusun saat tombol ditekan dari data di perangkat itu; nama file memuat tanggal & jam (`Laporan-Dexter-<periode>-per-<tanggal>-<jam>.pdf`) supaya tidak tertukar dengan unduhan lama.
+
+Isi laporan (angka dan istilahnya sama dengan Beranda dan layar Budget):
+1. **Angka utama:** total saldo, siap pakai, pemasukan, pengeluaran, ditabung, belum dialokasikan.
+2. **Arus kas:** pemasukan − pengeluaran = arus kas bersih; dikurangi tabungan bersih = **belum dialokasikan**. Pindah dana bukan pengeluaran.
+3. **Posisi saldo per akun:** saldo awal, masuk, keluar, saldo akhir, plus cek rekonsiliasi. Transaksi "tanpa potong saldo" diberi tanda `*`, dan koreksi saldo dicantumkan.
+4. **Budget:** hanya kategori yang punya budget atau pengeluaran; status Aman / Hampir habis / Terlampaui / Belum dianggarkan; persen satu desimal; aman dibelanjakan sampai gajian.
+5. **Tagihan rutin:** status lunas (dengan tanggal bayar) atau berapa hari lagi.
+6. **Tabungan & target:** progres tiap target dan pencocokan total target dengan saldo akun tabungan.
+7. **Rincian:** pemasukan & pengeluaran (kolom Masuk/Keluar), lalu tabungan & pindah dana terpisah.
+
+CSV kini punya kolom `potong_saldo`.
+
+## Cadangan data
+
+Data hanya tersimpan di perangkat (localStorage aplikasi). Buat cadangan berkala lewat **Profil → Cadangkan data**: file `.json` bisa disimpan ke Files/iCloud/Drive lewat menu bagikan. **Profil → Pulihkan dari cadangan** memeriksa file, menampilkan ringkasannya, lalu mengganti data (versi sebelumnya disimpan sebagai cadangan darurat). Dexter mengingatkan di Notifikasi bila cadangan terakhir lebih dari 14 hari.
+
+Bila Dexter terbuka di dua tab/jendela, perubahan di satu jendela langsung dimuat di jendela lain, dan jendela yang datanya basi tidak akan menimpa data terbaru.
+
+## Tagihan & transaksi
+
+- Pengeluaran yang cocok dengan tagihan rutin siklus ini (kategori sama, dan nama mirip atau nominal ±10%, mis. "token listrik 101rb" untuk "Token listrik PLN") otomatis menandai tagihan itu lunas, jadi tidak dihitung dua kali di "aman dibelanjakan". Menghapus/mengurungkan transaksinya membuka lagi tagihannya.
+- Kartu pratinjau memperingatkan transaksi yang sama persis dengan yang sudah ada, dan nominal yang tidak wajar (salah ketik nol).
+- "Kopi 1,5k" dibaca Rp1.500 (koma desimal tidak lagi memecah pesan).
+- Mematikan "Konfirmasi sebelum mencatat" hanya berlaku untuk mencatat transaksi; hapus, ubah budget, dan tagihan selalu minta konfirmasi.
+- Usulan Claude yang tidak bisa dijalankan tidak hilang diam-diam: chat menampilkan alasannya.
 
 ## Foto profil & kunci PIN
 
@@ -183,5 +222,5 @@ Buka **Profil → Ekspor data** atau ikon unduh di halaman Analitik, pilih perio
 ## Catatan
 
 - **Tanggal & data contoh.** Aplikasi selalu memakai tanggal hari ini di perangkat, dan otomatis berganti saat lewat tengah malam. Data contoh digeser relatif ke hari ini agar selalu tampil di tengah siklus gaji. Untuk memakai data sendiri, ketuk **Pakai data saya** di Beranda, buka **Profil → Mulai dengan data saya**, atau ketik "reset" ke Dexter.
-- **Penyimpanan data.** Data disimpan di localStorage browser, jadi belum tersinkron antar perangkat. Tahap berikutnya adalah menambahkan database dan login.
+- **Penyimpanan data.** Data disimpan di localStorage browser, jadi belum tersinkron antar perangkat. Di iPhone, Dexter dari ikon Layar Utama dan Safari punya data yang terpisah. Pakai **Cadangkan data** secara rutin. Tahap berikutnya adalah menambahkan database dan login.
 - **Biaya.** Setiap pesan chat memanggil Claude dengan effort `low` dan `max_tokens` 2048. Pantau penggunaannya di console.anthropic.com.
