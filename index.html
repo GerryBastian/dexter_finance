@@ -146,7 +146,7 @@ html[data-nav="fade"]::view-transition-new(main-area){animation:fade-in .25s bot
 
 /* Bottom nav */
 .bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);padding:6px var(--gr) calc(6px + env(safe-area-inset-bottom,0px)) var(--gl)}
-.bottom-nav ul{list-style:none;margin:0 auto;padding:0;max-width:560px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
+.bottom-nav ul{list-style:none;margin:0 auto;padding:0;max-width:520px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .nav-item{width:100%;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;font-weight:500;color:var(--ink-2);border-radius:14px;transition:color .15s}
 .nav-item .nav-ic{width:44px;height:30px;border-radius:var(--r-pill);display:grid;place-items:center;transition:background .2s}
 .nav-item:hover{color:var(--ink)}
@@ -155,8 +155,9 @@ html[data-nav="fade"]::view-transition-new(main-area){animation:fade-in .25s bot
 .nav-item.ai .nav-ic{background:var(--navy);color:var(--lime);width:46px;border-radius:12px}
 /* Tombol Dexter di tengah navigasi: menonjol ke atas, menggantikan tombol bulat yang dulu melayang menutupi isi halaman. */
 .bottom-nav .nav-item.ai{color:var(--navy);font-weight:600}
-.bottom-nav .nav-item.ai .nav-ic{width:52px;height:52px;border-radius:18px;margin-top:-22px;box-shadow:0 8px 20px rgba(8,11,143,.32),0 0 0 4px var(--surface)}
-.bottom-nav .nav-item.ai .nav-ic svg{width:24px;height:24px}
+.bottom-nav .nav-item.ai .nav-ic{width:46px;height:46px;border-radius:16px;margin-top:-18px;box-shadow:0 6px 16px rgba(8,11,143,.28),0 0 0 4px var(--surface)}
+.bottom-nav .nav-item.ai .nav-ic svg{width:22px;height:22px}
+.bottom-nav .nav-item{font-size:11.5px;white-space:nowrap}
 .nav-item.ai[aria-current="page"] .nav-ic{background:var(--navy);box-shadow:0 0 0 3px var(--lime)}
 
 /* ---------- Primitives ---------- */
@@ -331,9 +332,10 @@ label.btn{cursor:pointer}
 .hide-btn .lucide{width:18px;height:18px}
 .bal-amount{font-size:clamp(30px,9vw,40px);font-weight:600;line-height:1;letter-spacing:-.035em;white-space:nowrap}
 .bal-amount .rp{font-size:.55em;font-weight:500;margin-right:2px;opacity:.85;letter-spacing:0}
-.dc-bottom{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
-.dc-bottom span{display:block;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:rgba(255,255,255,.55);margin-bottom:2px}
-.dc-bottom b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+.dc-sub{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:rgba(255,255,255,.66)}
+.dc-sub b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.dc-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;min-width:0}
+.dc-name{font-size:13px;font-weight:600;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .dc-bottom .dc-logo{display:flex;align-self:end;margin:0}
 .dc-logo i{display:block;width:24px;height:24px;border-radius:50%;background:var(--lime)}
 .dc-logo i+i{background:var(--navy-mid);margin-left:-10px;mix-blend-mode:screen;opacity:.9}
@@ -342,11 +344,11 @@ label.btn{cursor:pointer}
 .io-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--danger-tint);color:var(--danger);flex:none}
 .io-ic.in{background:var(--success-tint);color:var(--success)}
 .io-ic .lucide{width:18px;height:18px}
-.io span{font-size:12px;color:var(--ink-2);display:block}
+.io div > span{font-size:12px;color:var(--ink-2);display:block}
 .io strong{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--ink)}
 .bal-actions{display:grid;grid-template-columns:1.4fr 1fr;gap:10px}
 .bal-actions .btn{min-height:46px}
-@media (max-width:360px){.dc-bottom{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}.dc-bottom>div:first-child{display:none}}
+
 
 .safe{background:var(--lime);color:var(--navy-2);border-radius:var(--r-lg);padding:20px;display:grid;grid-template-columns:1fr auto;gap:16px 12px;align-items:center;align-content:space-between}
 .safe .lbl{font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px}
@@ -1678,8 +1680,10 @@ const NAV = [
   {r:'chat', label:'Dexter', ai:true},
   {r:'budget', label:'Budget', icon:'calendar-range'},
   {r:'tabungan', label:'Tabungan', icon:'piggy-bank'},
-  {r:'profil', label:'Profil', icon:'circle-user-round'},
+  {r:'profil', label:'Profil', icon:'circle-user-round', sideOnly: true}, // di HP: lewat avatar di Beranda
 ];
+// Navigasi bawah HP: 5 menu supaya label tidak berdesakan; Dexter di tengah.
+const BNAV = NAV.filter(n => !n.sideOnly);
 const NAV_PARENT = {analitik:'home', sistem:'profil'};
 function go(r) { if (r === 'chat') return openChat(); if (location.hash.slice(1) === r) route(); else location.hash = r; }
 function route() {
@@ -1704,8 +1708,9 @@ function route() {
   } else swap();
 }
 function renderNav() {
-  const active = NAV_PARENT[UI.route] || UI.route;
-  $('#bNav').innerHTML = NAV.map(n => `<li><button class="nav-item ${n.ai ? 'ai' : ''}" data-go="${n.r}" ${active === n.r ? 'aria-current="page"' : ''}><span class="nav-ic">${n.ai ? '<svg width="20" height="20"><use href="#spark"/></svg>' : ic(n.icon)}</span>${n.label}</button></li>`).join('');
+  let active = NAV_PARENT[UI.route] || UI.route;
+  if (!BNAV.some(n => n.r === active)) active = 'home'; // Profil & Sistem desain dibuka dari avatar Beranda
+  $('#bNav').innerHTML = BNAV.map(n => `<li><button class="nav-item ${n.ai ? 'ai' : ''}" data-go="${n.r}" ${active === n.r ? 'aria-current="page"' : ''}><span class="nav-ic">${n.ai ? '<svg width="20" height="20"><use href="#spark"/></svg>' : ic(n.icon)}</span>${n.label}</button></li>`).join('');
   const nv = r => NAV.find(n => n.r === r);
   const sb = [nv('home'), nv('transaksi'), nv('budget'), {r:'tabungan', label:'Tabungan & Target', icon:'piggy-bank'}, {r:'analitik', label:'Analitik', icon:'chart-no-axes-column'}, nv('profil')];
   $('#sbNav').innerHTML = sb.map(n => `<button class="sb-item" data-go="${n.r}" ${UI.route === n.r ? 'aria-current="page"' : ''}>${ic(n.icon)}${n.label}</button>`).join('') +
@@ -1892,11 +1897,10 @@ function renderHome() {
           </div>
           <div class="dc-chip-row" aria-hidden="true"><span class="dc-chip"></span>${ic('nfc')}</div>
           <div class="dc-bal"><span class="bal-label">Total saldo · ${S.accounts.length} akun</span>
-            <p class="bal-amount num ${UI.reveal ? 'reveal' : ''}">${S.hidden ? '<span class="rp">Rp</span>••••••' : `<span class="rp">Rp</span>${cm(totalBalance(), 'bal', 'int')}`}</p></div>
+            <p class="bal-amount num ${UI.reveal ? 'reveal' : ''}">${S.hidden ? '<span class="rp">Rp</span>••••••' : `<span class="rp">Rp</span>${cm(totalBalance(), 'bal', 'int')}`}</p>
+            <p class="dc-sub"><span>Siap pakai <b>${money(balance(), {short: true})}</b></span><span>Tabungan <b>${money(savingsTotal(), {short: true})}</b></span></p></div>
           <div class="dc-bottom">
-            <div><span>Pemilik</span><b>${esc((S.name || 'Pengguna').toUpperCase())}</b></div>
-            <div><span>Siap pakai</span><b>${money(balance(), {short: true})}</b></div>
-            <div><span>Tabungan</span><b>${money(savingsTotal(), {short: true})}</b></div>
+            <b class="dc-name">${esc((S.name || 'Pengguna').toUpperCase())}</b>
             <span class="dc-logo" aria-hidden="true"><i></i><i></i></span>
           </div>
         </div>
@@ -1905,7 +1909,7 @@ function renderHome() {
           <div class="io"><span class="io-ic">${ic('arrow-up-right')}</span><div><span>Pengeluaran</span><strong>${cm(st.expense, 'exp')}</strong></div></div>
         </div>
         <div class="bal-actions">
-          <button class="btn btn-lime" data-go="chat"><svg width="18" height="18" aria-hidden="true"><use href="#spark"/></svg><span style="color:var(--navy-2)">Catat lewat Dexter</span></button>
+          <button class="btn btn-lime" data-go="chat">${ic('sparkles')}<span style="color:var(--navy-2)">Catat lewat Dexter</span></button>
           <button class="btn btn-secondary" data-act="quickAdd">${ic('plus')}Manual</button>
         </div>
       </section>
@@ -3829,7 +3833,7 @@ function renderDS() {
           <div class="ds-row"><span class="chip" aria-pressed="true">Siklus ini</span><span class="chip">${ic('coffee')}Kopi</span><span class="pill ok">Sesuai jadwal</span><span class="pill warn">Hampir habis</span><span class="pill bad">Lewat</span><span class="pill lime">Pengeluaran</span></div>
         </div></section>
       <section class="ds-sec"><h2>Navigasi</h2><p>Lima tujuan utama di navigasi bawah. Dexter hadir sebagai tombol chatbot mengambang di semua layar dan membuka jendela chat. Di desktop navigasi menjadi sidebar navy.</p>
-        <div class="ds-nav-prev ds-demo"><nav class="bottom-nav"><ul>${NAV.map((n, i) => `<li><span class="nav-item ${n.ai ? 'ai' : ''}" ${i === 0 ? 'aria-current="page"' : ''}><span class="nav-ic">${n.ai ? '<svg width="20" height="20"><use href="#spark"/></svg>' : ic(n.icon)}</span>${n.label}</span></li>`).join('')}</ul></nav></div>
+        <div class="ds-nav-prev ds-demo"><nav class="bottom-nav"><ul>${BNAV.map((n, i) => `<li><span class="nav-item ${n.ai ? 'ai' : ''}" ${i === 0 ? 'aria-current="page"' : ''}><span class="nav-ic">${n.ai ? '<svg width="20" height="20"><use href="#spark"/></svg>' : ic(n.icon)}</span>${n.label}</span></li>`).join('')}</ul></nav></div>
         <h2 style="font-size:17px;margin-top:8px">Transaksi & metrik</h2>
         <div class="card ds-demo" style="padding:8px 20px">${txRow({id:'x', date:TODAY_ISO, time:'12:41', desc:'Makan siang', cat:'makanan', amount:9000, type:'expense', via:'chat'})}${txRow({id:'y', date:'2026-10-28', time:'09:00', desc:'Gaji Oktober', cat:'gaji', amount:6000000, type:'income'})}${txRow({id:'z', date:'2026-10-28', time:'09:35', desc:'Setor Dana Darurat', cat:'tabungan', amount:445000, type:'saving', goal:'darurat'})}</div>
         <div class="sum2 ds-demo"><div class="metric m-in"><span class="m-l">${ic('arrow-down-left')}Pemasukan</span><span class="m-v">Rp6.150.000</span><span class="m-s">2 transaksi</span></div><div class="metric m-out"><span class="m-l">${ic('arrow-up-right')}Pengeluaran</span><span class="m-v">Rp4.245.000</span><span class="m-s">57 transaksi</span></div></div></section>
