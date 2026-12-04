@@ -100,13 +100,14 @@ Prinsip dari Suli (pengusaha muda yang kaya karena sehat dan bijak mengatur uang
 
 Supaya mencatat keuangan terasa seperti main, bukan kewajiban:
 
-- **Streak 🔥 & XP:** streak bertambah setiap hari kamu mencatat minimal satu transaksi (lupa sehari diselamatkan otomatis oleh freeze mingguan). XP didapat dari mencatat, menabung, tantangan, dan lencana. Level naik dari *Bocil Boros* sampai *Legenda Dexter*. Strip level ada di atas Beranda; ketuk untuk membuka **Pencapaian**.
+- **Streak & XP:** streak bertambah setiap hari kamu mencatat minimal satu transaksi (lupa sehari diselamatkan otomatis oleh freeze mingguan). XP didapat dari mencatat, menabung, tantangan, dan lencana. Level naik dari *Bocil Boros* sampai *Legenda Dexter*. Strip level ada di Beranda di bawah kartu saldo; ketuk untuk membuka **Pencapaian**. Semua ikon memakai Lucide, tanpa emoji.
 - **Lencana:** 18 lencana, mis. Seminggu Full, Savings Rate 20%, Benteng 3 Bulan, Cuan Sampingan, Rem Darurat, Lolos Aturan 5x.
 - **Tantangan:** No-Spend Day, No-Spend Weekend, Kopi Detox 7 Hari, No Checkout 7 Hari, Hiburan Gratisan, Bawa Bekal 5 Hari (maks. 2 sekaligus). Dexter memeriksa transaksimu otomatis dan menghitung uang yang terselamatkan.
-- **Gaya Dexter:** Profil → Gaya Dexter: 🤝 Bestie, 🌶️ Roast (sarkas lucu soal kebiasaan belanja, tetap ditutup saran nyata), atau 🧠 Mentor. Tombol **Roast aku** ada di kartu Kata Dexter.
-- **Mood belanja:** setelah transaksi dari chat tersimpan, pilih emoji mood (😊 😐 😤 😢 🥳). Dexter membaca pola belanja emosional.
+- **Gaya Dexter:** Profil → Gaya Dexter: Bestie, Roast (sarkas lucu soal kebiasaan belanja, tetap ditutup saran nyata), atau Mentor. Tombol **Roast aku** ada di kartu Kata Dexter.
+- **Mood belanja:** setelah transaksi dari chat tersimpan, pilih mood (Senang, Biasa, Kesal, Sedih, Merayakan). Dexter membaca pola belanja emosional.
 - **Beli atau Bye:** wishlist ala swipe (Tabungan → Beli atau Bye). Kanan = masih mau, kiri = bye. Barang baru boleh dibeli setelah 3x tetap mau di hari berbeda, ditunda ≥3 hari, dan lolos aturan 5x. Uang yang tidak jadi dibelanjakan dihitung.
-- **Dexter Wrapped** (ala Spotify Wrapped): story layar penuh berisi jumlah transaksi, uang masuk/keluar, top kategori gaya hidup, tempat langganan, momen paling boros & jam rawan, savings rate, highlight lencana/tantangan/mood, **kepribadian uangmu** (mis. *The Kopi Connoisseur*) plus soundtrack siklus. Ketuk kanan/kiri untuk maju/mundur, tahan untuk jeda. Slide terakhir bisa **dibagikan ke IG Story/TikTok** sebagai gambar 1080×1920 tanpa nominal rupiah. Banner muncul di Beranda di awal siklus baru; bisa juga dari Analitik, Pencapaian, atau ketik "wrapped" ke Dexter.
+- **Dexter Wrapped** (gaya Spotify Wrapped: blok warna solid, tipografi raksasa, bentuk geometris): jumlah transaksi, uang masuk vs keluar, Top 5 kategori gaya hidup, tempat langganan dengan **logo merek asli** sebagai cover art, grafik jam rawan belanja 24 jam, savings rate, highlight lencana/tantangan/mood, dan **kepribadian uangmu** (mis. *The Kopi Connoisseur*). Ketuk kanan/kiri untuk maju/mundur, tahan untuk jeda. Slide terakhir berupa kartu ringkasan yang bisa **dibagikan ke IG Story/TikTok** (gambar 1080×1920 tanpa nominal rupiah). Pintu masuknya baris ringkas di Beranda (di bawah kartu saldo), Analitik, Pencapaian, atau ketik "wrapped" ke Dexter.
+- **Sembunyikan saldo = balik kartu:** tombol mata di kartu memutar kartu debit ke sisi belakang (pita magnetik + kata penyemangat acak). Ketuk sisi belakang untuk melihat saldo lagi; nominal lain di aplikasi ikut disamarkan.
 
 ## Tampilan
 

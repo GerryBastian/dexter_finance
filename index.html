@@ -10,173 +10,237 @@
 <meta name="apple-mobile-web-app-title" content="Dexter"><!--strip-->
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><!--strip-->
 <style>/* Versi mandiri: beri ruang status bar iPhone (artifact sudah melakukannya lewat pembungkus) */ :root{padding-top:env(safe-area-inset-top,0px)}/* ===================== Dexter Play ===================== */
-.gstrip{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:10px 12px;margin-top:10px;text-align:left}
+/* Kotak ikon (pengganti emoji) */
+.ptile{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;background:var(--navy-tint);color:var(--navy)}
+.ptile .lucide{width:20px;height:20px;stroke-width:2}
+.ptile.lg{width:56px;height:56px;border-radius:16px}.ptile.lg .lucide{width:28px;height:28px}
+.ptile.xl{width:88px;height:88px;border-radius:24px}.ptile.xl .lucide{width:44px;height:44px}
+.ptile.on-navy{background:rgba(255,255,255,.12);color:var(--lime)}
+.ptile.badge{background:var(--lime);color:var(--navy-2)}
+/* Kartu saldo bisa dibalik: depan = saldo, belakang = kata penyemangat */
+.dflip{perspective:1400px}
+.dflip-in{display:grid;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform .75s cubic-bezier(.3,.9,.25,1)}
+.dflip.flipped .dflip-in{transform:rotateY(180deg)}
+.dflip-in>.dcard{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dc-back{transform:rotateY(180deg);text-align:left;display:grid;grid-template-rows:auto auto 1fr auto;gap:12px;padding:0 20px 16px;cursor:pointer;font:inherit;color:#fff;border:0;width:100%}
+.dc-stripe{display:block;height:42px;margin:22px -20px 0;background:linear-gradient(180deg,#05062A,#151658)}
+.dc-q-l{font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.dc-quote{font-size:clamp(17px,4.8vw,20px);font-weight:600;line-height:1.35;letter-spacing:-.01em;align-self:center}
+.dc-back-f{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:rgba(255,255,255,.7)}
+.dc-back-f span{display:inline-flex;align-items:center;gap:6px}
+.dc-back-f .lucide{width:16px;height:16px}
+.hide-btn.icon-only{width:36px;height:36px;padding:0;justify-content:center;border-radius:50%;background:rgba(255,255,255,.1)}
+@media (prefers-reduced-motion:reduce){.dflip-in{transition:none}}
+/* Strip level & baris ringkas */
+.gstrip{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 12px;text-align:left}
 .gstrip small{display:block;font-size:11px;color:var(--ink-2);font-weight:500}
-.gs-streak,.gs-badge{display:grid;justify-items:center;min-width:54px;padding:6px 8px;border-radius:12px;background:var(--bg)}
-.gs-streak b,.gs-badge b{font-size:15px;font-weight:700;white-space:nowrap}
-.gs-streak.on{background:linear-gradient(135deg,#FFF3C4,var(--lime-soft))}
+.gs-streak,.gs-badge{display:grid;grid-template-columns:auto auto;column-gap:4px;align-items:center;justify-items:center;min-width:58px;padding:6px 8px;border-radius:12px;background:var(--bg)}
+.gs-streak small,.gs-badge small{grid-column:1/-1}
+.gs-streak .lucide,.gs-badge .lucide{width:16px;height:16px}
+.gs-streak b,.gs-badge b{font-size:15px;font-weight:700}
+.gs-streak.on{background:var(--lime-soft)}.gs-streak.on .lucide{color:#E5700B}
 .gs-lv{display:grid;gap:4px;min-width:0}
-.gs-lv-t{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-lv-t{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs-lv-t .lucide{width:16px;height:16px;color:var(--navy);flex:none}
 .gs-lv small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .gs-bar{display:block;height:6px;border-radius:99px;background:var(--navy-tint);overflow:hidden}
-.gs-bar i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--navy),var(--navy-mid))}
-.gs-bar.on-navy{background:rgba(255,255,255,.18)}
-.gs-bar.on-navy i{background:var(--lime)}
-.wr-banner{width:100%;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;text-align:left;margin-top:10px;padding:14px;border-radius:20px;color:#fff;background:linear-gradient(120deg,var(--navy-2),var(--navy) 55%,#3B3FE0);position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(8,11,143,.22)}
-.wr-banner::after{content:"";position:absolute;right:-40px;top:-60px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(239,255,0,.35),transparent 65%)}
-.wr-b-art{width:64px;height:64px;border-radius:16px;background:var(--lime);display:flex;align-items:flex-end;justify-content:center;gap:5px;padding:12px;position:relative;z-index:1}
-.wr-b-art i{width:8px;border-radius:4px;background:var(--navy);animation:eq 1s ease-in-out infinite}
-.wr-b-art i:nth-child(1){height:40%}.wr-b-art i:nth-child(2){height:90%;animation-delay:.2s}.wr-b-art i:nth-child(3){height:60%;animation-delay:.4s}
-.wr-b-art.bye{align-items:center;font-size:32px;background:#FFE3F1}
-@keyframes eq{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
-.wr-b-art i{transform-origin:bottom}
-.wr-b-t{display:grid;gap:2px;position:relative;z-index:1;min-width:0}
-.wr-b-t small{font-size:11px;font-weight:600;color:var(--lime);letter-spacing:.04em;text-transform:uppercase}
-.wr-b-t b{font-size:17px;font-weight:700}
-.wr-b-t span{font-size:13px;color:rgba(255,255,255,.75)}
-.bye-banner{background:linear-gradient(120deg,#3A0F5C,var(--navy) 60%,#6B2FB8);margin:0 0 16px}
+.gs-bar i{display:block;height:100%;border-radius:inherit;background:var(--navy)}
+.gs-bar.on-navy{background:rgba(255,255,255,.18)}.gs-bar.on-navy i{background:var(--lime)}
+.play-row{width:100%;display:grid;grid-template-columns:44px minmax(0,1fr) 20px;gap:12px;align-items:center;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:10px 14px 10px 10px}
+.play-row>.lucide{width:20px;height:20px;color:var(--ink-3)}
+.pr-t{display:grid;gap:1px;min-width:0}
+.pr-t b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pr-t small{font-size:12.5px;color:var(--ink-2)}
+.pr-art{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
+.pr-art.wr{background:var(--navy);display:flex;align-items:flex-end;justify-content:center;gap:3px;padding:10px}
+.pr-art.wr i{width:5px;border-radius:3px;background:var(--lime);transform-origin:bottom;animation:eq 1.1s ease-in-out infinite}
+.pr-art.wr i:nth-child(1){height:45%}.pr-art.wr i:nth-child(2){height:95%;animation-delay:.15s}.pr-art.wr i:nth-child(3){height:65%;animation-delay:.3s}.pr-art.wr i:nth-child(4){height:80%;animation-delay:.45s}
+.pr-art.bye{background:#FDE7F1;color:#C2185B}.pr-art.bye .lucide{width:22px;height:22px}
+@keyframes eq{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
 .chal-row{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center}
 .chal-row+.chal-row{margin-top:12px}
 .chal-row.boxed{background:var(--bg);border-radius:16px;padding:10px 12px;margin:0}
-.chal-e{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--lime-soft);font-size:20px}
 .chal-m{display:grid;gap:3px;min-width:0}
 .chal-m b{font-size:14px}
 .chal-m b em{font-style:normal;font-size:11px;color:var(--success);margin-left:4px}
 .chal-m span{font-size:12.5px;color:var(--ink-2);line-height:1.35}
 .chal-xp{font-size:12px;font-weight:700;color:var(--navy);background:var(--navy-tint);border-radius:99px;padding:4px 8px;white-space:nowrap}
-.ach-lv{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:center;background:linear-gradient(120deg,var(--navy-2),var(--navy));color:#fff;border-radius:20px;padding:16px}
-.ach-lv-e{width:64px;height:64px;border-radius:18px;background:rgba(255,255,255,.1);display:grid;place-items:center;font-size:34px}
+.ach-lv{display:grid;grid-template-columns:56px minmax(0,1fr);gap:14px;align-items:center;background:var(--navy);color:#fff;border-radius:20px;padding:16px}
 .ach-lv div{display:grid;gap:6px;min-width:0}
 .ach-lv small{font-size:12px;color:rgba(255,255,255,.7)}
 .ach-lv b{font-size:20px}
 .badge-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.badge-i{display:grid;justify-items:center;gap:4px;padding:12px 6px;border-radius:16px;background:var(--bg);text-align:center;filter:grayscale(1);opacity:.6}
-.badge-i span{font-size:26px}
+.badge-i{display:grid;justify-items:center;gap:6px;padding:12px 6px;border-radius:16px;background:var(--bg);text-align:center;color:var(--ink-2)}
+.badge-i .ptile{background:#E7E8EF;color:var(--ink-3)}
 .badge-i b{font-size:11.5px;font-weight:600;line-height:1.25}
-.badge-i.got{filter:none;opacity:1;background:linear-gradient(160deg,var(--lime-soft),#fff);border:1px solid #E8F27A}
+.badge-i.got{background:var(--surface);border:1px solid var(--line);color:var(--ink)}
+.badge-i.got .ptile{background:var(--lime);color:var(--navy-2)}
 .badge-big{display:grid;justify-items:center;text-align:center;gap:8px}
-.badge-big>span{font-size:72px;filter:grayscale(1);opacity:.5}
-.badge-big.got>span{filter:none;opacity:1;animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+.badge-big:not(.got) .ptile{background:#E7E8EF;color:var(--ink-3)}
+.badge-big.got .ptile{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
 .ach-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.persona-r{display:grid!important;grid-template-columns:40px minmax(0,1fr) auto;gap:12px;align-items:center;text-align:left}
 @keyframes pop{0%{transform:scale(.4)}100%{transform:scale(1)}}
 .mood-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:12.5px;color:var(--ink-2)}
-.mood-row span{width:100%}
-.mood-row button{width:40px;height:36px;border-radius:12px;background:var(--bg);font-size:19px;transition:transform .12s}
-.mood-row button:active{transform:scale(.88)}
+.mood-row>span{width:100%}
+.mood-row button{display:inline-flex;align-items:center;gap:4px;height:34px;padding:0 10px;border-radius:99px;background:var(--bg);font-size:12px;font-weight:600;color:var(--ink);transition:transform .12s}
+.mood-row button .lucide{width:16px;height:16px;color:var(--navy)}
+.mood-row button:active{transform:scale(.92)}
+.mood-done{display:flex;align-items:center;gap:6px}
 .confetti{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden}
 .confetti i{position:absolute;top:-12px;width:9px;height:14px;border-radius:2px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(105vh) rotate(720deg);opacity:.9}}
 /* Beli atau Bye */
-.wstack{position:relative;height:340px}
+.wstack{position:relative;height:320px}
 .wcard{position:absolute;inset:0;background:var(--surface);border:1px solid var(--line);border-radius:24px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 14px 30px rgba(16,16,109,.12);touch-action:pan-y;user-select:none;transition:transform .3s,opacity .3s;cursor:grab}
 .wcard:not(:last-child){transform:scale(.95) translateY(10px);opacity:.7}
 .wcard h3{font-size:22px;font-weight:700;margin:4px 0 0}
 .wc-ic{width:52px;height:52px;border-radius:16px;background:var(--navy-tint);color:var(--navy);display:grid;place-items:center}
 .wc-price{font-size:26px;font-weight:700;color:var(--navy)}
-.wc-facts{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px;font-size:13.5px;color:var(--ink-2)}
+.wc-facts{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px;font-size:13.5px;color:var(--ink-2)}
+.wc-facts li{display:flex;gap:8px;align-items:flex-start}
+.wc-facts .lucide{width:17px;height:17px;flex:none;margin-top:1px;color:var(--navy)}
+.wc-facts li.ok .lucide{color:var(--success)}.wc-facts li.no .lucide{color:var(--warning)}
 .wc-facts b{color:var(--ink)}
 .wc-ready{font-size:13px;font-weight:600;color:var(--success);margin:4px 0 0}
 .wc-ready-a{display:flex;gap:8px}
-.wc-stamp{position:absolute;top:22px;font-weight:800;font-size:20px;letter-spacing:.06em;border:3px solid;border-radius:10px;padding:2px 10px;opacity:0;transition:opacity .1s}
+.wc-stamp{position:absolute;top:22px;font-weight:800;font-size:18px;letter-spacing:.06em;border:3px solid;border-radius:10px;padding:2px 10px;opacity:0;transition:opacity .1s}
 .wc-stamp.like{right:20px;color:var(--success);transform:rotate(12deg)}
 .wc-stamp.nope{left:20px;color:var(--danger);transform:rotate(-12deg)}
 .wcard.to-like .like,.wcard.to-nope .nope{opacity:1}
-.wempty{height:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:6px;background:var(--bg);border-radius:24px;padding:20px;color:var(--ink-2)}
-.wempty>span:first-child{font-size:44px}
+.wempty{height:100%;display:grid;place-content:center;justify-items:center;text-align:center;gap:8px;background:var(--bg);border-radius:24px;padding:20px;color:var(--ink-2)}
 .wempty b{color:var(--ink)}
 .wbtns{display:flex;justify-content:center;gap:28px}
-.wbtn{width:64px;height:64px;border-radius:50%;font-size:26px;font-weight:700;box-shadow:var(--e2);border:1px solid var(--line);background:var(--surface)}
+.wbtn{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;box-shadow:var(--e2);border:1px solid var(--line);background:var(--surface)}
+.wbtn .lucide{width:28px;height:28px;stroke-width:2.4}
 .wbtn.nope{color:var(--danger)}
-.wbtn.like{color:#fff;background:var(--navy);border-color:var(--navy)}
+.wbtn.like{color:var(--lime);background:var(--navy);border-color:var(--navy)}
 .wadd{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:8px}
 .wadd .btn{grid-column:1/-1}
-/* ===================== Dexter Wrapped ===================== */
+/* ===================== Dexter Wrapped (gaya Spotify Wrapped) ===================== */
 body.wr-open{overflow:hidden}
-.wrapped{position:fixed;inset:0;z-index:90;background:#05063A;color:#fff;overflow:hidden;touch-action:manipulation;user-select:none}
+.wrapped{position:fixed;inset:0;z-index:90;background:#080B8F;color:#fff;overflow:hidden;touch-action:manipulation;user-select:none}
 .wrapped[hidden]{display:none}
 .wr-bars{position:absolute;z-index:5;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;display:flex;gap:4px}
-.wr-bars span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
+.wr-bars span{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+.wrapped.light-ui .wr-bars span{background:rgba(16,16,109,.22)}
 .wr-bars span i{display:block;height:100%;width:0;background:#fff}
+.wrapped.light-ui .wr-bars span i{background:#10106D}
 .wr-bars span.done i{width:100%}
 .wr-bars span.now i{animation:wrbar 6.5s linear forwards}
 .wrapped.paused .wr-bars span.now i{animation-play-state:paused}
-.wrapped[data-slide] .wr-bars span:last-child.now i{animation:none;width:100%}
+.wr-bars span:last-child.now i{animation:none;width:100%}
 @keyframes wrbar{to{width:100%}}
-.wr-close{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 22px);right:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.12)}
+.wr-close{position:absolute;z-index:6;top:calc(env(safe-area-inset-top,0px) + 22px);right:10px;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;background:rgba(255,255,255,.14)}
+.wrapped.light-ui .wr-close{color:#10106D;background:rgba(16,16,109,.1)}
 .wr-prev,.wr-next{position:absolute;z-index:2;top:0;bottom:0;background:none}
-.wr-prev{left:0;width:32%}
-.wr-next{right:0;width:68%}
-.wr-stage{position:absolute;inset:0}
-.ws{isolation:isolate;position:absolute;inset:0;padding:calc(env(safe-area-inset-top,0px) + 84px) 28px calc(env(safe-area-inset-bottom,0px) + 40px);display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:hidden;max-width:560px;margin:0 auto}
-.ws::before,.ws::after{content:"";position:absolute;z-index:-1;border-radius:50%;pointer-events:none}
-.ws::before{width:420px;height:420px;right:-160px;top:-120px;background:radial-gradient(circle,rgba(239,255,0,.55),transparent 62%);animation:drift 9s ease-in-out infinite alternate}
-.ws::after{width:460px;height:460px;left:-200px;bottom:-160px;background:radial-gradient(circle,rgba(142,146,242,.6),transparent 62%);animation:drift 11s ease-in-out infinite alternate-reverse}
-@keyframes drift{to{transform:translate(40px,60px) scale(1.15)}}
-.wr-stage{background:#05063A}
-.wrapped[data-slide="0"] .wr-stage{background:linear-gradient(160deg,#2B30D6,#080B8F 55%,#05063A)}
-.wrapped[data-slide="1"] .wr-stage{background:var(--lime)}
-.wrapped[data-slide="1"] .ws{color:var(--navy-2)}
-.wrapped[data-slide="2"] .wr-stage{background:linear-gradient(170deg,#4B2BD9,#10106D)}
-.wrapped[data-slide="3"] .wr-stage{background:#0B0C2E}
-.wrapped[data-slide="4"] .wr-stage{background:linear-gradient(200deg,#8E92F2,#3B3FE0 60%,#10106D)}
-.wrapped[data-slide="5"] .wr-stage{background:linear-gradient(160deg,#10106D,#05063A)}
-.wrapped[data-slide="6"] .wr-stage{background:linear-gradient(160deg,#0F7A4E,#10106D)}
-.wrapped[data-slide="7"] .wr-stage{background:linear-gradient(200deg,#2B30D6,#10106D)}
-.wrapped[data-slide="8"] .wr-stage{background:radial-gradient(120% 90% at 50% 30%,#3B3FE0,#080B8F 55%,#05063A)}
-.ws-kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
-.ws h2{font-size:clamp(34px,10vw,52px);font-weight:800;line-height:1.02;letter-spacing:-.03em;margin:0}
-.ws h3{font-size:24px;font-weight:700;margin:-6px 0 0}
-.ws p{font-size:17px;line-height:1.45;margin:0;opacity:.92}
+.wr-prev{left:0;width:32%}.wr-next{right:0;width:68%}
+.wr-stage{position:absolute;inset:0;transition:background .35s}
+.wrapped[data-slide="0"] .wr-stage{background:#EFFF00}
+.wrapped[data-slide="1"] .wr-stage{background:#080B8F}
+.wrapped[data-slide="2"] .wr-stage{background:#5C61E8}
+.wrapped[data-slide="3"] .wr-stage{background:#0A0B2B}
+.wrapped[data-slide="4"] .wr-stage{background:#EFFF00}
+.wrapped[data-slide="5"] .wr-stage{background:#10106D}
+.wrapped[data-slide="6"] .wr-stage{background:#EFFF00}
+.wrapped[data-slide="7"] .wr-stage{background:#5C61E8}
+.wrapped[data-slide="8"] .wr-stage{background:#080B8F}
+.wrapped[data-slide="9"] .wr-stage{background:#EFFF00}
+.wrapped.light-ui .ws{color:#10106D}
+.ws{position:absolute;inset:0;isolation:isolate;padding:calc(env(safe-area-inset-top,0px) + 80px) 26px calc(env(safe-area-inset-bottom,0px) + 36px);display:flex;flex-direction:column;justify-content:center;gap:14px;overflow:hidden;max-width:560px;margin:0 auto}
+.ws-shape{position:absolute;z-index:-1;pointer-events:none;line-height:0}
+.ws.in .ws-shape{animation:shin .9s cubic-bezier(.2,1.2,.3,1) both}
+.ws.in .ws-shape .sh{animation:spin 24s linear infinite}
+@keyframes shin{from{opacity:0;transform:scale(.3) rotate(-40deg)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ws-kicker{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.ws h2{font-size:clamp(34px,10vw,50px);font-weight:800;line-height:1;letter-spacing:-.035em;margin:0}
+.ws h3{font-size:26px;font-weight:700;margin:-4px 0 0;letter-spacing:-.02em}
+.ws p{font-size:17px;line-height:1.45;margin:0}
+.ws-mega{font-size:clamp(64px,19vw,104px)!important;line-height:.88!important;letter-spacing:-.055em!important}
+.ws-mega.sm{font-size:clamp(44px,13vw,68px)!important;line-height:.95!important}
 .ws-big{word-break:break-word}
-.ws-huge{font-size:clamp(84px,30vw,150px);font-weight:800;line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
-.ws-tap{margin-top:24px;font-size:14px;font-weight:600;color:var(--lime);animation:blink 1.6s ease-in-out infinite}
-@keyframes blink{50%{opacity:.35}}
-.ws-intro h2{color:var(--lime)}
-.ws-range{font-size:14px!important;opacity:.7!important;margin-top:-6px!important}
-.ws-io{display:grid;gap:2px;background:rgba(255,255,255,.08);border-radius:18px;padding:14px 16px}
-.ws-io span{font-size:14px;opacity:.75}
-.ws-io b{font-size:clamp(28px,8vw,40px);font-weight:800;letter-spacing:-.02em}
-.ws-rank{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:12px}
-.ws-rank li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;opacity:0;transform:translateX(-24px)}
-.ws.in .ws-rank li{animation:rankin .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d) + .25s)}
+.ws-range{font-size:14px!important;opacity:.7}
+.ws-huge{font-size:clamp(96px,32vw,170px);font-weight:800;line-height:.85;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.ws-count .ws-huge,.ws-count .ws-kicker{color:#EFFF00}
+.ws-tap{margin-top:20px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;animation:blink 1.6s ease-in-out infinite}
+.ws-tap .lucide{width:18px;height:18px}
+@keyframes blink{50%{opacity:.4}}
+.ws-bars2{display:grid;gap:18px;margin:6px 0}
+.ws-bars2 div{display:grid;gap:6px}
+.ws-bars2 span{font-size:14px;font-weight:600;opacity:.85}
+.ws-bars2 i{display:block;height:46px;width:var(--w);min-width:12%;border-radius:12px;background:#EFFF00;transform-origin:left}
+.ws-bars2 i.out{background:#fff}
+.ws.in .ws-bars2 i{animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.ws-bars2 b{font-size:clamp(24px,7vw,34px);font-weight:800;letter-spacing:-.02em}
+.ws-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin:4px 0 8px}
+.ws-hero small{font-size:15px;font-weight:800;color:#EFFF00}
+.wrapped.light-ui .ws-hero small{color:#5C61E8}
+.ws-hero h2{font-size:clamp(30px,9vw,42px)}
+.ws-hero span{font-size:14px;opacity:.75}
+.ws-cover{width:52px;height:52px;border-radius:10px;display:grid;place-items:center;flex:none;background:#fff;overflow:hidden;position:relative;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.ws-cover img{width:80%;height:80%;object-fit:contain;position:relative;z-index:1}
+.ws-cover b{position:absolute;font-size:16px;font-weight:800;color:#fff}
+.ws-cover.nologo{background:var(--bc,#10106D)}
+.ws-cover.icon{background:#EFFF00;color:#10106D}
+.ws-cover.icon .lucide{width:26px;height:26px;stroke-width:2}
+.ws-cover.xl{width:112px;height:112px;border-radius:18px}
+.ws-cover.xl .lucide{width:54px;height:54px}
+.ws-place .ws-cover.icon{background:#10106D;color:#EFFF00}
+.ws-rank{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.ws-rank li{display:grid;grid-template-columns:26px 52px minmax(0,1fr) auto;gap:12px;align-items:center;opacity:0;transform:translateX(-24px)}
+.ws.in .ws-rank li{animation:rankin .5s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--d) + .3s)}
 @keyframes rankin{to{opacity:1;transform:none}}
-.r-n{font-size:22px;font-weight:800;color:var(--lime)}
-.r-t{display:grid;gap:6px;font-size:17px;font-weight:600}
-.r-t i{display:block;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--lime),#B8F400)}
-.r-v{font-size:16px;font-weight:700;opacity:.85}
-.ws-places{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
-.ws-places li{display:flex;justify-content:space-between;gap:12px;background:rgba(255,255,255,.1);border-radius:14px;padding:10px 14px;font-size:15px}
-.ws-chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ws-chips span{background:rgba(255,255,255,.1);border-radius:18px;padding:14px;font-size:13px;line-height:1.5;opacity:.95}
-.ws-chips b{font-size:18px}
-.ws-save .ws-huge{color:var(--lime)}
-.ws-note{font-size:13px!important;opacity:.7!important}
+.r-n{font-size:22px;font-weight:800;color:#EFFF00}
+.ws-rank.dark .r-n{color:#5C61E8}
+.r-t{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.r-v{font-size:15px;font-weight:700;opacity:.8}
+.ws-hours{width:100%;height:110px;margin-top:8px}
+.ws.in .ws-hours rect{animation:grow-y .7s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom;transform-box:fill-box}
+@keyframes grow-y{from{transform:scaleY(0)}}
+.ws-hours-x{display:flex;justify-content:space-between;font-size:11px;opacity:.6;margin-top:-6px}
+.ws-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.ws-facts div{display:grid;gap:4px;border-top:2px solid rgba(255,255,255,.25);padding-top:10px}
+.ws-facts small{font-size:12px;opacity:.7}
+.ws-facts b{font-size:20px}
+.ws-save .ws-huge{color:#10106D}
+.ws-note{font-size:13px!important;opacity:.75}
 .ws-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ws-grid span{display:grid;gap:2px;background:rgba(255,255,255,.1);border-radius:18px;padding:14px}
-.ws-grid em{font-style:normal;font-size:28px}
-.ws-grid b{font-size:20px}
-.ws-grid small{font-size:12px;opacity:.7}
+.ws-grid div{display:grid;gap:4px;background:rgba(255,255,255,.14);border-radius:18px;padding:16px}
+.ws-grid .lucide{width:26px;height:26px;color:#EFFF00}
+.ws-grid b{font-size:22px;font-weight:800}
+.ws-grid small{font-size:12px;opacity:.8}
 .ws-persona{text-align:center;align-items:center}
-.ws-emoji{font-size:96px;line-height:1}
-.ws.in .ws-emoji{animation:pop .7s cubic-bezier(.2,1.6,.4,1)}
-.ws-persona h2{color:var(--lime)}
-.ws-track{margin-top:8px;background:var(--lime);color:var(--navy-2);border-radius:18px;padding:12px 18px;font-size:13px}
-.ws-track b{font-size:16px}
+.ws-persona h2{color:#EFFF00}
+.ws-sticker-wrap{position:relative;width:230px;height:230px;display:grid;place-items:center;margin-bottom:4px}
+.ws-sticker-wrap>.sh{position:absolute;inset:0;animation:spin 30s linear infinite}
+.ws-sticker{position:relative;width:132px;height:132px;border-radius:50%;display:grid;place-items:center;background:#10106D;color:#EFFF00;box-shadow:0 0 0 8px #080B8F}
+.ws-sticker .lucide{width:62px;height:62px;stroke-width:1.75}
+.ws.in .ws-sticker{animation:pop .7s cubic-bezier(.2,1.6,.4,1) .15s both}
+.ws-traits{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:4px}
+.ws-traits span{font-size:13px;font-weight:600;border:1.5px solid rgba(255,255,255,.4);border-radius:99px;padding:6px 12px}
 .ws-sum{justify-content:center}
-.ws-card{position:relative;z-index:3;background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.2);border-radius:24px;padding:20px;display:grid;gap:12px}
-.ws-sum-p{display:flex;align-items:center;gap:12px}
-.ws-sum-p span{font-size:44px}
-.ws-sum-p b{font-size:22px;color:var(--lime);line-height:1.15}
-.ws-card dl{margin:0;display:grid;gap:8px}
-.ws-card dl div{display:flex;justify-content:space-between;gap:12px;border-top:1px solid rgba(255,255,255,.12);padding-top:8px}
-.ws-card dt{font-size:13px;opacity:.7}
-.ws-card dd{margin:0;font-size:14px;font-weight:700;text-align:right}
+.ws-card{position:relative;z-index:3;background:#080B8F;color:#fff;border-radius:28px;padding:22px;display:grid;gap:18px;box-shadow:0 24px 50px rgba(8,11,143,.35)}
+.wc-head{display:grid;gap:2px}
+.wc-head .ws-kicker{color:#EFFF00;font-size:12px}
+.wc-head b{font-size:30px;font-weight:800;letter-spacing:-.03em}
+.wc-cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.wc-cols small,.wc-stats small,.wc-persona small{font-size:12px;opacity:.65;display:block;margin-bottom:6px}
+.wc-cols ol{margin:0;padding:0;list-style:none;counter-reset:r;display:grid;gap:6px}
+.wc-cols li{counter-increment:r;font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc-cols li::before{content:counter(r) " ";color:#EFFF00;font-weight:800}
+.wc-stats{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid rgba(255,255,255,.15);padding-top:16px}
+.wc-stats b{font-size:44px;font-weight:800;letter-spacing:-.04em;color:#EFFF00;line-height:1}
+.wc-persona b{font-size:22px;font-weight:800}
 .ws-actions{position:relative;z-index:3;display:grid;grid-template-columns:1.3fr 1fr;gap:8px}
+.btn-navy{background:#10106D;color:#fff}
+.btn-ghost-navy{color:#10106D;border:1.5px solid rgba(16,16,109,.35)}
 .ws-sum .ws-note{position:relative;z-index:3;text-align:center}
-.ws.in>*{animation:wsin .55s cubic-bezier(.2,.8,.2,1) both}
-.ws.in>*:nth-child(2){animation-delay:.08s}.ws.in>*:nth-child(3){animation-delay:.16s}.ws.in>*:nth-child(4){animation-delay:.24s}.ws.in>*:nth-child(5){animation-delay:.32s}.ws.in>*:nth-child(6){animation-delay:.4s}
-@keyframes wsin{from{opacity:0;transform:translateY(22px) scale(.98)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.ws.in>*,.ws::before,.ws::after,.wr-b-art i,.ws.in .ws-rank li{animation:none!important;opacity:1;transform:none}}
+.ws.in>:not(.ws-shape){animation:wsin .55s cubic-bezier(.2,.8,.2,1) both}
+.ws.in>:nth-child(3){animation-delay:.06s}.ws.in>:nth-child(4){animation-delay:.12s}.ws.in>:nth-child(5){animation-delay:.18s}.ws.in>:nth-child(6){animation-delay:.24s}.ws.in>:nth-child(7){animation-delay:.3s}
+@keyframes wsin{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.ws.in *,.pr-art.wr i{animation:none!important;opacity:1!important;transform:none!important}}
 </style><!--strip-->
 <title>Dexter Finance</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2060,16 +2124,15 @@ function renderHome() {
   </header>
   <div class="d-head"><div class="greet"><p>${fmtD(TODAY, 'long')}</p><h1>${greeting()}, ${esc(S.name)}.</h1></div><div class="head-actions">${bellBtn}<button class="avatar" data-go="profil" aria-label="Profil">${avatarInner()}</button></div></div>
   <div class="greet home-greet-m"><p>${fmtD(TODAY, 'long')}</p><h1>${greeting()}, ${esc(S.name)}.</h1></div>
-  ${gameStripHTML()}
-  ${wrappedBannerHTML()}
   ${S.demo !== false ? `<div class="demo-bar">${ic('flask-conical')}<p>Kamu sedang melihat <b>data contoh</b>.</p><button class="btn btn-lime btn-sm" data-act="setup">Pakai data saya</button></div>` : ''}
   <div class="home-grid stack" style="margin-top:12px">
     <div class="home-top stack">
       <section class="balance" aria-label="Saldo">
-        <div class="dcard">
+        <div class="dflip ${S.hidden ? 'flipped' : ''}" id="dflip"><div class="dflip-in">
+        <div class="dcard dc-front" aria-hidden="${!!S.hidden}">
           <div class="dc-top">
             <span class="dc-brand"><svg width="18" height="18" aria-hidden="true"><use href="#spark"/></svg>Dexter<em>debit</em></span>
-            <button class="hide-btn" data-act="toggleHide" aria-pressed="${S.hidden}" aria-label="${S.hidden ? 'Tampilkan saldo' : 'Sembunyikan saldo'}">${ic(S.hidden ? 'eye' : 'eye-off')}<span>${S.hidden ? 'Tampilkan' : 'Sembunyikan'}</span></button>
+            <button class="hide-btn icon-only" data-act="toggleHide" aria-pressed="false" aria-label="Sembunyikan saldo (balik kartu)">${ic('eye-off')}</button>
           </div>
           <div class="dc-chip-row" aria-hidden="true"><span class="dc-chip"></span>${ic('nfc')}</div>
           <div class="dc-bal"><span class="bal-label">Total saldo · ${S.accounts.length} akun</span>
@@ -2080,6 +2143,13 @@ function renderHome() {
             <span class="dc-logo" aria-hidden="true"><i></i><i></i></span>
           </div>
         </div>
+        <button class="dcard dc-back" data-act="toggleHide" aria-hidden="${!S.hidden}" aria-label="Balik kartu untuk melihat saldo">
+          <span class="dc-stripe" aria-hidden="true"></span>
+          <span class="dc-q-l">Kata Dexter hari ini</span>
+          <span class="dc-quote">${esc(cardQuote())}</span>
+          <span class="dc-back-f"><span>${ic('eye')}Ketuk untuk lihat saldo</span><span class="dc-brand"><svg width="16" height="16" aria-hidden="true"><use href="#spark"/></svg>Dexter</span></span>
+        </button>
+        </div></div>
         <div class="bal-split">
           <div class="io"><span class="io-ic in">${ic('arrow-down-left')}</span><div><span>Pemasukan</span><strong>${cm(st.income, 'inc')}</strong></div></div>
           <div class="io"><span class="io-ic">${ic('arrow-up-right')}</span><div><span>Pengeluaran</span><strong>${cm(st.expense, 'exp')}</strong></div></div>
@@ -2105,6 +2175,8 @@ function renderHome() {
       </section>
     </div>
     <div class="stack">
+      ${gameStripHTML()}
+      ${wrappedRowHTML()}
       ${nudgeCard()}
       ${challengeCardHTML()}
       ${healthCard()}
@@ -2225,7 +2297,7 @@ function nudgeCard() {
   const n = list[(UI.nudgeI ?? (UI.nudgeI = Math.floor(Math.random() * list.length))) % list.length];
   const tone = {bad: 'var(--danger)', warn: 'var(--warning)', good: 'var(--success)', info: 'var(--navy)'}[n.tone];
   return `<section class="nudge" style="--nudge:${tone}" aria-live="polite"><span class="n-ic"><svg><use href="#spark"/></svg></span><div><p class="eyebrow" style="margin-bottom:4px">Kata Dexter</p><p class="nudge-txt">${esc(n.text)}</p>
-    <div class="n-a"><button class="btn btn-secondary" data-act="nudgeNext">${ic('refresh-cw')}Lainnya</button><button class="btn btn-secondary" data-act="roast">🌶️ Roast aku</button>${n.goal ? `<button class="btn btn-ghost" data-act="goalCoach" data-id="${n.goal}">Lihat rencana</button>` : `<button class="btn btn-ghost" data-go="chat">Tanya Dexter</button>`}</div></div></section>`;
+    <div class="n-a"><button class="btn btn-secondary" data-act="nudgeNext">${ic('refresh-cw')}Lainnya</button><button class="btn btn-secondary" data-act="roast">${ic('mic')}Roast aku</button>${n.goal ? `<button class="btn btn-ghost" data-act="goalCoach" data-id="${n.goal}">Lihat rencana</button>` : `<button class="btn btn-ghost" data-go="chat">Tanya Dexter</button>`}</div></div></section>`;
 }
 function emptyState(icon, title, text, action = '') { return `<div class="empty"><span class="empty-ic">${ic(icon)}</span><h3>${title}</h3><p>${text}</p>${action}</div>`; }
 
@@ -2292,7 +2364,7 @@ function msgHTML(m, i) {
   if (m.role === 'me') return `<div class="msg me"><div class="msg-body">${m.file ? (m.thumb ? `<img class="att-img" src="${m.thumb}" alt="Lampiran ${esc(m.file)}">` : `<div class="bubble file-b">${ic('file-text')}${esc(m.file)}</div>`) : ''}${m.text ? `<div class="bubble">${esc(m.text)}</div>` : ''}<span class="msg-time">${m.time}</span></div></div>`;
   const av = `<span class="dex-av sm"><svg><use href="#spark"/></svg></span>`;
   let body = '';
-  if (m.kind === 'text') body = `${m.ai ? `<div class="bubble md">${mdLite(m.text)}</div>` : `<div class="bubble">${esc(m.text)}</div>`}${m.sugg ? `<div class="sugg">${['Makan siang 25rb', 'Roast pengeluaranku minggu ini 🌶️', 'Cari peluang tambah income yang realistis buat aku', 'Mau beli HP 3jt, lolos aturan 5x?', 'Dexter Wrapped'].map(q => `<button data-act="chip" data-t="${q}">${q}</button>`).join('')}</div>` : ''}`;
+  if (m.kind === 'text') body = `${m.ai ? `<div class="bubble md">${mdLite(m.text)}</div>` : `<div class="bubble">${esc(m.text)}</div>`}${m.sugg ? `<div class="sugg">${['Makan siang 25rb', 'Roast pengeluaranku minggu ini', 'Cari peluang tambah income yang realistis buat aku', 'Mau beli HP 3jt, lolos aturan 5x?', 'Dexter Wrapped'].map(q => `<button data-act="chip" data-t="${q}">${q}</button>`).join('')}</div>` : ''}`;
   else if (m.kind === 'error') body = `<div class="bubble err">${esc(m.text)}</div>`;
   else if (m.kind === 'setup') body = `<div class="bubble">Siap. Aku akan mengganti data contoh dengan datamu sendiri. Isi gaji, tanggal gajian, saldo, budget, dan tagihan rutinmu di formulir ini, lalu aplikasi memakai tanggal hari ini.</div><div class="sugg"><button data-act="setup">Buka pengaturan data</button></div>`;
   else if (m.kind === 'insight') body = insightHTML(m, i);
@@ -2416,7 +2488,7 @@ function txCardHTML(m, i) {
     note = `<p class="txcard-note">${ic('chart-no-axes-column')}${!b ? `${CATS[d.cat].label} belum dianggarkan. Terpakai ${rp(sp)} siklus ini.` : sp > b ? `Budget ${CATS[d.cat].label} lewat ${rp(sp - b)}.` : `Sisa budget ${CATS[d.cat].label} ${rp(b - sp)} (${100 - pct(sp, b)}%).`}</p>`;
   } else if (st === 'confirmed' && d.type === 'income') note = `<p class="txcard-note">${ic('wallet')}Saldo sekarang ${rp(balance())}.</p>`;
   // Mood belanja: satu ketukan, dipakai Dexter & Wrapped untuk membaca pola belanja emosional.
-  if (st === 'confirmed' && d.type === 'expense' && i != null) note += m.mood ? `<p class="txcard-note mood-done">Mood: ${m.mood}</p>` : `<div class="mood-row"><span>Mood waktu belanja ini?</span>${MOODS.map(([e, l]) => `<button data-act="txMood" data-m="${i}" data-v="${e}" aria-label="${l}">${e}</button>`).join('')}</div>`;
+  if (st === 'confirmed' && d.type === 'expense' && i != null) { const mo = m.mood && moodOf(m.mood); note += mo ? `<p class="txcard-note mood-done">${ic(mo[1])}Mood: ${mo[2]}</p>` : `<div class="mood-row"><span>Mood waktu belanja ini?</span>${MOODS.map(([k, icon, l]) => `<button data-act="txMood" data-m="${i}" data-v="${k}">${ic(icon)}${l}</button>`).join('')}</div>`; }
   return `<div class="txcard ${st === 'undone' || st === 'cancelled' ? 'is-undone' : ''}">
     <div class="txcard-h"><span class="caption">${typeLabel(d.type)}</span>${tag}</div>
     ${st === 'pending' ? `<div class="amt-edit num"><span>${d.type === 'income' ? '+' : d.type === 'saving' ? '' : '−'}Rp</span><label class="sr" for="da${i}">Nominal</label><input id="da${i}" data-draftamt="${i}" inputmode="numeric" value="${d.amount ? d.amount.toLocaleString('id-ID') : ''}" placeholder="0"></div>` : `<p class="txcard-amt num">${amt}</p>`}
@@ -2744,7 +2816,7 @@ function aiContext() {
     incomeProfile: S.incomeProfile && Object.keys(S.incomeProfile).length ? S.incomeProfile : null,
     persona: S.settings.persona || 'bestie',
     game: (() => { const g = G(), lv = levelOf(g.xp || 0); return {level: lv.i + 1, title: lv.t, xp: g.xp || 0, streakDays: streakNow(), bestStreak: g.streak?.best || 0, badges: Object.keys(g.badges || {}).map(id => BADGES[id]?.t), activeChallenges: activeChallenges().map(c => ({name: CHALLENGES[c.id].t, start: c.start, end: c.end})), moneyNotSpentViaBye: g.byeSaved || 0, wishlistCount: (S.wishlist || []).length}; })(),
-    spendingMood: (() => { const from = iso(addDays(TODAY, -30)), ms = moodStats(S.tx.filter(t => t.date >= from)); return Object.keys(ms).length ? Object.fromEntries(Object.entries(ms).map(([e, v]) => [`${e} ${MOODS.find(m => m[0] === e)?.[1] || ''}`.trim(), v])) : null; })(),
+    spendingMood: (() => { const from = iso(addDays(TODAY, -30)), ms = moodStats(S.tx.filter(t => t.date >= from)); return Object.keys(ms).length ? Object.fromEntries(Object.entries(ms).map(([k, v]) => [moodOf(k)?.[2] || k, v])) : null; })(),
     cashflowThisCycle: (() => { const f = cashflow(st); return {income: f.income, expense: f.expense, netCashflow: f.net, savedNet: f.saved, unallocated: f.unallocated, note: 'netCashflow = pemasukan - pengeluaran; unallocated (belum dialokasikan) = netCashflow - tabungan bersih. Pindah dana antar akun bukan pengeluaran.'}; })(),
     safeBreakdown: (() => { const sp = safeSplit(s); return {foodAllowance: sp.food, foodPerDay: sp.foodDaily, foodSpentToday: sp.foodToday, foodMonthlyBudget: sp.foodBudget, freeMoney: sp.free, freePerDay: sp.freeDaily, foodLeftoverMovedToFree: sp.swept, foodLeftoverYesterday: foodSweepInfo(st).yesterday, note: 'safeToSpend = foodAllowance (sisa budget Makanan) + freeMoney (uang bebas untuk kebutuhan lain). Bila appSettings.foodSweep aktif, sisa jatah makan hari-hari yang sudah lewat sudah dipindah ke freeMoney (foodLeftoverMovedToFree).'}; })(), billsBeforePayday: s.obligations, warnAtPercent: S.settings.warnAt,
     appSettings: Object.fromEntries(Object.keys(APP_SETTINGS).map(k => [k, {label: APP_SETTINGS[k].label, value: APP_SETTINGS[k].kind === 'bool' ? !!S.settings[k] : S.settings[k]}])),
@@ -2842,7 +2914,7 @@ function paydayActions() {
 function paydayRitual() {
   const acts = paydayActions(), c = cycle(0);
   if (!acts.length) return {reply: 'Semua langkah hari gajian siklus ini sudah tercatat: gaji, setoran tabungan, dan tagihan. Mantap!'};
-  return {reply: `Gajian! 🎉 Ini ritual hari gajian siklus ${cycleLabel(c)}, urut dari yang terpenting: catat gaji, bayar dirimu dulu (tabungan), lalu kewajiban. Cek nominalnya, ubah atau batalkan yang tidak perlu, lalu Simpan semua.`, actions: acts};
+  return {reply: `Gajian! Ini ritual hari gajian siklus ${cycleLabel(c)}, urut dari yang terpenting: catat gaji, bayar dirimu dulu (tabungan), lalu kewajiban. Cek nominalnya, ubah atau batalkan yang tidak perlu, lalu Simpan semua.`, actions: acts};
 }
 // Muncul otomatis sekali per siklus pada 3 hari pertama setelah gajian.
 function maybePaydayRitual() {
@@ -3439,7 +3511,7 @@ async function sendChatInner(text) {
   const cmd = gameCommand(text);
   if (cmd) {
     $('#chatInput').value = '';
-    th.msgs.push({role: 'ai', kind: 'text', time: nowTime(), text: {wrapped: 'Memutar Dexter Wrapped kamu 🎧', wishSwipe: 'Buka Beli atau Bye 💘. Geser kanan kalau masih mau, kiri untuk bye.', achievements: 'Ini pencapaianmu sejauh ini 🏆'}[cmd]});
+    th.msgs.push({role: 'ai', kind: 'text', time: nowTime(), text: {wrapped: 'Memutar Dexter Wrapped kamu.', wishSwipe: 'Buka Beli atau Bye. Geser kanan kalau masih mau, kiri untuk bye.', achievements: 'Ini pencapaianmu sejauh ini.'}[cmd]});
     save(); renderLog(); scrollChat(); ACT[cmd]({dataset: {}}); return;
   }
   $('#chatInput').value = '';
@@ -3733,7 +3805,7 @@ function renderAna() {
   const avgRate = sum(savedRate) / savedRate.length;
   $('#s-analitik').innerHTML = `
   ${topbar('Analitik', {back:true, sub: cycleLabel(c), right:`<button class="icon-btn" data-act="export" aria-label="Ekspor laporan PDF">${ic('file-down')}</button>`})}
-  ${wrappedBannerHTML() || `<button class="wr-banner" data-act="wrapped"><span class="wr-b-art" aria-hidden="true"><i></i><i></i><i></i></span><span class="wr-b-t"><small>Ala Spotify Wrapped</small><b>Dexter Wrapped</b><span>Putar cerita uang siklus ini ▶</span></span></button>`}
+  <div style="margin-bottom:16px">${wrappedRowHTML(true)}</div>
   <div class="stack" style="margin-bottom:16px"><div class="seg" role="group" aria-label="Rentang analitik" style="max-width:360px">${[[3, '3 bulan'], [6, '6 bulan']].map(([v, l]) => `<button data-act="anaRange" data-v="${v}" aria-pressed="${UI.anaRange === v}">${l}</button>`).join('')}</div></div>
   <div class="ana-grid stack">
     ${reportCard()}
@@ -3880,7 +3952,7 @@ function renderGoals() {
       <div class="alloc-leg">${S.goals.map((g, i) => `<span><i style="background:${colors[i % 4]}"></i>${esc(g.name)} · ${pct(g.saved, total)}%</span>`).join('')}</div>
     </section>
     ${goalReconcile().filter(r => r.diff < 0).map(r => `<div class="warn-row warn"><span class="w-ic">${ic('scale')}</span><div><b>Catatan target lebih besar dari saldo ${esc(r.acc.name)}</b><span>Total terkumpul di target ${rp(r.saved)}, padahal saldo ${esc(r.acc.name)} ${rp(r.balance)} (selisih ${rp(-r.diff)}). Perbarui jumlah terkumpul lewat ikon pensil, atau koreksi saldo akunnya.</span></div></div>`).join('')}
-    <button class="wr-banner bye-banner" data-act="wishSwipe"><span class="wr-b-art bye" aria-hidden="true">💘</span><span class="wr-b-t"><small>${(S.wishlist || []).length} barang di wishlist</small><b>Beli atau Bye</b><span>Geser kanan kalau masih mau, kiri untuk bye. Latih rem belanja impulsif.</span></span></button>
+    <div style="margin-bottom:16px">${playRow({act: 'wishSwipe', art: `<span class="pr-art bye" aria-hidden="true">${ic('heart')}</span>`, title: 'Beli atau Bye', sub: `${(S.wishlist || []).length} barang di wishlist · latih rem belanja impulsif`})}</div>
     ${(S.wishlist || []).length ? `<section class="card"><div class="sec-head"><h2 class="sec-title">Daftar keinginan</h2><span class="caption">Ditunda dulu biar nggak impulsif</span></div>
       ${S.wishlist.map(w => `<div class="wish-row"><span class="tx-ic">${ic(goalIcon(w.item))}</span><div class="tx-main"><span class="tx-desc">${esc(w.item)} · ${rp(w.price)}</span><span class="tx-meta">${w.until <= TODAY_ISO ? 'Sudah 3 hari, masih pengen?' : `Tanya lagi ${fmtD(w.until)}`}</span></div><span style="display:flex;gap:6px"><button class="btn btn-secondary btn-sm" data-act="wishGoal" data-id="${w.id}">Jadikan target</button><button class="icon-btn" data-act="wishDel" data-id="${w.id}" aria-label="Hapus ${esc(w.item)}">${ic('x')}</button></span></div>`).join('')}</section>` : ''}
     <div class="goal-grid stack">
@@ -4956,7 +5028,16 @@ document.addEventListener('visibilitychange', () => {
 /* =================== ACTIONS =================== */
 const ACT = {
   back() { go(UI.prev && UI.prev !== UI.route ? UI.prev : (NAV_PARENT[UI.route] || 'home')); },
-  toggleHide() { S.hidden = !S.hidden; UI.reveal = true; save(); render(); UI.reveal = false; },
+  toggleHide() {
+    S.hidden = !S.hidden;
+    if (S.hidden) UI.quote = CARD_QUOTES[Math.floor(Math.random() * CARD_QUOTES.length)];
+    const f = $('#dflip');
+    if (f && !REDUCED) {
+      if (S.hidden) f.querySelector('.dc-quote').textContent = UI.quote;
+      f.classList.toggle('flipped', S.hidden); haptic(10);
+      setTimeout(() => { UI.reveal = !S.hidden; save(); render(); UI.reveal = false; }, 760);
+    } else { UI.reveal = true; save(); render(); UI.reveal = false; }
+  },
   quickAdd() { quickAddSheet(); },
   qaType(el) { quickAddSheet(el.dataset.v); },
   notif() {
@@ -5569,7 +5650,7 @@ const FORMS = {
       else { a.opening = (a.opening || 0) + diff; logAdjust(a.id, diff, `Cocokkan saldo ${a.name} dengan rekening asli`); }
     }
     S.lastRecon = TODAY_ISO; save(); closeSheet(); render();
-    toast(changed ? `${changed} akun disesuaikan${same ? `, ${same} sudah cocok` : ''}` : same ? 'Semua saldo sudah cocok 👍' : 'Tidak ada saldo yang diisi', changed ? {label: 'Urungkan', fn: () => { Object.assign(S, snap); save(); render(); }} : undefined);
+    toast(changed ? `${changed} akun disesuaikan${same ? `, ${same} sudah cocok` : ''}` : same ? 'Semua saldo sudah cocok' : 'Tidak ada saldo yang diisi', changed ? {label: 'Urungkan', fn: () => { Object.assign(S, snap); save(); render(); }} : undefined);
   },
   transfer() {
     const from = $('#tfFrom').value, to = $('#tfTo').value, amt = readMoney('tfAmt'), avail = accountBalances()[from];
@@ -5757,47 +5838,75 @@ window.addEventListener('resize', () => requestAnimationFrame(moveNavIndicator))
 /* =====================================================================
    DEXTER PLAY: streak, XP & level, lencana, tantangan, persona & roast,
    mood belanja, "Beli atau Bye", dan Dexter Wrapped (ala Spotify Wrapped).
-   Semua data di S.game (opsional, aman untuk data lama).
+   Semua data di S.game (opsional, aman untuk data lama). Ikon memakai Lucide, tanpa emoji.
    ===================================================================== */
 const LEVELS = [
-  {xp: 0, t: 'Bocil Boros', e: '🐣'}, {xp: 100, t: 'Pemula Melek Duit', e: '👀'}, {xp: 300, t: 'Anak Kos Hemat', e: '🍜'},
-  {xp: 600, t: 'Pemburu Promo Bijak', e: '🏷️'}, {xp: 1000, t: 'Penabung Konsisten', e: '🐷'}, {xp: 1500, t: 'Master Budget', e: '📐'},
-  {xp: 2200, t: 'Sultan Bijak', e: '👑'}, {xp: 3000, t: 'Investor Muda', e: '📈'}, {xp: 4000, t: 'Mesin Kaya', e: '🚀'}, {xp: 5500, t: 'Legenda Dexter', e: '🌟'},
+  {xp: 0, t: 'Bocil Boros', icon: 'egg'}, {xp: 100, t: 'Pemula Melek Duit', icon: 'eye'}, {xp: 300, t: 'Anak Kos Hemat', icon: 'soup'},
+  {xp: 600, t: 'Pemburu Promo Bijak', icon: 'tag'}, {xp: 1000, t: 'Penabung Konsisten', icon: 'piggy-bank'}, {xp: 1500, t: 'Master Budget', icon: 'ruler'},
+  {xp: 2200, t: 'Sultan Bijak', icon: 'crown'}, {xp: 3000, t: 'Investor Muda', icon: 'trending-up'}, {xp: 4000, t: 'Mesin Kaya', icon: 'rocket'}, {xp: 5500, t: 'Legenda Dexter', icon: 'star'},
 ];
 const BADGES = {
-  first: {e: '✍️', t: 'Langkah Pertama', d: 'Catat transaksi pertamamu'},
-  streak3: {e: '🔥', t: 'Mulai Konsisten', d: 'Streak 3 hari'},
-  streak7: {e: '⚡', t: 'Seminggu Full', d: 'Streak 7 hari'},
-  streak30: {e: '💎', t: 'Sebulan Tanpa Bolong', d: 'Streak 30 hari'},
-  saver20: {e: '🐷', t: 'Savings Rate 20%', d: 'Tabung 20% penghasilan dalam satu siklus'},
-  saver30: {e: '🚀', t: 'Mesin Kaya', d: 'Tabung 30% penghasilan dalam satu siklus'},
-  emergency1: {e: '🛟', t: 'Dana Darurat 1 Bulan', d: 'Dana darurat setara 1 bulan pengeluaran'},
-  emergency3: {e: '🏰', t: 'Benteng 3 Bulan', d: 'Dana darurat setara 3 bulan pengeluaran'},
-  sideHustle: {e: '💼', t: 'Cuan Sampingan', d: 'Ada pemasukan di luar gaji siklus ini'},
-  challenge1: {e: '🎯', t: 'Penantang', d: 'Selesaikan tantangan pertama'},
-  challenge5: {e: '🏆', t: 'Juara Tantangan', d: 'Selesaikan 5 tantangan'},
-  bye1: {e: '👋', t: 'Rem Darurat', d: 'Bilang "bye" ke satu barang keinginan'},
-  bye1m: {e: '🧊', t: 'Hemat Sejuta', d: 'Total Rp1 juta tidak jadi dibelanjakan lewat Beli atau Bye'},
-  fivex: {e: '✋', t: 'Lolos Aturan 5x', d: 'Beli barang keinginan setelah lolos aturan 5x'},
-  roast: {e: '🌶️', t: 'Kuat Mental', d: 'Minta Dexter me-roast pengeluaranmu'},
-  wrapped: {e: '🎧', t: 'Wrapped Pertama', d: 'Buka Dexter Wrapped'},
-  mood: {e: '🫶', t: 'Jujur Sama Diri', d: 'Beri mood pada 10 transaksi'},
-  level5: {e: '🎖️', t: 'Level 5', d: 'Capai level Penabung Konsisten'},
+  first: {i: 'pen-line', t: 'Langkah Pertama', d: 'Catat transaksi pertamamu'},
+  streak3: {i: 'flame', t: 'Mulai Konsisten', d: 'Streak 3 hari'},
+  streak7: {i: 'zap', t: 'Seminggu Full', d: 'Streak 7 hari'},
+  streak30: {i: 'gem', t: 'Sebulan Tanpa Bolong', d: 'Streak 30 hari'},
+  saver20: {i: 'piggy-bank', t: 'Savings Rate 20%', d: 'Tabung 20% penghasilan dalam satu siklus'},
+  saver30: {i: 'rocket', t: 'Mesin Kaya', d: 'Tabung 30% penghasilan dalam satu siklus'},
+  emergency1: {i: 'life-buoy', t: 'Dana Darurat 1 Bulan', d: 'Dana darurat setara 1 bulan pengeluaran'},
+  emergency3: {i: 'castle', t: 'Benteng 3 Bulan', d: 'Dana darurat setara 3 bulan pengeluaran'},
+  sideHustle: {i: 'briefcase', t: 'Cuan Sampingan', d: 'Ada pemasukan di luar gaji siklus ini'},
+  challenge1: {i: 'target', t: 'Penantang', d: 'Selesaikan tantangan pertama'},
+  challenge5: {i: 'trophy', t: 'Juara Tantangan', d: 'Selesaikan 5 tantangan'},
+  bye1: {i: 'hand', t: 'Rem Darurat', d: 'Bilang "bye" ke satu barang keinginan'},
+  bye1m: {i: 'snowflake', t: 'Hemat Sejuta', d: 'Total Rp1 juta tidak jadi dibelanjakan lewat Beli atau Bye'},
+  fivex: {i: 'shield-check', t: 'Lolos Aturan 5x', d: 'Beli barang keinginan setelah lolos aturan 5x'},
+  roast: {i: 'mic', t: 'Kuat Mental', d: 'Minta Dexter me-roast pengeluaranmu'},
+  wrapped: {i: 'audio-lines', t: 'Wrapped Pertama', d: 'Buka Dexter Wrapped'},
+  mood: {i: 'heart-handshake', t: 'Jujur Sama Diri', d: 'Beri mood pada 10 transaksi'},
+  level5: {i: 'medal', t: 'Level 5', d: 'Capai level Penabung Konsisten'},
 };
 const CHALLENGES = {
-  nospend1: {e: '🙅', t: 'No-Spend Day', d: 'Sehari tanpa belanja fleksibel (kebutuhan tetap & tagihan tidak dihitung).', days: 1, cats: 'flex', xp: 60},
-  weekend: {e: '🛋️', t: 'No-Spend Weekend', d: 'Sabtu–Minggu tanpa belanja fleksibel.', days: 2, cats: 'flex', weekend: true, xp: 120},
-  kopi7: {e: '☕', t: 'Kopi Detox 7 Hari', d: '7 hari tanpa beli kopi. Seduh sendiri dulu!', days: 7, cats: ['kopi'], xp: 150},
-  checkout7: {e: '🛒', t: 'No Checkout 7 Hari', d: '7 hari tanpa belanja online/fashion/gadget (kategori Belanja).', days: 7, cats: ['belanja'], xp: 150},
-  hiburan7: {e: '🎬', t: 'Hiburan Gratisan', d: '7 hari tanpa pengeluaran Hiburan. Cari yang gratis!', days: 7, cats: ['hiburan'], xp: 120},
-  bekal5: {e: '🍱', t: 'Bawa Bekal 5 Hari', d: '5 hari, belanja makanan maksimal setengah jatah makan harian.', days: 5, cats: ['makanan'], half: true, xp: 130},
+  nospend1: {i: 'ban', t: 'No-Spend Day', d: 'Sehari tanpa belanja fleksibel (kebutuhan tetap & tagihan tidak dihitung).', days: 1, cats: 'flex', xp: 60},
+  weekend: {i: 'sofa', t: 'No-Spend Weekend', d: 'Sabtu–Minggu tanpa belanja fleksibel.', days: 2, cats: 'flex', weekend: true, xp: 120},
+  kopi7: {i: 'coffee', t: 'Kopi Detox 7 Hari', d: '7 hari tanpa beli kopi. Seduh sendiri dulu.', days: 7, cats: ['kopi'], xp: 150},
+  checkout7: {i: 'shopping-cart', t: 'No Checkout 7 Hari', d: '7 hari tanpa belanja online, fashion, atau gadget.', days: 7, cats: ['belanja'], xp: 150},
+  hiburan7: {i: 'clapperboard', t: 'Hiburan Gratisan', d: '7 hari tanpa pengeluaran hiburan.', days: 7, cats: ['hiburan'], xp: 120},
+  bekal5: {i: 'utensils', t: 'Bawa Bekal 5 Hari', d: '5 hari, belanja makanan maksimal setengah jatah makan harian.', days: 5, cats: ['makanan'], half: true, xp: 130},
 };
-const MOODS = [['😊', 'senang'], ['😐', 'biasa'], ['😤', 'kesal'], ['😢', 'sedih'], ['🥳', 'merayakan']];
+// Mood belanja: disimpan sebagai kata kunci; emoji dari versi sebelumnya tetap dikenali.
+const MOODS = [['senang', 'smile', 'Senang'], ['biasa', 'meh', 'Biasa'], ['kesal', 'angry', 'Kesal'], ['sedih', 'frown', 'Sedih'], ['rayakan', 'party-popper', 'Merayakan']];
+const MOOD_LEGACY = {'😊': 'senang', '😐': 'biasa', '😤': 'kesal', '😢': 'sedih', '🥳': 'rayakan'};
+const moodKey = v => MOOD_LEGACY[v] || v;
+const moodOf = v => MOODS.find(m => m[0] === moodKey(v));
 const PERSONAS = {
-  bestie: {e: '🤝', t: 'Bestie', d: 'Hangat, suportif, banyak semangat. Default.', ex: '"Aman kok! Kamu udah hemat banget minggu ini, lanjutkan ya ✨"'},
-  roast: {e: '🌶️', t: 'Roast', d: 'Sarkas lucu soal pengeluaranmu, tapi tetap kasih solusi.', ex: '"Kopi 6x seminggu? Kamu pelanggan atau pemegang saham?"'},
-  mentor: {e: '🧠', t: 'Mentor', d: 'Lugas, serius, berbasis angka.', ex: '"Savings rate 12%. Target 20%: geser Rp480.000 dari Hiburan."'},
+  bestie: {i: 'heart-handshake', t: 'Bestie', d: 'Hangat, suportif, santai. Default.', ex: 'Aman kok, kamu sudah hemat banget minggu ini. Lanjutkan.'},
+  roast: {i: 'mic', t: 'Roast', d: 'Sarkas lucu soal kebiasaan belanjamu, tetap ditutup solusi.', ex: 'Kopi 6x seminggu? Kamu pelanggan atau pemegang saham?'},
+  mentor: {i: 'graduation-cap', t: 'Mentor', d: 'Lugas, serius, berbasis angka.', ex: 'Savings rate 12%. Target 20%: geser Rp480.000 dari Hiburan.'},
 };
+// Kata penyemangat di balik kartu (mode sembunyikan nominal).
+const CARD_QUOTES = [
+  'Kaya itu bukan soal gaji besar, tapi soal selisih yang kamu jaga.',
+  'Naikkan income, naikkan savings rate. Ulangi.',
+  'Uang yang tidak jadi dibelanjakan adalah uang yang kamu hasilkan dua kali.',
+  'Hari ini hemat sedikit, tahun depan lega banyak.',
+  'Disiplin hari ini, kebebasan nanti.',
+  'Bayar dirimu dulu, baru dunia.',
+  'Keinginan bisa menunggu. Dana darurat tidak.',
+  'Kecil tapi rutin mengalahkan besar tapi sesekali.',
+  'Setiap rupiah punya tugas. Kamu bosnya.',
+  'Biarkan tabungan naik duluan, gaya hidup belakangan.',
+  'Belum lolos aturan 5x? Berarti belum waktunya.',
+  'Yang kamu catat, bisa kamu kendalikan.',
+  'Investasi pertama yang paling untung: dirimu sendiri.',
+  'Jangan bandingkan dompetmu dengan story orang lain.',
+  'Pelan asal konsisten. Bunga majemuk suka orang sabar.',
+  'Tunda 72 jam. Dompetmu akan berterima kasih.',
+  'Kamu bukan pelit. Kamu sedang membangun masa depan.',
+  'Sedikit demi sedikit, lama-lama jadi dana darurat.',
+  'Uang yang diatur bekerja untukmu. Yang tidak diatur, hilang begitu saja.',
+  'Hari tanpa belanja impulsif pun sudah termasuk menang.',
+];
+const cardQuote = () => UI.quote ||= CARD_QUOTES[(TODAY.getDate() + TODAY.getMonth()) % CARD_QUOTES.length];
 
 function G() { return (S.game ||= {xp: 0, streak: {count: 0, best: 0, last: null}, badges: {}, challenges: [], byeSaved: 0}); }
 const levelOf = xp => { let i = 0; LEVELS.forEach((l, j) => { if (xp >= l.xp) i = j; }); return {i, ...LEVELS[i], next: LEVELS[i + 1] || null}; };
@@ -5857,16 +5966,16 @@ function checkBadges() {
   if (S.tx.filter(t => t.mood).length >= 10) award('mood');
   if (levelOf(g.xp).i >= 4) award('level5');
 }
-// Tampilkan kabar game (level naik, lencana, streak) sekali, setelah render.
+// Kabar game (level naik, lencana, streak) ditampilkan sekali, setelah render.
 function flushGame() {
   if (!BOOTED || !GAME_QUEUE.length) return;
   const q = GAME_QUEUE; GAME_QUEUE = [];
-  const top = q.find(x => x.kind === 'level') || q.find(x => x.kind === 'badge') || q.find(x => x.kind === 'streak') || q[0];
-  if (top.kind === 'level') { confetti(); toast(`${top.lv.e} Naik level! Sekarang kamu ${top.lv.t}`, {label: 'Lihat', fn: () => ACT.achievements()}); }
-  else if (top.kind === 'badge') { confetti(); const b = BADGES[top.id]; toast(`${b.e} Lencana baru: ${b.t}`, {label: 'Lihat', fn: () => ACT.badgeShow({dataset: {id: top.id}})}); }
-  else if (top.kind === 'streak') { confetti(); toast(`🔥 Streak ${top.n} hari! Pertahankan`); }
-  else if (top.kind === 'challenge') { confetti(); toast(`🎯 Tantangan "${CHALLENGES[top.id].t}" selesai! +${CHALLENGES[top.id].xp} XP`); }
-  else if (top.kind === 'freeze') toast('🧊 Streak diselamatkan freeze mingguan');
+  const top = q.find(x => x.kind === 'level') || q.find(x => x.kind === 'badge') || q.find(x => x.kind === 'challenge') || q.find(x => x.kind === 'streak') || q[0];
+  if (top.kind === 'level') { confetti(); toast(`Naik level! Sekarang kamu ${top.lv.t}`, {label: 'Lihat', fn: () => ACT.achievements()}); }
+  else if (top.kind === 'badge') { confetti(); toast(`Lencana baru: ${BADGES[top.id].t}`, {label: 'Lihat', fn: () => ACT.badgeShow({dataset: {id: top.id}})}); }
+  else if (top.kind === 'streak') { confetti(); toast(`Streak ${top.n} hari. Pertahankan!`); }
+  else if (top.kind === 'challenge') { confetti(); toast(`Tantangan "${CHALLENGES[top.id].t}" selesai. +${CHALLENGES[top.id].xp} XP`); }
+  else if (top.kind === 'freeze') toast('Streak diselamatkan freeze mingguan');
 }
 function confetti() {
   if (REDUCED) return;
@@ -5875,6 +5984,7 @@ function confetti() {
   box.innerHTML = Array.from({length: 36}, (_, i) => `<i style="left:${Math.random() * 100}%;background:${colors[i % colors.length]};animation-delay:${Math.random() * .3}s;animation-duration:${1.1 + Math.random() * .9}s;transform:rotate(${Math.random() * 360}deg)"></i>`).join('');
   document.body.appendChild(box); setTimeout(() => box.remove(), 2400);
 }
+const tile = (icon, cls = '') => `<span class="ptile ${cls}">${ic(icon)}</span>`;
 
 /* ---------- Tantangan ---------- */
 function challengeRange(id) {
@@ -5898,12 +6008,11 @@ function challengeProgress(c) {
   }
   return {total, elapsed, broken, pct: Math.round(elapsed / total * 100)};
 }
-// Perkiraan uang yang terselamatkan: rata-rata belanja harian kategori itu 30 hari sebelum tantangan x lama tantangan.
+// Perkiraan uang terselamatkan: rata-rata belanja harian kategori itu 30 hari sebelum tantangan x lama tantangan.
 function challengeSaved(c) {
   const from = iso(addDays(pISO(c.start), -30)), to = iso(addDays(pISO(c.start), -1));
   const avg = sum(challengeSpend(c, from, to).map(t => t.amount)) / 30;
-  const p = challengeProgress(c);
-  return Math.round(avg * p.total * (CHALLENGES[c.id].half ? .5 : 1));
+  return Math.round(avg * challengeProgress(c).total * (CHALLENGES[c.id].half ? .5 : 1));
 }
 function evalChallenges() {
   const g = G();
@@ -5919,36 +6028,37 @@ const activeChallenges = () => (G().challenges || []).filter(c => c.status === '
 /* ---------- Mood belanja ---------- */
 function moodStats(list = S.tx) {
   const out = {};
-  for (const t of list) if (t.mood && t.type === 'expense') { const o = out[t.mood] ||= {n: 0, total: 0}; o.n++; o.total += t.amount; }
+  for (const t of list) if (t.mood && t.type === 'expense') { const k = moodKey(t.mood), o = out[k] ||= {n: 0, total: 0}; o.n++; o.total += t.amount; }
   return out;
 }
 
-/* ---------- Beranda: strip game + kartu tantangan + banner Wrapped ---------- */
+/* ---------- Beranda: strip game, baris Wrapped, kartu tantangan (di bawah kartu saldo) ---------- */
 function gameStripHTML() {
   const g = G(), lv = levelOf(g.xp || 0), st = streakNow(), nb = Object.keys(g.badges || {}).length;
   const pr = lv.next ? Math.round(((g.xp || 0) - lv.xp) / (lv.next.xp - lv.xp) * 100) : 100;
   return `<button class="gstrip" data-act="achievements" aria-label="Pencapaian: level ${lv.i + 1}, streak ${st} hari, ${nb} lencana">
-    <span class="gs-streak ${st ? 'on' : ''}"><b>🔥 ${st}</b><small>hari</small></span>
-    <span class="gs-lv"><span class="gs-lv-t">${lv.e} Lv ${lv.i + 1} · ${lv.t}</span><span class="gs-bar"><i style="width:${pr}%"></i></span><small>${lv.next ? `${(g.xp || 0) - lv.xp}/${lv.next.xp - lv.xp} XP ke ${lv.next.t}` : 'Level tertinggi'}</small></span>
-    <span class="gs-badge"><b>🏅 ${nb}</b><small>lencana</small></span>
+    <span class="gs-streak ${st ? 'on' : ''}">${ic('flame')}<b>${st}</b><small>hari</small></span>
+    <span class="gs-lv"><span class="gs-lv-t">${ic(lv.icon)}Lv ${lv.i + 1} · ${lv.t}</span><span class="gs-bar"><i style="width:${pr}%"></i></span><small>${lv.next ? `${(g.xp || 0) - lv.xp}/${lv.next.xp - lv.xp} XP ke ${lv.next.t}` : 'Level tertinggi'}</small></span>
+    <span class="gs-badge">${ic('medal')}<b>${nb}</b><small>lencana</small></span>
   </button>`;
 }
-function wrappedBannerHTML() {
-  const w = wrappedAvailable(); if (!w) return '';
-  return `<button class="wr-banner" data-act="wrapped" data-off="${w.off}">
-    <span class="wr-b-art" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="wr-b-t"><small>${w.off < 0 ? 'Baru rilis ✨' : 'Sejauh ini'}</small><b>Dexter Wrapped ${esc(w.label)}</b><span>Cerita uangmu ala Spotify Wrapped. Ketuk untuk putar ▶</span></span>
-  </button>`;
+// Baris ringkas (tidak memakan tempat) untuk Wrapped / Beli atau Bye.
+const playRow = ({act, art, title, sub, data = ''}) => `<button class="play-row" data-act="${act}" ${data}>${art}<span class="pr-t"><b>${title}</b><small>${sub}</small></span>${ic('chevron-right')}</button>`;
+const wrappedArt = () => `<span class="pr-art wr" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
+function wrappedRowHTML(always = false) {
+  const w = wrappedAvailable();
+  if (!w && !always) return '';
+  return playRow({act: 'wrapped', art: wrappedArt(), title: `Dexter Wrapped${w ? ` ${esc(w.label)}` : ''}`, sub: w ? (w.off < 0 ? 'Baru rilis · putar cerita uangmu' : 'Siklus ini sejauh ini') : 'Cerita uangmu ala Spotify Wrapped', data: w ? `data-off="${w.off}"` : ''});
 }
 function challengeCardHTML() {
   const act = activeChallenges();
   if (!act.length) {
     const pick = ['nospend1', 'kopi7', 'checkout7', 'weekend', 'bekal5', 'hiburan7'][TODAY.getDate() % 6], c = CHALLENGES[pick];
     return `<section class="card chal-card"><div class="sec-head"><h2 class="sec-title">Tantangan minggu ini</h2><button class="sec-link" data-act="achievements" data-tab="chal">Semua${ic('chevron-right')}</button></div>
-      <div class="chal-row"><span class="chal-e">${c.e}</span><div class="chal-m"><b>${c.t}</b><span>${c.d}</span></div><button class="btn btn-lime btn-sm" data-act="chalJoin" data-id="${pick}">Ikut</button></div></section>`;
+      <div class="chal-row">${tile(c.i)}<div class="chal-m"><b>${c.t}</b><span>${c.d}</span></div><button class="btn btn-lime btn-sm" data-act="chalJoin" data-id="${pick}">Ikut</button></div></section>`;
   }
   return `<section class="card chal-card"><div class="sec-head"><h2 class="sec-title">Tantangan berjalan</h2><button class="sec-link" data-act="achievements" data-tab="chal">Semua${ic('chevron-right')}</button></div>
-    ${act.map(c => { const d = CHALLENGES[c.id], p = challengeProgress(c); return `<div class="chal-row"><span class="chal-e">${d.e}</span><div class="chal-m"><b>${d.t}</b><span>${c.start > TODAY_ISO ? `Mulai ${fmtD(c.start, 'day')}` : `Hari ${p.elapsed} dari ${p.total} · aman sejauh ini`}</span><span class="gs-bar"><i style="width:${p.pct}%"></i></span></div><span class="chal-xp">+${d.xp} XP</span></div>`; }).join('')}</section>`;
+    ${act.map(c => { const d = CHALLENGES[c.id], p = challengeProgress(c); return `<div class="chal-row">${tile(d.i)}<div class="chal-m"><b>${d.t}</b><span>${c.start > TODAY_ISO ? `Mulai ${fmtD(c.start, 'day')}` : `Hari ${p.elapsed} dari ${p.total} · aman sejauh ini`}</span><span class="gs-bar"><i style="width:${p.pct}%"></i></span></div><span class="chal-xp">+${d.xp} XP</span></div>`; }).join('')}</section>`;
 }
 
 /* ---------- Sheet Pencapaian ---------- */
@@ -5957,20 +6067,20 @@ function achievementsSheet(tab = 'all') {
   const pr = lv.next ? Math.round(((g.xp || 0) - lv.xp) / (lv.next.xp - lv.xp) * 100) : 100;
   const freezeOk = s.freezeWeek !== weekKey(TODAY);
   const savedCh = sum((g.challenges || []).filter(c => c.status === 'done').map(c => c.saved || 0));
-  const act = activeChallenges(), joined = new Set(act.map(c => c.id));
+  const act = activeChallenges();
   sheet('Pencapaian', `<div class="sheet-body stack ach" style="gap:16px">
-    <div class="ach-lv"><span class="ach-lv-e">${lv.e}</span><div><small>Level ${lv.i + 1}</small><b>${lv.t}</b><span class="gs-bar on-navy"><i style="width:${pr}%"></i></span><small>${g.xp || 0} XP${lv.next ? ` · ${lv.next.xp - (g.xp || 0)} XP lagi ke ${lv.next.e} ${lv.next.t}` : ''}</small></div></div>
+    <div class="ach-lv">${tile(lv.icon, 'lg on-navy')}<div><small>Level ${lv.i + 1}</small><b>${lv.t}</b><span class="gs-bar on-navy"><i style="width:${pr}%"></i></span><small>${g.xp || 0} XP${lv.next ? ` · ${lv.next.xp - (g.xp || 0)} XP lagi ke ${lv.next.t}` : ''}</small></div></div>
     <div class="sum2">
-      <div class="metric"><span class="m-l">Streak 🔥</span><span class="m-v num">${st} hari</span><span class="m-s">Terbaik ${s.best || 0} · freeze ${freezeOk ? 'tersedia 🧊' : 'terpakai minggu ini'}</span></div>
+      <div class="metric"><span class="m-l">Streak</span><span class="m-v num">${st} hari</span><span class="m-s">Terbaik ${s.best || 0} · freeze ${freezeOk ? 'tersedia' : 'terpakai minggu ini'}</span></div>
       <div class="metric"><span class="m-l">Uang terselamatkan</span><span class="m-v num" style="font-size:17px">${rp(savedCh + (g.byeSaved || 0))}</span><span class="m-s">Dari tantangan & Beli atau Bye</span></div>
     </div>
     <p class="small muted">Streak bertambah setiap hari kamu mencatat minimal satu transaksi. Lupa sehari? Freeze mingguan menyelamatkan streak-mu otomatis.</p>
     <div class="sec-head" style="margin:0" id="achChal"><h3 class="sec-title">Tantangan</h3><span class="caption">Maks. 2 sekaligus</span></div>
     <div class="stack" style="gap:8px">${Object.entries(CHALLENGES).map(([id, c]) => { const a = act.find(x => x.id === id), p = a && challengeProgress(a), n = (g.challenges || []).filter(x => x.id === id && x.status === 'done').length;
-      return `<div class="chal-row boxed"><span class="chal-e">${c.e}</span><div class="chal-m"><b>${c.t}${n ? ` <em>✓${n}</em>` : ''}</b><span>${c.d}</span>${a ? `<span class="gs-bar"><i style="width:${p.pct}%"></i></span>` : ''}</div>${a ? `<button class="btn btn-secondary btn-sm" data-act="chalQuit" data-id="${id}">Berhenti</button>` : `<button class="btn btn-lime btn-sm" data-act="chalJoin" data-id="${id}" ${act.length >= 2 ? 'disabled' : ''}>+${c.xp} XP</button>`}</div>`; }).join('')}</div>
+      return `<div class="chal-row boxed">${tile(c.i)}<div class="chal-m"><b>${c.t}${n ? ` <em>${n}x selesai</em>` : ''}</b><span>${c.d}</span>${a ? `<span class="gs-bar"><i style="width:${p.pct}%"></i></span>` : ''}</div>${a ? `<button class="btn btn-secondary btn-sm" data-act="chalQuit" data-id="${id}">Berhenti</button>` : `<button class="btn btn-lime btn-sm" data-act="chalJoin" data-id="${id}" ${act.length >= 2 ? 'disabled' : ''}>+${c.xp} XP</button>`}</div>`; }).join('')}</div>
     <div class="sec-head" style="margin:0"><h3 class="sec-title">Lencana</h3><span class="caption">${Object.keys(g.badges || {}).length}/${Object.keys(BADGES).length}</span></div>
-    <div class="badge-grid">${Object.entries(BADGES).map(([id, b]) => `<button class="badge-i ${g.badges?.[id] ? 'got' : ''}" data-act="badgeShow" data-id="${id}"><span>${g.badges?.[id] ? b.e : '🔒'}</span><b>${b.t}</b></button>`).join('')}</div>
-    <div class="ach-btns"><button class="btn btn-primary" data-act="wrapped">🎧 Dexter Wrapped</button><button class="btn btn-secondary" data-act="wishSwipe">💘 Beli atau Bye</button></div>
+    <div class="badge-grid">${Object.entries(BADGES).map(([id, b]) => `<button class="badge-i ${g.badges?.[id] ? 'got' : ''}" data-act="badgeShow" data-id="${id}">${tile(g.badges?.[id] ? b.i : 'lock', 'badge')}<b>${b.t}</b></button>`).join('')}</div>
+    <div class="ach-btns"><button class="btn btn-primary" data-act="wrapped">${ic('audio-lines')}Dexter Wrapped</button><button class="btn btn-secondary" data-act="wishSwipe">${ic('heart')}Beli atau Bye</button></div>
   </div>`);
   if (tab === 'chal') setTimeout(() => $('#achChal')?.scrollIntoView({block: 'start'}), 80);
 }
@@ -5983,21 +6093,21 @@ function wishCardHTML(w) {
     <span class="wc-ic">${ic(goalIcon(w.item))}</span>
     <h3>${esc(w.item)}</h3><p class="wc-price num">${rp(w.price)}</p>
     <ul class="wc-facts">
-      <li>⏱️ Setara <b>${hours.toFixed(1).replace('.', ',')} jam kerja</b>${hours >= 8 ? ` (${(hours / 8).toFixed(1).replace('.', ',')} hari)` : ''}</li>
-      <li>${f5.pass ? '✅ Lolos aturan 5x' : `✋ Aturan 5x: kurang <b>${rp(f5.short, {short: true})}</b>`}</li>
-      <li>📅 Diinginkan sejak ${days ? `${days} hari lalu` : 'hari ini'} · ♥ ${w.yes || 0}/3</li>
+      <li>${ic('clock')}<span>Setara <b>${hours.toFixed(1).replace('.', ',')} jam kerja</b>${hours >= 8 ? ` (${(hours / 8).toFixed(1).replace('.', ',')} hari)` : ''}</span></li>
+      <li class="${f5.pass ? 'ok' : 'no'}">${ic(f5.pass ? 'circle-check' : 'hand')}<span>${f5.pass ? 'Lolos aturan 5x' : `Aturan 5x: kurang <b>${rp(f5.short, {short: true})}</b>`}</span></li>
+      <li>${ic('calendar')}<span>Diinginkan sejak ${days ? `${days} hari lalu` : 'hari ini'} · masih mau ${w.yes || 0}/3</span></li>
     </ul>
-    ${ready ? `<p class="wc-ready">Sudah 3x tetap mau, ditunda ≥3 hari, dan lolos aturan 5x. Boleh check-out! 🎉</p><div class="wc-ready-a"><button class="btn btn-lime btn-sm" data-act="wishBuyNow" data-id="${w.id}">Catat beli</button><button class="btn btn-secondary btn-sm" data-act="wishGoal" data-id="${w.id}">Jadikan target</button></div>` : ''}
+    ${ready ? `<p class="wc-ready">Sudah 3x tetap mau, ditunda minimal 3 hari, dan lolos aturan 5x. Boleh check-out.</p><div class="wc-ready-a"><button class="btn btn-lime btn-sm" data-act="wishBuyNow" data-id="${w.id}">Catat beli</button><button class="btn btn-secondary btn-sm" data-act="wishGoal" data-id="${w.id}">Jadikan target</button></div>` : ''}
   </div>`;
 }
 function wishSwipeSheet() {
   const list = (S.wishlist || []).filter(w => w.lastSwipe !== TODAY_ISO || (w.yes || 0) >= 3);
-  sheet('Beli atau Bye 💘', `<div class="sheet-body stack" style="gap:14px">
+  sheet('Beli atau Bye', `<div class="sheet-body stack" style="gap:14px">
     <p class="small muted">Geser kanan kalau masih mau, kiri untuk bye. Barang baru boleh dibeli setelah 3x tetap mau (di hari berbeda), ditunda minimal 3 hari, dan lolos aturan 5x.</p>
-    <div class="wstack" id="wstack">${list.length ? list.slice(0, 3).reverse().map(wishCardHTML).join('') : `<div class="wempty"><span>🫙</span><b>Wishlist kosong untuk hari ini</b><span>Tambah barang yang lagi kamu pengen di bawah. Besok geser lagi.</span></div>`}</div>
-    ${list.length ? `<div class="wbtns"><button class="wbtn nope" data-act="wishSwipeBtn" data-dir="-1" aria-label="Bye">✕</button><button class="wbtn like" data-act="wishSwipeBtn" data-dir="1" aria-label="Masih mau">♥</button></div>` : ''}
-    <form data-form="wishAdd" novalidate class="wadd"><input class="input" id="waItem" placeholder="Barang yang dipengen, mis. Sepatu lari" maxlength="40"><div class="money"><span>Rp</span><input class="input" id="waPrice" inputmode="numeric" data-money placeholder="Harga"></div><button class="btn btn-primary" type="submit">${ic('plus')}Tambah</button></form>
-    ${(G().byeSaved || 0) ? `<p class="small" style="text-align:center">🧊 Total tidak jadi dibelanjakan: <b>${rp(G().byeSaved)}</b></p>` : ''}
+    <div class="wstack" id="wstack">${list.length ? list.slice(0, 3).reverse().map(wishCardHTML).join('') : `<div class="wempty">${tile('package-open', 'lg')}<b>Belum ada yang perlu digeser hari ini</b><span>Tambah barang yang lagi kamu pengen di bawah. Besok geser lagi.</span></div>`}</div>
+    ${list.length ? `<div class="wbtns"><button class="wbtn nope" data-act="wishSwipeBtn" data-dir="-1" aria-label="Bye">${ic('x')}</button><button class="wbtn like" data-act="wishSwipeBtn" data-dir="1" aria-label="Masih mau">${ic('heart')}</button></div>` : ''}
+    <form data-form="wishAdd" novalidate class="wadd"><input class="input" id="waItem" placeholder="Barang yang dipengen, mis. Sepatu lari" maxlength="40"><div class="money"><span>Rp</span><input class="input" id="waPrice" inputmode="numeric" data-money placeholder="Harga"></div><button class="btn btn-primary" type="submit">${ic('plus')}Tambah ke wishlist</button></form>
+    ${(G().byeSaved || 0) ? `<p class="small" style="text-align:center">Total tidak jadi dibelanjakan: <b>${rp(G().byeSaved)}</b></p>` : ''}
   </div>`);
   bindWishSwipe();
 }
@@ -6015,7 +6125,7 @@ function wishDecide(id, dir) {
   if (card) { card.style.transform = `translateX(${dir * 520}px) rotate(${dir * 24}deg)`; card.style.opacity = '0'; }
   haptic(14);
   const g = G();
-  if (dir < 0) { S.wishlist = S.wishlist.filter(x => x.id !== id); g.byes = (g.byes || 0) + 1; g.byeSaved = (g.byeSaved || 0) + w.price; addXP(15); toast(`👋 Bye ${w.item}! ${rp(w.price)} tetap di dompetmu`); }
+  if (dir < 0) { S.wishlist = S.wishlist.filter(x => x.id !== id); g.byes = (g.byes || 0) + 1; g.byeSaved = (g.byeSaved || 0) + w.price; addXP(15); toast(`Bye, ${w.item}. ${rp(w.price)} tetap di dompetmu`); }
   else { if (w.lastSwipe !== TODAY_ISO) w.yes = (w.yes || 0) + 1; w.lastSwipe = TODAY_ISO; addXP(3); }
   checkBadges(); save();
   setTimeout(() => { wishSwipeSheet(); render(); flushGame(); }, 260);
@@ -6024,16 +6134,16 @@ function wishDecide(id, dir) {
 /* ---------- Roast lokal (saat AI tidak tersambung) ---------- */
 function localRoast() {
   const from = iso(addDays(TODAY, -6)), wk = S.tx.filter(t => t.type === 'expense' && t.date >= from);
-  if (!wk.length) return 'Seminggu nggak ada pengeluaran tercatat? Antara kamu biksu, atau lupa nyatet. Aku curiga yang kedua 👀';
+  if (!wk.length) return 'Seminggu nggak ada pengeluaran tercatat? Antara kamu biksu, atau lupa nyatet. Aku curiga yang kedua.';
   const by = {}; wk.forEach(t => { by[t.cat] = (by[t.cat] || 0) + t.amount; });
   const [topK, topV] = Object.entries(by).sort((a, b) => b[1] - a[1])[0];
   const n = k => wk.filter(t => t.cat === k).length, lines = [];
-  if (n('kopi') >= 3) lines.push(`Kopi ${n('kopi')}x seminggu. Kamu pelanggan atau pemegang saham kedai kopinya? ☕`);
-  if (n('makanan') >= 10) lines.push(`${n('makanan')} kali jajan makan. Perutmu punya langganan premium ya 🍜`);
-  if ((by.belanja || 0) > 0) lines.push(`Belanja ${rp(by.belanja)}. Keranjang Shopee-mu kayaknya lebih rajin olahraga daripada kamu 🛒`);
-  if ((by.hiburan || 0) > 0) lines.push(`Hiburan ${rp(by.hiburan)}. Healing terus, kapan sembuhnya? 🎬`);
-  if (!lines.length) lines.push(`Juara pengeluaranmu minggu ini: ${CATS[topK].label} (${rp(topV)}). Konsisten sih, sayang konsistennya di situ 😮‍💨`);
-  return `🌶️ Roast mingguan:\n- ${lines.slice(0, 3).join('\n- ')}\n\nTapi serius: coba tantangan "${n('kopi') >= 3 ? 'Kopi Detox 7 Hari' : 'No Checkout 7 Hari'}" di Pencapaian. Aku yakin kamu bisa 💪`;
+  if (n('kopi') >= 3) lines.push(`Kopi ${n('kopi')}x seminggu. Kamu pelanggan atau pemegang saham kedai kopinya?`);
+  if (n('makanan') >= 10) lines.push(`${n('makanan')} kali jajan makan. Perutmu punya langganan premium ya.`);
+  if ((by.belanja || 0) > 0) lines.push(`Belanja ${rp(by.belanja)}. Keranjang belanjamu lebih rajin olahraga daripada kamu.`);
+  if ((by.hiburan || 0) > 0) lines.push(`Hiburan ${rp(by.hiburan)}. Healing terus, kapan sembuhnya?`);
+  if (!lines.length) lines.push(`Juara pengeluaranmu minggu ini: ${CATS[topK].label} (${rp(topV)}). Konsisten sih, sayang konsistennya di situ.`);
+  return `Roast mingguan:\n- ${lines.slice(0, 3).join('\n- ')}\n\nTapi serius: coba tantangan "${n('kopi') >= 3 ? 'Kopi Detox 7 Hari' : 'No Checkout 7 Hari'}" di Pencapaian. Kamu pasti bisa.`;
 }
 // Perintah chat yang membuka fitur game.
 function gameCommand(text) {
@@ -6045,7 +6155,9 @@ function gameCommand(text) {
 }
 
 /* =====================================================================
-   DEXTER WRAPPED — story layar penuh ala Spotify Wrapped
+   DEXTER WRAPPED: story layar penuh ala Spotify Wrapped.
+   Gaya: blok warna solid, tipografi raksasa, bentuk geometris, daftar Top 5
+   dengan "cover art" (logo merek asli / ikon kategori). Tanpa emoji.
    ===================================================================== */
 function wrappedAvailable() {
   const prev = cycle(-1), hasPrev = S.tx.some(t => t.date >= prev.startISO && t.date <= prev.endISO);
@@ -6054,21 +6166,20 @@ function wrappedAvailable() {
   if (S.tx.some(t => t.date >= cur.startISO)) return into >= 5 ? {off: 0, label: wrappedName(cur)} : (hasPrev ? {off: -1, label: wrappedName(prev)} : null);
   return null;
 }
-const PERSONALITIES = [
-  {id: 'saver', e: '🤫', t: 'The Silent Saver', d: 'Diam-diam menabung banyak. Dompetmu kalem, rekening tabunganmu yang berisik.', test: x => x.savingsRate >= 25},
-  {id: 'kopi', e: '☕', t: 'The Kopi Connoisseur', d: 'Hidupmu ditenagai kafein. Barista hafal pesananmu, mungkin juga namamu.', test: x => x.share.kopi >= 8 || x.count.kopi >= 8},
-  {id: 'foodie', e: '🍜', t: 'The Foodie Explorer', d: 'Cinta pertamamu adalah makanan. Setiap hari adalah petualangan rasa baru.', test: x => x.share.makanan >= 35},
-  {id: 'weekend', e: '🎉', t: 'The Weekend Warrior', d: 'Senin–Jumat hemat, Sabtu–Minggu sultan. Weekend adalah panggung utamamu.', test: x => x.weekendShare >= 45},
-  {id: 'night', e: '🌙', t: 'The Night Shopper', d: 'Jempolmu paling aktif setelah jam 8 malam. Keranjang belanja tidak pernah tidur.', test: x => x.nightShare >= 35},
-  {id: 'giver', e: '💝', t: 'The Generous Soul', d: 'Uangmu banyak mengalir untuk orang lain. Keluarga dan teman beruntung punya kamu.', test: x => (x.share.keluarga || 0) + (x.share.sosial || 0) >= 20},
-  {id: 'mobile', e: '🛵', t: 'The Road Runner', d: 'Selalu di jalan. Ojol dan bensin adalah sahabat setiamu.', test: x => x.share.transportasi >= 20},
-  {id: 'shopper', e: '🛍️', t: 'The Checkout Champion', d: 'Tombol "Beli Sekarang" mengenalmu dengan baik. Waktunya Beli atau Bye!', test: x => x.share.belanja >= 15},
-  {id: 'planner', e: '📐', t: 'The Steady Planner', d: 'Rapi, terukur, dan konsisten. Budget-mu bukan sekadar wacana.', test: () => true},
-];
-// Nama siklus untuk Wrapped: bulan yang paling banyak tercakup (gajian 28 Okt → "November").
+// Nama siklus: bulan yang paling banyak tercakup (gajian 28 Okt → "November").
 const wrappedName = c => { const mid = addDays(c.start, 15); return `${BULAN[mid.getMonth()]} ${mid.getFullYear()}`; };
 const GENERIC_DESC = /^(makan|sarapan|ngopi|kopi|parkir|bensin|jajan|belanja|transfer|bayar|tarik|top ?up|gaji|setor|isi|beli|ongkir|snack|minum|galon|laundry|pulsa|kuota|token|sewa|kos|cicilan)\b/i;
-const SOUNDTRACK = {saver: 'Tabungan di Atas Awan (Lo-Fi)', kopi: 'Espresso Patah Hati', foodie: 'Laper Tengah Malam (Remix)', weekend: 'Sabtu Sultan, Senin Sobat Misqueen', night: 'Checkout Jam 2 Pagi', giver: 'Bahagia Itu Berbagi', mobile: 'Di Jalan Bersama Driver', shopper: 'Keranjang Penuh, Hati Kosong', planner: 'Sesuai Rencana (Acoustic)'};
+const PERSONALITIES = [
+  {id: 'saver', i: 'vault', t: 'The Silent Saver', d: 'Diam-diam menabung banyak. Dompetmu kalem, rekening tabunganmu yang berisik.', test: x => x.savingsRate >= 25},
+  {id: 'kopi', i: 'coffee', t: 'The Kopi Connoisseur', d: 'Hidupmu ditenagai kafein. Barista hafal pesananmu, mungkin juga namamu.', test: x => x.share.kopi >= 8 || x.count.kopi >= 8},
+  {id: 'foodie', i: 'utensils-crossed', t: 'The Foodie Explorer', d: 'Cinta pertamamu adalah makanan. Setiap hari adalah petualangan rasa baru.', test: x => x.share.makanan >= 35},
+  {id: 'weekend', i: 'calendar-heart', t: 'The Weekend Warrior', d: 'Senin sampai Jumat hemat, Sabtu–Minggu sultan. Weekend adalah panggung utamamu.', test: x => x.weekendShare >= 45},
+  {id: 'night', i: 'moon-star', t: 'The Night Shopper', d: 'Jempolmu paling aktif setelah jam 8 malam. Keranjang belanja tidak pernah tidur.', test: x => x.nightShare >= 35},
+  {id: 'giver', i: 'hand-heart', t: 'The Generous Soul', d: 'Uangmu banyak mengalir untuk orang lain. Keluarga dan teman beruntung punya kamu.', test: x => (x.share.keluarga || 0) + (x.share.sosial || 0) >= 20},
+  {id: 'mobile', i: 'bike', t: 'The Road Runner', d: 'Selalu di jalan. Ojol dan bensin adalah sahabat setiamu.', test: x => x.share.transportasi >= 20},
+  {id: 'shopper', i: 'shopping-bag', t: 'The Checkout Champion', d: 'Tombol "Beli Sekarang" mengenalmu dengan baik. Waktunya Beli atau Bye.', test: x => x.share.belanja >= 15},
+  {id: 'planner', i: 'compass', t: 'The Steady Planner', d: 'Rapi, terukur, dan konsisten. Budget-mu bukan sekadar wacana.', test: () => true},
+];
 function wrappedData(off) {
   const c = cycle(off), st = stats(off);
   const list = S.tx.filter(t => t.date >= c.startISO && t.date <= c.endISO);
@@ -6079,16 +6190,16 @@ function wrappedData(off) {
   const flexCat = byCat.filter(([k]) => FLEX.includes(k)), flexTotal = sum(flexCat.map(([, v]) => v));
   const share = Object.fromEntries(byCat.map(([k, v]) => [k, expense ? Math.round(v / expense * 100) : 0]));
   const count = {}; exp.forEach(t => { count[t.cat] = (count[t.cat] || 0) + 1; });
-  // Tempat langganan: merek/toko yang dikenali, atau deskripsi spesifik (bukan "Makan siang", "Parkir").
-  const group = pick => { const o = {}; exp.forEach(t => { const name = pick(t); if (!name) return; const p = o[name.toLowerCase()] ||= {name, n: 0, total: 0}; p.n++; p.total += t.amount; }); return Object.values(o).sort((a, b) => b.n - a.n || b.total - a.total).slice(0, 5); };
-  let topPlaces = group(t => brandFor(t.desc)?.n || (GENERIC_DESC.test(t.desc.trim()) ? null : t.desc.trim().replace(/^\w/, x => x.toUpperCase())));
+  // Tempat langganan: merek/toko yang dikenali (dengan logonya), atau deskripsi spesifik.
+  const group = pick => { const o = {}; exp.forEach(t => { const b = brandFor(t.desc), name = pick(t, b); if (!name) return; const p = o[name.toLowerCase()] ||= {name, n: 0, total: 0, brand: b, cat: t.cat}; p.n++; p.total += t.amount; }); return Object.values(o).sort((a, b) => b.n - a.n || b.total - a.total).slice(0, 5); };
+  let topPlaces = group((t, b) => b?.n || (GENERIC_DESC.test(t.desc.trim()) ? null : t.desc.trim().replace(/^\w/, x => x.toUpperCase())));
   const placesAreHabits = !topPlaces.length;
   if (placesAreHabits) topPlaces = group(t => t.desc.trim().replace(/^\w/, x => x.toUpperCase()));
   const byDay = {}; exp.forEach(t => { byDay[t.date] = (byDay[t.date] || 0) + t.amount; });
   const peak = Object.entries(byDay).sort((a, b) => b[1] - a[1])[0];
   const weekend = sum(exp.filter(t => [0, 6].includes(pISO(t.date).getDay())).map(t => t.amount));
-  const hours = Array(24).fill(0); exp.forEach(t => { const h = +(t.time || '12').slice(0, 2); if (h >= 0 && h < 24) hours[h] += 1; });
-  let bestH = 0; for (let h = 0; h < 24; h++) if (hours[h] + (hours[h + 1] || 0) > hours[bestH] + (hours[bestH + 1] || 0)) bestH = h;
+  const hours = Array(24).fill(0); exp.forEach(t => { const h = +(t.time || '12').slice(0, 2); if (h >= 0 && h < 24) hours[h] += t.amount; });
+  let bestH = 0; for (let h = 0; h < 23; h++) if (hours[h] + hours[h + 1] > hours[bestH] + hours[bestH + 1]) bestH = h;
   const night = exp.filter(t => +(t.time || '12').slice(0, 2) >= 20).length;
   const savingsRate = income > 0 ? Math.round((st.saving - (st.withdraw || 0)) / income * 100) : 0;
   const prevSt = stats(off - 1), change = prevSt.expense ? Math.round((expense - prevSt.expense) / prevSt.expense * 100) : null;
@@ -6097,32 +6208,82 @@ function wrappedData(off) {
   const challenges = (g.challenges || []).filter(x => x.status === 'done' && x.closed >= c.startISO && x.closed <= c.endISO);
   const x = {share: new Proxy(share, {get: (o, k) => o[k] || 0}), count: new Proxy(count, {get: (o, k) => o[k] || 0}), savingsRate, weekendShare: expense ? Math.round(weekend / expense * 100) : 0, nightShare: exp.length ? Math.round(night / exp.length * 100) : 0};
   const persona = PERSONALITIES.find(p => p.test(x));
-  return {c, label: wrappedName(c), range: cycleLabel(c), flexCat, flexTotal, placesAreHabits, off, income, expense, n: list.length, nExp: exp.length, perDay: Math.round(list.length / c.days * 10) / 10, byCat, share, topPlaces, peak, weekendShare: x.weekendShare, nightShare: x.nightShare, bestH, savingsRate, change, moods, topMood, badges, challenges, streakBest: g.streak?.best || 0, persona, soundtrack: SOUNDTRACK[persona.id], name: S.name};
+  return {c, label: wrappedName(c), range: cycleLabel(c), off, income, expense, n: list.length, perDay: Math.round(list.length / c.days * 10) / 10, byCat, flexCat, flexTotal, share, count, topPlaces, placesAreHabits, peak, hours, weekendShare: x.weekendShare, nightShare: x.nightShare, bestH, savingsRate, change, moods, topMood, badges, challenges, streakBest: g.streak?.best || 0, persona, name: S.name};
 }
+// Bentuk geometris dekoratif (SVG), bukan emoji.
+const SHAPES = {
+  burst: (c, s = 120) => `<svg class="sh" viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true"><polygon fill="${c}" points="${Array.from({length: 24}, (_, k) => { const r = k % 2 ? 34 : 50, a = k * Math.PI / 12; return `${50 + r * Math.cos(a)},${50 + r * Math.sin(a)}`; }).join(' ')}"/></svg>`,
+  ring: (c, s = 160) => `<svg class="sh" viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="${c}" stroke-width="14"/></svg>`,
+  dot: (c, s = 120) => `<svg class="sh" viewBox="0 0 100 100" width="${s}" height="${s}" aria-hidden="true"><circle cx="50" cy="50" r="50" fill="${c}"/></svg>`,
+  half: (c, s = 180) => `<svg class="sh" viewBox="0 0 100 50" width="${s}" height="${s / 2}" aria-hidden="true"><path d="M0 50a50 50 0 0 1 100 0z" fill="${c}"/></svg>`,
+  wave: (c, s = 220) => `<svg class="sh" viewBox="0 0 200 40" width="${s}" height="${s / 5}" aria-hidden="true"><path d="M0 20q25-20 50 0t50 0 50 0 50 0" fill="none" stroke="${c}" stroke-width="10" stroke-linecap="round"/></svg>`,
+  pill: (c, s = 200) => `<svg class="sh" viewBox="0 0 100 40" width="${s}" height="${s * .4}" aria-hidden="true"><rect width="100" height="40" rx="20" fill="${c}"/></svg>`,
+};
+const sh = (name, c, s, pos) => `<span class="ws-shape" style="${pos}">${SHAPES[name](c, s)}</span>`;
+// "Cover art": logo merek asli bila ada, selain itu ikon kategori di kotak warna.
+function coverArt(p, size = '') {
+  const b = p.brand;
+  if (b?.f) return `<span class="ws-cover ${size}" style="--bc:${b.c}"><img src="assets/brands/${b.f}" alt="" onerror="this.parentNode.classList.add('nologo');this.remove()"><b>${esc(b.n.slice(0, 2).toUpperCase())}</b></span>`;
+  return `<span class="ws-cover icon ${size}">${ic(CATS[p.cat]?.icon || 'store')}</span>`;
+}
+const catCover = (k, size = '') => `<span class="ws-cover icon cat-${k} ${size}">${ic(CATS[k]?.icon || 'shapes')}</span>`;
 const W = {i: 0, slides: [], timer: null, paused: false, data: null};
+function hourChart(d) {
+  const max = Math.max(1, ...d.hours);
+  return `<svg class="ws-hours" viewBox="0 0 240 90" preserveAspectRatio="none" aria-hidden="true">${d.hours.map((v, h) => { const hh = Math.max(2, v / max * 80); return `<rect x="${h * 10 + 1}" y="${86 - hh}" width="8" height="${hh}" rx="2" fill="${h === d.bestH || h === d.bestH + 1 ? '#EFFF00' : 'rgba(255,255,255,.28)'}"/>`; }).join('')}</svg><div class="ws-hours-x"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div>`;
+}
 function wrappedSlides(d) {
-  const top = d.flexCat.slice(0, 5), max = top[0]?.[1] || 1, fpct = v => d.flexTotal ? Math.round(v / d.flexTotal * 100) : 0;
-  const s = [];
-  s.push(`<div class="ws ws-intro"><span class="ws-kicker">Dexter Wrapped</span><h2>${esc(d.label)}</h2><p class="ws-range">${esc(d.range)}</p><p>Hai ${esc(d.name.split(' ')[0])}, siklus gajimu ${d.off < 0 ? 'sudah selesai' : 'lagi seru-serunya'}. Yuk putar ulang cerita uangmu 🎧</p><span class="ws-tap">Ketuk untuk lanjut ›</span></div>`);
-  s.push(`<div class="ws ws-count"><span class="ws-kicker">Siklus ini kamu mencatat</span><b class="ws-huge" data-wcount="${d.n}">${d.n}</b><h3>transaksi</h3><p>Rata-rata <b>${String(d.perDay).replace('.', ',')}</b> per hari. ${d.n >= 60 ? 'Rajin banget, akuntan pun minder 📒' : d.n >= 25 ? 'Konsisten! Dexter bangga 🫶' : 'Lumayan, siklus depan kita naikkan ya 💪'}</p></div>`);
-  s.push(`<div class="ws ws-money"><span class="ws-kicker">Uang yang lewat tanganmu</span><div class="ws-io"><span>⬇️ Masuk</span><b>${rp(d.income)}</b></div><div class="ws-io"><span>⬆️ Keluar</span><b>${rp(d.expense)}</b></div>${d.change != null ? `<p>${d.change > 0 ? `Pengeluaran naik <b>${d.change}%</b> dari siklus sebelumnya 📈` : d.change < 0 ? `Pengeluaran turun <b>${-d.change}%</b> dari siklus sebelumnya. Mantap 📉` : 'Pengeluaran sama persis dengan siklus lalu. Stabil!'}</p>` : ''}</div>`);
-  if (top.length) s.push(`<div class="ws ws-top"><span class="ws-kicker">Top kategori gaya hidupmu</span><h2>#1 ${CATS[top[0][0]].label}</h2><ol class="ws-rank">${top.map(([k, v], i) => `<li style="--d:${i * 120}ms"><span class="r-n">${i + 1}</span><span class="r-t">${CATS[k].label}<i style="width:${Math.max(8, v / max * 100)}%"></i></span><span class="r-v">${fpct(v)}%</span></li>`).join('')}</ol></div>`);
-  if (d.topPlaces[0]) s.push(`<div class="ws ws-place"><span class="ws-kicker">${d.placesAreHabits ? 'Yang paling sering kamu catat' : 'Tempat langgananmu'}</span><h2 class="ws-big">${esc(d.topPlaces[0].name)}</h2><p>${d.placesAreHabits ? 'Tercatat' : 'Kamu ke sana'} <b>${d.topPlaces[0].n} kali</b> siklus ini.${d.topPlaces[0].n >= 8 ? ' Mungkin sudah waktunya minta kartu member 😆' : ''}</p>${d.topPlaces.length > 1 ? `<ul class="ws-places">${d.topPlaces.slice(1, 5).map(p => `<li><span>${esc(p.name)}</span><b>${p.n}x</b></li>`).join('')}</ul>` : ''}</div>`);
-  if (d.peak) s.push(`<div class="ws ws-time"><span class="ws-kicker">Momen paling boros</span><h2>${fmtD(d.peak[0], 'day')}</h2><p>Hari itu keluar <b>${rp(d.peak[1])}</b>.</p><div class="ws-chips"><span>🕖 Jam rawan<br><b>${pad(d.bestH)}.00–${pad((d.bestH + 2) % 24)}.00</b></span><span>🎉 Weekend<br><b>${d.weekendShare}% pengeluaran</b></span></div></div>`);
-  s.push(`<div class="ws ws-save"><span class="ws-kicker">Rumus kaya: savings rate</span><b class="ws-huge">${d.savingsRate}%</b><p>${d.savingsRate >= 30 ? 'Mesin kaya mode ON. Kamu di level yang jarang dicapai anak muda 🚀' : d.savingsRate >= 20 ? 'Hebat! Kamu sudah menabung seperlima penghasilanmu 🐷' : d.savingsRate >= 10 ? 'Sudah di jalur yang benar. Target berikutnya 20% ya ✨' : 'Siklus depan, yuk tabung minimal 10% di hari gajian 💪'}</p><p class="ws-note">Naikkan income + naikkan savings rate = kaya. Kata Suli, dan Dexter setuju.</p></div>`);
-  const mood = d.topMood;
-  s.push(`<div class="ws ws-feat"><span class="ws-kicker">Highlight siklus ini</span><div class="ws-grid">
-    <span><em>🔥</em><b>${d.streakBest} hari</b><small>streak terbaik</small></span>
-    <span><em>🏅</em><b>${d.badges.length}</b><small>lencana baru</small></span>
-    <span><em>🎯</em><b>${d.challenges.length}</b><small>tantangan selesai</small></span>
-    <span><em>${mood ? mood[0] : '🫥'}</em><b>${mood ? MOODS.find(m => m[0] === mood[0])?.[1] || 'mood' : 'belum ada'}</b><small>mood belanja terbanyak</small></span>
-  </div>${d.badges.length ? `<p>${d.badges.map(id => BADGES[id].e + ' ' + BADGES[id].t).join(' · ')}</p>` : '<p>Siklus depan kumpulkan lencana di menu Pencapaian ya!</p>'}</div>`);
-  s.push(`<div class="ws ws-persona"><span class="ws-kicker">Kepribadian uangmu adalah…</span><span class="ws-emoji">${d.persona.e}</span><h2>${d.persona.t}</h2><p>${d.persona.d}</p><div class="ws-track">🎵 Soundtrack siklusmu<br><b>“${d.soundtrack}”</b></div></div>`);
+  const top = d.flexCat.slice(0, 5), fpct = v => d.flexTotal ? Math.round(v / d.flexTotal * 100) : 0;
+  const s = [], first = esc(d.name.split(' ')[0]);
+  // 0. Pembuka
+  s.push(`<div class="ws ws-intro">${sh('burst', '#080B8F', 210, 'right:-50px;top:14%')}${sh('dot', '#8E92F2', 150, 'left:-40px;bottom:12%')}${sh('wave', '#080B8F', 200, 'right:24px;bottom:22%')}
+    <span class="ws-kicker">Dexter Wrapped</span><h2 class="ws-mega">${esc(BULAN[addDays(d.c.start, 15).getMonth()])}<br>${addDays(d.c.start, 15).getFullYear()}</h2><p>${first}, ini cerita uangmu ${d.off < 0 ? 'selama siklus kemarin' : 'di siklus ini sejauh ini'}.</p><p class="ws-range">${esc(d.range)}</p><span class="ws-tap">Ketuk untuk mulai ${ic('arrow-right')}</span></div>`);
+  // 1. Jumlah transaksi
+  s.push(`<div class="ws ws-count">${sh('ring', '#EFFF00', 220, 'right:-70px;top:10%')}${sh('half', '#8E92F2', 200, 'left:-20px;bottom:0')}
+    <span class="ws-kicker">Kamu mencatat</span><b class="ws-huge" data-wcount="${d.n}">${d.n}</b><h3>transaksi</h3><p>Rata-rata <b>${String(d.perDay).replace('.', ',')}</b> per hari. ${d.n >= 60 ? 'Akuntan pun minder.' : d.n >= 25 ? 'Konsisten, Dexter bangga.' : 'Siklus depan kita naikkan, ya.'}</p></div>`);
+  // 2. Uang masuk vs keluar (bar proporsional)
+  const mx = Math.max(d.income, d.expense, 1);
+  s.push(`<div class="ws ws-money">${sh('burst', '#EFFF00', 130, 'right:-30px;top:12%')}
+    <span class="ws-kicker">Uang yang lewat tanganmu</span>
+    <div class="ws-bars2"><div><span>Masuk</span><i style="--w:${d.income / mx * 100}%"></i><b>${rp(d.income)}</b></div><div><span>Keluar</span><i class="out" style="--w:${d.expense / mx * 100}%"></i><b>${rp(d.expense)}</b></div></div>
+    ${d.change != null ? `<p>${d.change > 0 ? `Pengeluaran naik <b>${d.change}%</b> dari siklus sebelumnya.` : d.change < 0 ? `Pengeluaran turun <b>${-d.change}%</b> dari siklus sebelumnya. Mantap.` : 'Pengeluaran sama dengan siklus lalu. Stabil.'}</p>` : ''}</div>`);
+  // 3. Top kategori (seperti Top Artists)
+  if (top.length) s.push(`<div class="ws ws-top">${sh('dot', '#EFFF00', 90, 'right:24px;top:9%')}
+    <span class="ws-kicker">Top kategori gaya hidupmu</span>
+    <div class="ws-hero">${catCover(top[0][0], 'xl')}<div><small>#1</small><h2>${CATS[top[0][0]].label}</h2><span>${fpct(top[0][1])}% dari belanja gaya hidup</span></div></div>
+    <ol class="ws-rank">${top.slice(1).map(([k, v], i) => `<li style="--d:${i * 110}ms"><span class="r-n">${i + 2}</span>${catCover(k)}<span class="r-t">${CATS[k].label}</span><span class="r-v">${fpct(v)}%</span></li>`).join('')}</ol></div>`);
+  // 4. Tempat langganan (seperti Top Songs, dengan logo asli)
+  if (d.topPlaces[0]) s.push(`<div class="ws ws-place">${sh('half', '#080B8F', 240, 'right:-60px;bottom:-10px')}
+    <span class="ws-kicker">${d.placesAreHabits ? 'Paling sering kamu catat' : 'Tempat langgananmu'}</span>
+    <div class="ws-hero">${coverArt(d.topPlaces[0], 'xl')}<div><small>#1</small><h2>${esc(d.topPlaces[0].name)}</h2><span>${d.topPlaces[0].n} kali siklus ini</span></div></div>
+    ${d.topPlaces.length > 1 ? `<ol class="ws-rank dark">${d.topPlaces.slice(1).map((p, i) => `<li style="--d:${i * 110}ms"><span class="r-n">${i + 2}</span>${coverArt(p)}<span class="r-t">${esc(p.name)}</span><span class="r-v">${p.n}x</span></li>`).join('')}</ol>` : ''}</div>`);
+  // 5. Jam rawan (grafik 24 jam)
+  if (d.peak) s.push(`<div class="ws ws-time">${sh('ring', '#8E92F2', 170, 'left:-60px;top:12%')}
+    <span class="ws-kicker">Jam rawan belanjamu</span><h2 class="ws-big">${pad(d.bestH)}.00–${pad((d.bestH + 2) % 24)}.00</h2>${hourChart(d)}
+    <div class="ws-facts"><div><small>Hari paling boros</small><b>${fmtD(d.peak[0], 'day')}</b></div><div><small>Porsi weekend</small><b>${d.weekendShare}%</b></div></div></div>`);
+  // 6. Savings rate
+  s.push(`<div class="ws ws-save">${sh('burst', '#080B8F', 180, 'right:-40px;bottom:10%')}${sh('pill', '#8E92F2', 140, 'left:-30px;top:16%')}
+    <span class="ws-kicker">Savings rate</span><b class="ws-huge">${d.savingsRate}%</b><p>${d.savingsRate >= 30 ? 'Mode mesin kaya. Jarang ada anak muda di level ini.' : d.savingsRate >= 20 ? 'Seperlima penghasilanmu sudah aman di tabungan.' : d.savingsRate >= 10 ? 'Sudah di jalur yang benar. Target berikutnya 20%.' : 'Siklus depan, sisihkan minimal 10% di hari gajian.'}</p><p class="ws-note">Naikkan income + naikkan savings rate = kaya.</p></div>`);
+  // 7. Highlight
+  const mood = d.topMood && moodOf(d.topMood[0]);
+  s.push(`<div class="ws ws-feat">${sh('dot', '#EFFF00', 110, 'right:-30px;top:10%')}
+    <span class="ws-kicker">Highlight siklus ini</span><div class="ws-grid">
+    <div>${ic('flame')}<b>${d.streakBest} hari</b><small>streak terbaik</small></div>
+    <div>${ic('medal')}<b>${d.badges.length}</b><small>lencana baru</small></div>
+    <div>${ic('target')}<b>${d.challenges.length}</b><small>tantangan selesai</small></div>
+    <div>${ic(mood ? mood[1] : 'circle-dashed')}<b>${mood ? mood[2] : '—'}</b><small>mood belanja terbanyak</small></div>
+  </div>${d.badges.length ? `<p>${d.badges.map(id => BADGES[id].t).join(' · ')}</p>` : '<p>Kumpulkan lencana di menu Pencapaian untuk siklus depan.</p>'}</div>`);
+  // 8. Kepribadian uang
+  s.push(`<div class="ws ws-persona">${sh('dot', '#5C61E8', 160, 'left:-50px;bottom:8%')}
+    <span class="ws-sticker-wrap">${SHAPES.burst('#EFFF00', 230)}<span class="ws-sticker">${ic(d.persona.i)}</span></span><span class="ws-kicker">Kepribadian uangmu</span><h2 class="ws-mega sm">${d.persona.t}</h2><p>${d.persona.d}</p>
+    <div class="ws-traits"><span>${d.weekendShare}% belanja di weekend</span><span>${d.nightShare}% transaksi setelah jam 20.00</span>${top[0] ? `<span>#1 ${CATS[top[0][0]].label}</span>` : ''}</div></div>`);
+  // 9. Ringkasan (bisa dibagikan)
   s.push(`<div class="ws ws-sum"><div class="ws-card" id="wsCard">
-    <span class="ws-kicker">Dexter Wrapped · ${esc(d.label)}</span>
-    <div class="ws-sum-p"><span>${d.persona.e}</span><b>${d.persona.t}</b></div>
-    <dl><div><dt>Top kategori</dt><dd>${top[0] ? CATS[top[0][0]].label : '-'}</dd></div><div><dt>${d.placesAreHabits ? 'Paling sering' : 'Tempat langganan'}</dt><dd>${esc(d.topPlaces[0]?.name || '-')}</dd></div><div><dt>Savings rate</dt><dd>${d.savingsRate}%</dd></div><div><dt>Transaksi</dt><dd>${d.n}</dd></div><div><dt>Streak terbaik</dt><dd>${d.streakBest} hari 🔥</dd></div><div><dt>Soundtrack</dt><dd>${esc(d.soundtrack)}</dd></div></dl>
-  </div><div class="ws-actions"><button class="btn btn-lime" data-act="wrappedShare">${ic('share-2')}Bagikan ke Story</button><button class="btn btn-on-navy" data-act="wrappedReplay">${ic('rotate-ccw')}Putar lagi</button></div><p class="ws-note">Gambar yang dibagikan tidak memuat nominal rupiah, hanya persentase dan jumlah.</p></div>`);
+    <div class="wc-head"><span class="ws-kicker">Dexter Wrapped</span><b>${esc(d.label)}</b></div>
+    <div class="wc-cols"><div><small>Top kategori</small><ol>${top.slice(0, 5).map(([k]) => `<li>${CATS[k].label}</li>`).join('')}</ol></div><div><small>${d.placesAreHabits ? 'Paling sering' : 'Top tempat'}</small><ol>${d.topPlaces.slice(0, 5).map(p => `<li>${esc(p.name)}</li>`).join('')}</ol></div></div>
+    <div class="wc-stats"><div><small>Savings rate</small><b>${d.savingsRate}%</b></div><div><small>Transaksi</small><b>${d.n}</b></div></div>
+    <div class="wc-persona"><small>Kepribadian uang</small><b>${d.persona.t}</b></div>
+  </div><div class="ws-actions"><button class="btn btn-navy" data-act="wrappedShare">${ic('share-2')}Bagikan ke Story</button><button class="btn btn-ghost-navy" data-act="wrappedReplay">${ic('rotate-ccw')}Putar lagi</button></div><p class="ws-note">Gambar yang dibagikan tidak memuat nominal rupiah.</p></div>`);
   return s;
 }
 function openWrapped(off) {
@@ -6138,7 +6299,7 @@ function openWrapped(off) {
   el.hidden = false; document.body.classList.add('wr-open');
   el.querySelector('.wr-prev').onclick = () => wrappedGo(W.i - 1);
   el.querySelector('.wr-next').onclick = () => wrappedGo(W.i + 1);
-  // Tahan layar untuk menjeda (seperti IG/Spotify story); ketuk kiri/kanan untuk mundur/maju.
+  // Tahan layar untuk menjeda (seperti story); ketuk kiri/kanan untuk mundur/maju.
   el.onpointerdown = e => { if (!e.target.closest('button:not(.wr-prev):not(.wr-next)')) { W.paused = true; el.classList.add('paused'); } };
   el.onpointerup = el.onpointercancel = () => { W.paused = false; el.classList.remove('paused'); };
   award('wrapped'); addXP(20); save();
@@ -6147,44 +6308,46 @@ function openWrapped(off) {
 function wrappedGo(i) {
   const el = $('#wrapped'); if (!el) return;
   if (i < 0) i = 0;
-  if (i >= W.slides.length) return; // slide terakhir: tetap di ringkasan
+  if (i >= W.slides.length) return;
   W.i = i;
   const stage = el.querySelector('.wr-stage');
   stage.innerHTML = W.slides[i]; stage.firstElementChild.classList.add('in');
   el.dataset.slide = i;
+  el.classList.toggle('dark-ui', [0, 4, 6].includes(i) || i === W.slides.length - 1 ? false : true);
+  el.classList.toggle('light-ui', [0, 4, 6].includes(i) || i === W.slides.length - 1);
   el.querySelectorAll('.wr-bars span').forEach((b, j) => { b.className = j < i ? 'done' : j === i ? 'now' : ''; });
   const big = stage.querySelector('[data-wcount]'); if (big && !REDUCED) { const n = +big.dataset.wcount, t0 = performance.now(); const tick = t => { const p = Math.min(1, (t - t0) / 900); big.textContent = Math.round(n * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   icons(); haptic(6);
   clearInterval(W.timer);
   if (i < W.slides.length - 1) { let left = 6500; W.timer = setInterval(() => { if (W.paused || document.hidden) return; left -= 100; if (left <= 0) { clearInterval(W.timer); wrappedGo(W.i + 1); } }, 100); }
-  if (i === W.slides.length - 1) confetti();
 }
 function closeWrapped() { clearInterval(W.timer); const el = $('#wrapped'); if (el) { el.hidden = true; el.innerHTML = ''; } document.body.classList.remove('wr-open'); render(); flushGame(); }
-// Gambar 1080x1920 untuk IG Story / TikTok: tanpa nominal rupiah.
+// Gambar 1080x1920 untuk IG Story / TikTok, gaya kartu ringkasan Spotify Wrapped. Tanpa nominal rupiah.
 async function wrappedImage(d) {
   try { await document.fonts?.ready; } catch (e) {}
   const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1920; const x = cv.getContext('2d');
   const font = (w, s) => `${w} ${s}px Geist, Inter, system-ui, sans-serif`;
-  const bg = x.createLinearGradient(0, 0, 1080, 1920); bg.addColorStop(0, '#2B30D6'); bg.addColorStop(.55, '#080B8F'); bg.addColorStop(1, '#10106D'); x.fillStyle = bg; x.fillRect(0, 0, 1080, 1920);
-  const blob = (cx, cy, r, c) => { const g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, c); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2); };
-  blob(900, 260, 520, 'rgba(239,255,0,.45)'); blob(120, 1700, 560, 'rgba(142,146,242,.45)'); blob(980, 1500, 300, 'rgba(239,255,0,.18)');
-  x.fillStyle = '#EFFF00'; x.font = font(700, 44); x.fillText('✦ DEXTER WRAPPED', 90, 170);
-  x.fillStyle = 'rgba(255,255,255,.75)'; x.font = font(500, 40); x.fillText(d.label, 90, 230);
-  x.font = '180px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.fillText(d.persona.e, 80, 470);
-  x.fillStyle = 'rgba(255,255,255,.7)'; x.font = font(500, 40); x.fillText('Kepribadian uangku', 90, 560);
-  x.fillStyle = '#fff'; x.font = font(700, 92);
-  const wrap = (txt, maxW) => { const words = txt.split(' '), lines = []; let l = ''; for (const w of words) { const t = l ? l + ' ' + w : w; if (x.measureText(t).width > maxW && l) { lines.push(l); l = w; } else l = t; } lines.push(l); return lines; };
-  let y = 660; for (const line of wrap(d.persona.t, 900)) { x.fillText(line, 90, y); y += 104; }
-  const rows = [['Top kategori', d.flexCat[0] ? CATS[d.flexCat[0][0]].label : '-'], [d.placesAreHabits ? 'Paling sering' : 'Tempat langganan', d.topPlaces[0]?.name || '-'], ['Savings rate', `${d.savingsRate}%`], ['Transaksi dicatat', String(d.n)], ['Streak terbaik', `${d.streakBest} hari 🔥`]];
-  y += 40;
-  x.fillStyle = 'rgba(255,255,255,.08)'; const rr = (X, Y, Wd, H, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + Wd, Y, X + Wd, Y + H, r); x.arcTo(X + Wd, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + Wd, Y, r); x.closePath(); };
-  rr(70, y, 940, rows.length * 112 + 40, 48); x.fill();
-  y += 92;
-  for (const [k, v] of rows) { x.fillStyle = 'rgba(255,255,255,.6)'; x.font = font(500, 38); x.fillText(k, 120, y); x.fillStyle = '#fff'; x.font = font(700, 46); const vv = v.length > 20 ? v.slice(0, 19) + '…' : v; x.fillText(vv, 1000 - x.measureText(vv).width - 40, y); y += 112; }
-  y += 10;
-  x.fillStyle = '#EFFF00'; rr(70, y, 940, 150, 75); x.fill();
-  x.fillStyle = '#10106D'; x.font = font(600, 36); x.fillText('🎵 Soundtrack siklusku', 120, y + 62); x.font = font(700, 40); const st = `“${d.soundtrack}”`; x.fillText(st.length > 38 ? st.slice(0, 37) + '…”' : st, 120, y + 118);
-  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = font(500, 34); x.fillText('Dibuat dengan Dexter Finance ✦', 90, Math.max(y + 230, 1840));
+  const rr = (X, Y, Wd, H, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + Wd, Y, X + Wd, Y + H, r); x.arcTo(X + Wd, Y + H, X, Y + H, r); x.arcTo(X, Y + H, X, Y, r); x.arcTo(X, Y, X + Wd, Y, r); x.closePath(); };
+  const fit = (txt, maxW) => { let t = txt; while (x.measureText(t).width > maxW && t.length > 3) t = t.slice(0, -2); return t === txt ? t : t.trim() + '…'; };
+  const burst = (cx, cy, R, c) => { x.beginPath(); for (let k = 0; k < 24; k++) { const r = k % 2 ? R * .68 : R, a = k * Math.PI / 12; x[k ? 'lineTo' : 'moveTo'](cx + r * Math.cos(a), cy + r * Math.sin(a)); } x.closePath(); x.fillStyle = c; x.fill(); };
+  // latar lime + bentuk
+  x.fillStyle = '#EFFF00'; x.fillRect(0, 0, 1080, 1920);
+  burst(960, 250, 190, '#080B8F'); x.beginPath(); x.arc(90, 1830, 170, 0, Math.PI * 2); x.fillStyle = '#8E92F2'; x.fill();
+  x.fillStyle = '#10106D'; x.font = font(700, 40); x.fillText('DEXTER WRAPPED', 90, 170);
+  x.font = font(800, 120); x.fillText(BULAN[addDays(d.c.start, 15).getMonth()], 84, 300); x.fillText(String(addDays(d.c.start, 15).getFullYear()), 84, 420);
+  // kartu ringkasan navy
+  const cy0 = 520; x.fillStyle = '#080B8F'; rr(60, cy0, 960, 1010, 56); x.fill();
+  x.fillStyle = 'rgba(255,255,255,.65)'; x.font = font(600, 34); x.fillText('Top kategori', 110, cy0 + 90); x.fillText(d.placesAreHabits ? 'Paling sering' : 'Top tempat', 560, cy0 + 90);
+  const logos = await Promise.all(d.topPlaces.slice(0, 5).map(p => new Promise(ok => { if (!p.brand?.f) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = `assets/brands/${p.brand.f}`; })));
+  d.flexCat.slice(0, 5).forEach(([k], i) => { const y = cy0 + 160 + i * 78; x.fillStyle = '#EFFF00'; x.font = font(800, 40); x.fillText(String(i + 1), 110, y); x.fillStyle = '#fff'; x.font = font(600, 40); x.fillText(fit(CATS[k].label, 330), 160, y); });
+  d.topPlaces.slice(0, 5).forEach((p, i) => { const y = cy0 + 160 + i * 78; x.fillStyle = '#EFFF00'; x.font = font(800, 40); x.fillText(String(i + 1), 560, y); let tx = 610; if (logos[i]) { x.save(); rr(610, y - 40, 52, 52, 12); x.fillStyle = '#fff'; x.fill(); x.clip(); x.drawImage(logos[i], 614, y - 36, 44, 44); x.restore(); tx = 676; } x.fillStyle = '#fff'; x.font = font(600, 40); x.fillText(fit(p.name, 960 - tx), tx, y); });
+  // statistik besar
+  const sy = cy0 + 600; x.strokeStyle = 'rgba(255,255,255,.15)'; x.lineWidth = 2; x.beginPath(); x.moveTo(110, sy - 60); x.lineTo(970, sy - 60); x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.65)'; x.font = font(600, 34); x.fillText('Savings rate', 110, sy); x.fillText('Transaksi', 560, sy);
+  x.fillStyle = '#EFFF00'; x.font = font(800, 130); x.fillText(`${d.savingsRate}%`, 104, sy + 140); x.fillText(String(d.n), 554, sy + 140);
+  x.fillStyle = 'rgba(255,255,255,.65)'; x.font = font(600, 34); x.fillText('Kepribadian uang', 110, sy + 250);
+  x.fillStyle = '#fff'; x.font = font(800, 66); x.fillText(fit(d.persona.t, 860), 110, sy + 335);
+  x.fillStyle = '#10106D'; x.font = font(700, 36); x.fillText('dexter finance', 90, 1790);
   return new Promise(ok => cv.toBlob(ok, 'image/png'));
 }
 async function shareWrapped() {
@@ -6193,10 +6356,10 @@ async function shareWrapped() {
   const blob = await wrappedImage(d); if (!blob) return toast('Gagal membuat gambar');
   const file = new File([blob], `dexter-wrapped-${d.c.startISO}.png`, {type: 'image/png'});
   try {
-    if (navigator.canShare?.({files: [file]})) { await navigator.share({files: [file], title: 'Dexter Wrapped', text: `Kepribadian uangku: ${d.persona.t} ${d.persona.e}`}); return; }
+    if (navigator.canShare?.({files: [file]})) { await navigator.share({files: [file], title: 'Dexter Wrapped', text: `Kepribadian uangku: ${d.persona.t}`}); return; }
   } catch (e) { if (e.name === 'AbortError') return; }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-  toast('Gambar tersimpan. Unggah ke IG Story atau TikTok ✨');
+  toast('Gambar tersimpan. Unggah ke IG Story atau TikTok');
 }
 
 /* ---------- Aksi & form ---------- */
@@ -6204,24 +6367,24 @@ Object.assign(ACT, {
   achievements(el) { achievementsSheet(el?.dataset?.tab); },
   badgeShow(el) {
     const id = el.dataset.id, b = BADGES[id], got = G().badges?.[id];
-    sheet('Lencana', `<div class="sheet-body badge-big ${got ? 'got' : ''}"><span>${got ? b.e : '🔒'}</span><h3>${b.t}</h3><p class="muted">${b.d}</p><p class="small">${got ? `Didapat ${fmtD(got, 'long')} · +100 XP` : 'Belum terbuka. Kamu pasti bisa!'}</p><button class="btn btn-secondary btn-block" data-act="achievements">Lihat semua pencapaian</button></div>`);
+    sheet('Lencana', `<div class="sheet-body badge-big ${got ? 'got' : ''}">${tile(got ? b.i : 'lock', 'xl badge')}<h3>${b.t}</h3><p class="muted">${b.d}</p><p class="small">${got ? `Didapat ${fmtD(got, 'long')} · +100 XP` : 'Belum terbuka. Kamu pasti bisa.'}</p><button class="btn btn-secondary btn-block" data-act="achievements">Lihat semua pencapaian</button></div>`);
   },
   chalJoin(el) {
     const id = el.dataset.id, g = G();
     if (activeChallenges().length >= 2) return toast('Maksimal 2 tantangan sekaligus');
     if (activeChallenges().some(c => c.id === id)) return;
     g.challenges.push({id, ...challengeRange(id), status: 'active', joined: TODAY_ISO});
-    addXP(5); save(); toast(`${CHALLENGES[id].e} Tantangan "${CHALLENGES[id].t}" dimulai. Semangat!`);
+    addXP(5); save(); toast(`Tantangan "${CHALLENGES[id].t}" dimulai. Semangat!`);
     if ($('#sheetRoot').innerHTML) achievementsSheet('chal'); render();
   },
-  chalQuit(el) { const g = G(), c = activeChallenges().find(x => x.id === el.dataset.id); if (c) { c.status = 'quit'; c.closed = TODAY_ISO; } save(); achievementsSheet('chal'); render(); },
+  chalQuit(el) { const c = activeChallenges().find(x => x.id === el.dataset.id); if (c) { c.status = 'quit'; c.closed = TODAY_ISO; } save(); achievementsSheet('chal'); render(); },
   wishSwipe() { wishSwipeSheet(); },
   wishSwipeBtn(el) { const top = [...document.querySelectorAll('#wstack .wcard')].pop(); if (top) wishDecide(top.dataset.id, +el.dataset.dir); },
   wishBuyNow(el) {
     const w = (S.wishlist || []).find(x => x.id === el.dataset.id); if (!w) return;
     const t = {id: uid(), date: TODAY_ISO, time: nowTime(), desc: w.item, cat: w.cat || 'belanja', amount: w.price, type: 'expense', via: 'manual', account: mainAcc().id};
     S.tx.push(t); S.wishlist = S.wishlist.filter(x => x.id !== w.id); if (fiveX(w.price).pass) award('fivex');
-    save(); closeSheet(); render(); flushGame(); toast(`${w.item} dicatat. Nikmati, kamu sudah sabar dan lolos aturan 5x 🎉`, {label: 'Urungkan', fn: () => { removeTx(t.id); save(); render(); }});
+    save(); closeSheet(); render(); flushGame(); toast(`${w.item} dicatat. Nikmati, kamu sudah sabar.`, {label: 'Urungkan', fn: () => { removeTx(t.id); save(); render(); }});
   },
   wrapped(el) { closeSheet(); openWrapped(el?.dataset?.off); },
   wrappedClose() { closeWrapped(); },
@@ -6229,13 +6392,13 @@ Object.assign(ACT, {
   wrappedShare() { shareWrapped(); },
   persona() {
     const cur = S.settings.persona || 'bestie';
-    sheet('Gaya Dexter', `<div class="sheet-body stack" style="gap:10px">${Object.entries(PERSONAS).map(([k, p]) => `<button class="radio-r" role="radio" aria-checked="${cur === k}" data-act="personaSet" data-k="${k}"><span><b>${p.e} ${p.t}</b><span>${p.d}<br><i>${p.ex}</i></span></span><span class="radio-dot"></span></button>`).join('')}</div>`);
+    sheet('Gaya Dexter', `<div class="sheet-body stack" style="gap:10px">${Object.entries(PERSONAS).map(([k, p]) => `<button class="radio-r persona-r" role="radio" aria-checked="${cur === k}" data-act="personaSet" data-k="${k}">${tile(p.i)}<span><b>${p.t}</b><span>${p.d}<br><i>“${p.ex}”</i></span></span><span class="radio-dot"></span></button>`).join('')}</div>`);
   },
-  personaSet(el) { S.settings.persona = el.dataset.k; save(); closeSheet(); render(); toast(`Dexter sekarang mode ${PERSONAS[el.dataset.k].e} ${PERSONAS[el.dataset.k].t}`); },
+  personaSet(el) { S.settings.persona = el.dataset.k; save(); closeSheet(); render(); toast(`Dexter sekarang mode ${PERSONAS[el.dataset.k].t}`); },
   roast() {
     award('roast'); save();
     if (!UI.chatOpen) openChat();
-    setTimeout(() => sendChat('Roast pengeluaranku minggu ini dong 🌶️'), 250);
+    setTimeout(() => sendChat('Roast pengeluaranku minggu ini dong'), 250);
   },
   txMood(el) {
     const m = thread().msgs[+el.dataset.m], t = m && S.tx.find(x => x.id === m.txId); if (!t) return;
