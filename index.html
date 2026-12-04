@@ -464,7 +464,8 @@ label.btn{cursor:pointer}
 .bubble.md code{font:13px var(--mono);background:rgba(8,11,143,.06);padding:1px 5px;border-radius:6px}
 .bubble.md a{color:var(--navy);text-decoration:underline;text-underline-offset:2px}
 /* Tabel dari jawaban Claude: kolom teks rata kiri dan boleh turun baris; hanya kolom angka yang rata kanan tanpa patah. */
-.msg.ai .msg-body:has(.md-tw){max-width:min(94%,640px);width:100%}
+/* Gelembung bertabel boleh lebih lebar, tapi tetap dihitung bersama avatar (dulu width:100% + avatar = melebihi layar). */
+.msg.ai .msg-body:has(.md-tw){flex:1 1 auto;max-width:min(calc(100% - 40px),640px)}
 .bubble.md:has(.md-tw){padding-left:12px;padding-right:12px}
 .md-table{overflow-wrap:normal;word-break:normal;line-height:1.35}
 .md-table th,.md-table td{padding:7px 9px}
@@ -824,7 +825,7 @@ input[type=range]{width:100%;accent-color:var(--navy);height:32px}
 .cb-launch{position:fixed;right:calc(var(--gr) + 4px);bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px) + 16px);z-index:45;height:60px;min-width:60px;border-radius:30px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 17px;box-shadow:0 12px 28px rgba(8,11,143,.35);transition:transform .15s}
 .cb-launch:hover{transform:translateY(-2px)}
 .cb-launch-t{display:none;font-weight:600;font-size:15px}
-.chatbot{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);animation:up .25s cubic-bezier(.2,.8,.2,1)}
+.chatbot{position:fixed;inset:0;z-index:55;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;overscroll-behavior:none;padding-top:env(safe-area-inset-top,0px);animation:up .25s cubic-bezier(.2,.8,.2,1)}
 .chatbot[hidden]{display:none!important}
 .cb-head{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--navy);color:#fff;padding:10px var(--gr) 10px var(--gl);flex:none}
 .cb-head .chat-who{justify-content:flex-start}
@@ -834,7 +835,10 @@ input[type=range]{width:100%;accent-color:var(--navy);height:32px}
 .cb-head-a{display:flex;gap:2px}
 .cb-head .icon-btn{color:#fff}
 .cb-head .icon-btn:hover{background:rgba(255,255,255,.1)}
-.cb-body{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px var(--gr) 8px var(--gl);min-height:0}
+/* Area chat hanya bisa di-scroll ke atas-bawah; yang lebar (tabel, chip) bergeser di wadahnya sendiri. */
+.cb-body{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:4px var(--gr) 8px var(--gl);min-height:0;width:100%}
+.cb-body .log,.cb-body .msg,.cb-body .bubble{min-width:0;max-width:100%}
+.bubble.md a{overflow-wrap:anywhere;word-break:break-word}
 .chatbot .composer{flex:none;background:var(--surface);border-top:1px solid var(--line);padding:10px var(--gr) calc(10px + env(safe-area-inset-bottom,0px)) var(--gl)}
 .chatbot .chip-row{flex-wrap:nowrap;overflow-x:auto}
 body.cb-open{overflow:hidden}
