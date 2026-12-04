@@ -282,20 +282,12 @@ Selain Makanan, Kopi, Transportasi, Hunian, Utilitas, Belanja, Hiburan, Keluarga
 
 Server hanya menyimpan ringkasan tagihan dan budget. Rincian transaksi tidak pernah dikirim ke server.
 
-## Ekspor laporan PDF
+## Ekspor laporan PDF & Excel
 
-Buka **Profil → Ekspor data** atau ikon unduh di halaman Analitik, pilih periode siklus, lalu klik **Unduh laporan PDF**. PDF disusun saat tombol ditekan dari data di perangkat itu; nama file memuat tanggal & jam (`Laporan-Dexter-<periode>-per-<tanggal>-<jam>.pdf`) supaya tidak tertukar dengan unduhan lama.
+**Analitik → ikon unduh** (atau Profil). Pilih periode siklus, lalu:
 
-Isi laporan (angka dan istilahnya sama dengan Beranda dan layar Budget):
-1. **Angka utama:** total saldo, siap pakai, pemasukan, pengeluaran, ditabung, belum dialokasikan.
-2. **Arus kas:** pemasukan − pengeluaran = arus kas bersih; dikurangi tabungan bersih = **belum dialokasikan**. Pindah dana bukan pengeluaran.
-3. **Posisi saldo per akun:** saldo awal, masuk, keluar, saldo akhir, plus cek rekonsiliasi. Transaksi "tanpa potong saldo" diberi tanda `*`, dan koreksi saldo dicantumkan.
-4. **Budget:** hanya kategori yang punya budget atau pengeluaran; status Aman / Hampir habis / Terlampaui / Belum dianggarkan; persen satu desimal; aman dibelanjakan sampai gajian.
-5. **Tagihan rutin:** status lunas (dengan tanggal bayar) atau berapa hari lagi.
-6. **Tabungan & target:** progres tiap target dan pencocokan total target dengan saldo akun tabungan.
-7. **Rincian:** pemasukan & pengeluaran (kolom Masuk/Keluar), lalu tabungan & pindah dana terpisah.
-
-CSV kini punya kolom `potong_saldo`.
+- **PDF** (jsPDF, dimuat saat dibutuhkan): header dengan logo Dexter, kartu angka utama berikon, **ringkasan visual** (donat pengeluaran per kategori + grafik belanja harian dengan garis jatah), arus kas, kondisi keuangan dengan bar skor, posisi saldo per akun dengan **logo bank/e-wallet asli** dan cek rekonsiliasi, budget per kategori dengan **ikon kategori, bar terpakai, dan label status berwarna**, tagihan, tabungan dengan bar progres, serta rincian transaksi berikon. Tabel kecil tidak dipotong ke dua halaman dan judul bagian tidak tertinggal sendirian. Ikon memakai Lucide yang sama dengan aplikasi; gambar yang sama ditanam sekali sehingga file tetap kecil (±0,5 MB).
+- **Excel (.xlsx)** (ExcelJS, dimuat saat dibutuhkan): sheet Ringkasan, Transaksi siklus, Semua transaksi, Budget, Akun, Tabungan, dan Tagihan. Setiap sheet berupa tabel Excel asli (filter & sort di header, baris belang, header terkunci), format Rupiah/persen/tanggal yang benar, baris total otomatis (SUBTOTAL), warna status, dan data bar untuk persen. Di iPhone muncul lembar bagikan untuk disimpan ke File atau dibuka di Excel/Numbers.
 
 ## Cadangan data
 

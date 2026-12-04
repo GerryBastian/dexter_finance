@@ -4677,11 +4677,175 @@ function cashflow(st) {
 }
 const longDate = d => `${d.getDate()} ${BULAN[d.getMonth()]} ${d.getFullYear()}`;
 const pctTxt = (a, b) => `${pct1(a, b).toLocaleString('id-ID', {maximumFractionDigits: 1})}%`;
+// ---------- Ekspor Excel (.xlsx) yang rapi: satu sheet per bagian, tabel Excel asli (filter & sort), format Rupiah ----------
+const XLSX_LIB = 'https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';
+async function buildExcel(off) {
+  await loadScript(XLSX_LIB);
+  const wb = new window.ExcelJS.Workbook();
+  wb.creator = 'Dexter Finance'; wb.created = new Date();
+  const st = stats(off), c = st.c, isNow = off === 0, cf = cashflow(st);
+  const asOfISO = isNow ? TODAY_ISO : c.endISO, beforeISO = iso(addDays(c.start, -1));
+  const RP = '"Rp"#,##0;[Red]-"Rp"#,##0;"Rp"0', PCT = '0.0%', DATE = 'dd mmm yyyy';
+  const NAVY = 'FF080B8F', LIME = 'FFEFFF00', MUTED = 'FF85889A';
+  const xDate = isoD => { const [Y, Mo, D] = isoD.split('-').map(Number); return new Date(Date.UTC(Y, Mo - 1, D)); };
+  const FILL = {ok: 'FFE4F5EC', warn: 'FFFCF2E2', bad: 'FFFCECEC', none: 'FFF0F1F5'}, FONT = {ok: 'FF0F7A4F', warn: 'FF9A6213', bad: 'FFB03A3A', none: 'FF707385'};
+  // Judul sheet (2 baris) + tabel Excel bergaya mulai baris 4.
+  const sheet = (name, title, sub, widths) => {
+    const ws = wb.addWorksheet(name, {properties: {tabColor: {argb: NAVY}}, views: [{state: 'frozen', ySplit: 4, showGridLines: false}]});
+    ws.columns = widths.map(w => ({width: w}));
+    ws.getCell('A1').value = title; ws.getCell('A1').font = {name: 'Calibri', size: 16, bold: true, color: {argb: NAVY}};
+    ws.getCell('A2').value = sub; ws.getCell('A2').font = {name: 'Calibri', size: 10, color: {argb: MUTED}};
+    ws.getRow(1).height = 24;
+    return ws;
+  };
+  const addTable = (ws, name, columns, rows, {totals = false, ref = 'A4'} = {}) => {
+    ws.addTable({name, ref, headerRow: true, totalsRow: totals, style: {theme: 'TableStyleMedium2', showRowStripes: true},
+      columns: columns.map(col => ({name: col.h, totalsRowLabel: col.label, totalsRowFunction: col.fn || 'none', filterButton: true})),
+      rows: rows.length ? rows : [columns.map(() => null)]});
+    const start = +ref.replace(/\D/g, ''), n = Math.max(rows.length, 1);
+    columns.forEach((col, i) => {
+      const cl = ws.getColumn(i + 1);
+      for (let r = start + 1; r <= start + n + (totals ? 1 : 0); r++) {
+        const cell = ws.getCell(r, i + 1);
+        if (col.fmt) cell.numFmt = col.fmt;
+        cell.alignment = {vertical: 'middle', horizontal: col.align || (col.fmt ? 'right' : 'left'), wrapText: !!col.wrap};
+      }
+      ws.getCell(start, i + 1).alignment = {vertical: 'middle', horizontal: col.align || (col.fmt ? 'right' : 'left')};
+      cl.width = cl.width || 14;
+    });
+    ws.getRow(start).height = 20;
+    if (totals) ws.getRow(start + n + 1).font = {bold: true};
+    return start;
+  };
+  const statusCell = (cell, s) => { cell.fill = {type: 'pattern', pattern: 'solid', fgColor: {argb: FILL[s]}}; cell.font = {bold: true, color: {argb: FONT[s]}}; };
+  const period = `${longDate(c.start)} – ${longDate(c.end)}`, made = `Dibuat ${fmtD(new Date(), 'long')} dari Dexter Finance · ${S.name}${S.demo !== false ? ' · data contoh' : ''}`;
+
+  // 1. Ringkasan
+  const bEnd = balancesAt(asOfISO), bStart = balancesAt(beforeISO), totEnd = sum(Object.values(bEnd));
+  const ready = sum(S.accounts.filter(a => !a.savings && !a.kind).map(a => bEnd[a.id]));
+  const ws1 = sheet('Ringkasan', 'Laporan Keuangan Dexter', `Siklus gaji ${period} · ${made}`, [44, 20, 60]);
+  const sum1 = [['Total saldo semua akun', totEnd, 'Termasuk tabungan, dikurangi utang'], ['Siap pakai', ready, 'Akun uang biasa (bukan tabungan/utang)'], ['Pemasukan', cf.income, 'Siklus ini'], ['Pengeluaran', cf.expense, `${pctTxt(cf.expense, cf.income)} dari pemasukan`], ['Arus kas bersih', cf.net, 'Pemasukan - pengeluaran'], ['Disisihkan ke tabungan (bersih)', cf.saved, ''], ['Belum dialokasikan', cf.unallocated, 'Sama dengan angka di Beranda']];
+  if (isNow) { const s = safeToSpend(), w = wealthStats(), h = financialHealth(); sum1.push(['Aman dibelanjakan s.d. gajian', s.safe, `${rp(s.daily)}/hari, ${s.daysLeft} hari lagi`], ['Savings rate', (w.savingsRate || 0) / 100, 'Tabungan bersih / penghasilan'], ['Skor kondisi keuangan', h.score, h.status]); }
+  const r1 = addTable(ws1, 'Ringkasan', [{h: 'Keterangan'}, {h: 'Nilai', fmt: RP}, {h: 'Catatan', wrap: true}], sum1);
+  sum1.forEach((row, i) => { const cell = ws1.getCell(r1 + 1 + i, 2); if (row[0] === 'Savings rate') cell.numFmt = PCT; if (row[0] === 'Skor kondisi keuangan') cell.numFmt = '0" / 100"'; });
+
+  // 2. Transaksi siklus ini & semua transaksi
+  const txRows = list => sortTx(list).reverse().map(t => {
+    const to = t.type === 'transfer' ? accOf(t.to).name : t.type === 'saving' ? accOf(t.to || goalAccountId(t.goal)).name : '';
+    return [xDate(t.date), t.time || '', typeLabel(t.type), CATS[t.cat]?.label || '-', t.desc, accOf(t.account).name, to, t.type === 'income' ? t.amount : null, t.type === 'expense' ? t.amount : null, t.type === 'saving' || t.type === 'transfer' ? t.amount : null, t.mood ? (moodOf(t.mood)?.[2] || '') : '', [t.settled ? 'Tanpa potong saldo' : '', t.bill ? 'Tagihan' : ''].filter(Boolean).join(', ')];
+  });
+  const txCols = [{h: 'Tanggal', fmt: DATE, align: 'left'}, {h: 'Jam', align: 'center'}, {h: 'Jenis'}, {h: 'Kategori'}, {h: 'Deskripsi', label: 'Total'}, {h: 'Akun'}, {h: 'Ke akun'}, {h: 'Masuk', fmt: RP, fn: 'sum'}, {h: 'Keluar', fmt: RP, fn: 'sum'}, {h: 'Pindah/tabung', fmt: RP, fn: 'sum'}, {h: 'Mood'}, {h: 'Catatan'}];
+  const txW = [14, 8, 16, 18, 32, 14, 14, 16, 16, 16, 12, 18];
+  const ws2 = sheet('Transaksi siklus', 'Transaksi siklus ini', `${period} · ${st.list.length} transaksi`, txW);
+  addTable(ws2, 'TransaksiSiklus', txCols, txRows(st.list), {totals: true});
+  const ws3 = sheet('Semua transaksi', 'Semua transaksi', `${S.tx.length} transaksi tercatat · filter & sort lewat tombol di header kolom`, txW);
+  addTable(ws3, 'SemuaTransaksi', txCols, txRows(S.tx), {totals: true});
+
+  // 3. Budget
+  const cats = EXP_CATS.filter(k => st.budgets[k] || st.byCat[k]).sort((a, b) => st.byCat[b] - st.byCat[a]);
+  const STL = {ok: 'Aman', warn: 'Hampir habis', bad: 'Terlampaui', none: 'Belum dianggarkan'};
+  const bStates = cats.map(k => st.budgets[k] ? catState(st.byCat[k], st.budgets[k], k) : 'none');
+  const ws4 = sheet('Budget', 'Budget per kategori', `${period} · Terpakai % = terpakai dibagi budget`, [22, 16, 16, 16, 14, 20]);
+  const r4 = addTable(ws4, 'Budget', [{h: 'Kategori', label: 'Total'}, {h: 'Budget', fmt: RP, fn: 'sum'}, {h: 'Terpakai', fmt: RP, fn: 'sum'}, {h: 'Sisa', fmt: RP, fn: 'sum'}, {h: 'Terpakai %', fmt: PCT}, {h: 'Status', align: 'center'}],
+    cats.map((k, i) => { const b = st.budgets[k] || 0, sp = st.byCat[k]; return [CATS[k].label, b || null, sp, b ? b - sp : null, b ? sp / b : null, STL[bStates[i]]]; }), {totals: true});
+  cats.forEach((k, i) => statusCell(ws4.getCell(r4 + 1 + i, 6), bStates[i]));
+  if (cats.length) ws4.addConditionalFormatting({ref: `E${r4 + 1}:E${r4 + cats.length}`, rules: [{type: 'dataBar', cfvo: [{type: 'num', value: 0}, {type: 'num', value: 1}], color: {argb: 'FF5C61E8'}, gradient: false}]});
+
+  // 4. Akun
+  const flows = Object.fromEntries(S.accounts.map(a => [a.id, {in: 0, out: 0}])), fl = id => flows[id] || flows[mainAcc().id];
+  for (const t of S.tx) {
+    if (t.settled || t.date < c.startISO || t.date > asOfISO) continue;
+    if (t.type === 'income') fl(t.account).in += t.amount; else if (t.type === 'expense') fl(t.account).out += t.amount;
+    else { fl(t.account).out += t.amount; fl(t.type === 'saving' ? (t.to || goalAccountId(t.goal)) : t.to).in += t.amount; }
+  }
+  const ws5 = sheet('Akun', 'Posisi saldo per akun', `Saldo awal (${longDate(pISO(beforeISO))}) + masuk - keluar = saldo akhir (${longDate(pISO(asOfISO))})`, [20, 18, 30, 16, 16, 16, 16]);
+  addTable(ws5, 'Akun', [{h: 'Akun', label: 'Total'}, {h: 'Jenis'}, {h: 'Kegunaan', wrap: true}, {h: 'Saldo awal', fmt: RP, fn: 'sum'}, {h: 'Masuk', fmt: RP, fn: 'sum'}, {h: 'Keluar', fmt: RP, fn: 'sum'}, {h: 'Saldo akhir', fmt: RP, fn: 'sum'}],
+    S.accounts.map(a => [a.name, isDebt(a) ? 'Utang' : isRecv(a) ? 'Piutang' : a.savings ? 'Tabungan' : a.brand === 'cash' ? 'Tunai' : accBrand(a)?.t === 'ewallet' ? 'E-wallet' : 'Rekening', accRole(a).replace(/[^\x20-\x7E]/g, ' ').replace(/\s+/g, ' ').trim(), bStart[a.id], flows[a.id].in, flows[a.id].out, bEnd[a.id]]), {totals: true});
+
+  // 5. Tabungan
+  if (S.goals.length) {
+    const ws6 = sheet('Tabungan', 'Tabungan & target', 'Progres = terkumpul dibagi target dana', [24, 16, 16, 18, 12, 16, 16]);
+    const r6 = addTable(ws6, 'Tabungan', [{h: 'Target', label: 'Total'}, {h: 'Disimpan di'}, {h: 'Terkumpul', fmt: RP, fn: 'sum'}, {h: 'Target dana', fmt: RP, fn: 'sum'}, {h: 'Progres', fmt: PCT}, {h: 'Setoran/bln', fmt: RP, fn: 'sum'}, {h: 'Estimasi tercapai'}],
+      S.goals.map(g => { const pl = goalPlan(g); return [g.name, accOf(g.account || savingsAcc().id).name, g.saved, g.target, g.target ? Math.min(1, g.saved / g.target) : 0, g.monthly || null, pl.status === 'done' ? 'Tercapai' : pl.eta ? fmtD(pl.eta, 'my') : 'Belum ada setoran rutin']; }), {totals: true});
+    ws6.addConditionalFormatting({ref: `E${r6 + 1}:E${r6 + S.goals.length}`, rules: [{type: 'dataBar', cfvo: [{type: 'num', value: 0}, {type: 'num', value: 1}], color: {argb: 'FF080B8F'}, gradient: false}]});
+  }
+
+  // 6. Tagihan
+  if (S.bills.length) {
+    const up = upcomingBills();
+    const ws7 = sheet('Tagihan', 'Tagihan rutin', 'Status untuk siklus yang dipilih', [24, 16, 12, 16, 22]);
+    const bs = S.bills.map(b => { const paid = st.list.find(t => t.bill === b.id), u = up.find(x => x.id === b.id); return paid || (S.paidBills[b.id] && S.paidBills[b.id] >= c.startISO && S.paidBills[b.id] <= c.endISO) ? ['ok', 'Lunas'] : isNow && u && u.due <= c.endISO ? [u.inDays < 0 ? 'bad' : 'warn', u.inDays < 0 ? dueText(u) : u.inDays === 0 ? 'Jatuh tempo hari ini' : `${u.inDays} hari lagi`] : ['none', isNow ? 'Siklus berikutnya' : '-']; });
+    const r7 = addTable(ws7, 'Tagihan', [{h: 'Tagihan', label: 'Total per bulan'}, {h: 'Kategori'}, {h: 'Tiap tanggal', align: 'center'}, {h: 'Nominal', fmt: RP, fn: 'sum'}, {h: 'Status', align: 'center'}],
+      S.bills.map((b, i) => [b.name, CATS[b.cat]?.label || '-', b.day, b.amount, bs[i][1]]), {totals: true});
+    S.bills.forEach((b, i) => statusCell(ws7.getCell(r7 + 1 + i, 5), bs[i][0]));
+  }
+  // Header judul sheet ringkasan diberi aksen lime tipis.
+  ws1.getCell('A1').border = {bottom: {style: 'thick', color: {argb: LIME}}};
+  const buf = await wb.xlsx.writeBuffer();
+  return {blob: new Blob([buf], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), filename: `Dexter-${c.startISO}_${c.endISO}.xlsx`};
+}
+// Unduh/bagikan file (iPhone: lembar bagikan → Simpan ke File; desktop: unduhan biasa).
+async function saveFile(blob, filename) {
+  const file = new File([blob], filename, {type: blob.type});
+  try { if (/iphone|ipad|android/i.test(navigator.userAgent) && navigator.canShare?.({files: [file]})) { await navigator.share({files: [file], title: filename}); return; } } catch (e) { if (e.name === 'AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+// ---------- Gambar untuk PDF: ikon Lucide, logo Dexter, logo merek, dan grafik (dirender ke PNG) ----------
+const rasterize = (src, w, h) => new Promise(ok => { const im = new Image(); im.onload = () => { const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const x = cv.getContext('2d'); x.drawImage(im, 0, 0, w, h); try { ok(cv.toDataURL('image/png')); } catch (e) { ok(null); } }; im.onerror = () => ok(null); im.src = src; });
+// Ikon Lucide yang sama dengan di aplikasi, diwarnai lalu dijadikan PNG.
+async function pdfIcons(names, color) {
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;overflow:hidden';
+  host.innerHTML = [...new Set(names)].map(n => `<span data-n="${n}">${ic(n)}</span>`).join(''); document.body.appendChild(host); icons();
+  const out = {};
+  await Promise.all([...host.children].map(async el => {
+    const svg = el.querySelector('svg'); if (!svg) return;
+    svg.removeAttribute('class'); svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', '96'); svg.setAttribute('height', '96');
+    svg.setAttribute('stroke', color); svg.setAttribute('stroke-width', '2.1');
+    out[el.dataset.n] = await rasterize('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg)), 96, 96);
+  }));
+  host.remove(); return out;
+}
+async function pdfLogo() {
+  const sym = document.getElementById('logo'), grad = document.getElementById('lg-bg');
+  if (!sym) return null;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${sym.getAttribute('viewBox')}" width="256" height="256"><defs>${grad ? grad.outerHTML : ''}</defs>${sym.innerHTML}</svg>`;
+  return rasterize('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), 256, 256);
+}
+async function pdfBrandLogos(files) {
+  const out = {};
+  await Promise.all([...new Set(files.filter(Boolean))].map(async f => { out[f] = await rasterize(`assets/brands/${f}`, 96, 96); }));
+  return out;
+}
+const PDF_PALETTE = ['#080B8F', '#5C61E8', '#8E92F2', '#B4C400', '#16A36A', '#E5A13B', '#DC5252', '#B5B7C4'];
+// Donat pengeluaran per kategori.
+function pdfDonut(parts) {
+  const S2 = 560, cv = document.createElement('canvas'); cv.width = cv.height = S2; const x = cv.getContext('2d');
+  const total = sum(parts.map(p => p.v)) || 1; let a = -Math.PI / 2;
+  x.lineWidth = 92; x.lineCap = 'butt';
+  parts.forEach((p, i) => { const da = p.v / total * Math.PI * 2; x.beginPath(); x.strokeStyle = PDF_PALETTE[i % PDF_PALETTE.length]; x.arc(S2 / 2, S2 / 2, S2 / 2 - 56, a, a + Math.max(0, da - 0.012)); x.stroke(); a += da; });
+  return cv.toDataURL('image/png');
+}
+// Grafik batang belanja harian sepanjang siklus + garis jatah harian.
+function pdfDailyBars(daily, elapsed, pace) {
+  const Wc = 1100, Hc = 470, cv = document.createElement('canvas'); cv.width = Wc; cv.height = Hc; const x = cv.getContext('2d');
+  const n = daily.length, max = Math.max(pace * 1.4, ...daily, 1), pl = 8, pb = 46, ph = Hc - pb - 14, bw = (Wc - pl * 2) / n;
+  x.font = '600 24px Helvetica, Arial, sans-serif'; x.fillStyle = '#85889A'; x.textAlign = 'center';
+  daily.forEach((v, i) => {
+    const h = v / max * ph, bx = pl + i * bw + bw * .18, w = bw * .64, by = 14 + ph - h;
+    x.fillStyle = i >= elapsed ? '#E7E8EF' : v > pace * 1.5 ? '#DC5252' : '#080B8F';
+    if (h > 0) { x.beginPath(); x.roundRect ? x.roundRect(bx, by, w, h, [6, 6, 0, 0]) : x.rect(bx, by, w, h); x.fill(); }
+    if (i % 5 === 0 || i === n - 1) { x.fillStyle = '#85889A'; x.fillText(String(i + 1), bx + w / 2, Hc - 14); }
+  });
+  if (pace > 0) { const py = 14 + ph - pace / max * ph; x.setLineDash([12, 10]); x.strokeStyle = '#B4C400'; x.lineWidth = 4; x.beginPath(); x.moveTo(pl, py); x.lineTo(Wc - pl, py); x.stroke(); }
+  x.setLineDash([]); x.strokeStyle = '#E7E8EF'; x.lineWidth = 2; x.beginPath(); x.moveTo(pl, 14 + ph); x.lineTo(Wc - pl, 14 + ph); x.stroke();
+  return cv.toDataURL('image/png');
+}
+
 async function buildReport(off) {
   for (const src of PDF_LIBS) await loadScript(src);
   const doc = new window.jspdf.jsPDF({unit: 'mm', format: 'a4'});
   const st = stats(off), c = st.c, isNow = off === 0, now = new Date(), cf = cashflow(st);
-  const NAVY = [8, 11, 143], INK = [32, 33, 36], MUTED = [112, 115, 133], TINT = [238, 239, 252], LINE = [226, 228, 238];
+  const NAVY = [8, 11, 143], INK = [32, 33, 36], MUTED = [112, 115, 133], TINT = [238, 239, 252], LINE = [226, 228, 238], LIME = [239, 255, 0];
   const GREEN = [15, 122, 79], AMBER = [154, 98, 19], RED = [176, 58, 58];
   const W = doc.internal.pageSize.getWidth(), H = doc.internal.pageSize.getHeight(), M = 14, CW = W - 2 * M;
   const period = `${longDate(c.start)} – ${longDate(c.end)}`;
@@ -4689,35 +4853,56 @@ async function buildReport(off) {
   const stamp = `${pad(now.getHours())}.${pad(now.getMinutes())}`;
   const elapsed = Math.min(c.days, dayDiff(c.start, TODAY) + 1);
 
-  // ---------- Header ----------
-  doc.setFillColor(...NAVY); doc.rect(0, 0, W, 32, 'F');
-  doc.setFillColor(239, 255, 0); doc.roundedRect(M, 9, 14, 14, 3, 3, 'F');
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(13); doc.setTextColor(...NAVY); doc.text('D', M + 7, 18.6, {align: 'center'});
-  doc.setTextColor(255, 255, 255); doc.setFontSize(16); doc.text('Laporan Keuangan', M + 19, 15);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(220, 222, 250); doc.text(`Siklus gaji ${period}`, M + 19, 21);
-  doc.setTextColor(255, 255, 255); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.text(S.name, W - M, 15, {align: 'right'});
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(220, 222, 250); doc.text('Dexter Finance', W - M, 21, {align: 'right'});
-  doc.setTextColor(...MUTED); doc.setFontSize(8.5);
-  doc.text(`Data per ${fmtD(now, 'long')} pukul ${stamp}, diambil langsung dari aplikasi di perangkat ini. ${isNow ? `Siklus berjalan: hari ke-${elapsed} dari ${c.days}.` : 'Siklus sudah selesai.'}${S.demo !== false ? ' Data contoh.' : ''}`, M, 38, {maxWidth: CW});
+  // Siapkan semua gambar lebih dulu (ikon kategori/section, logo, logo merek akun).
+  const catIcons = EXP_CATS.concat(INC_CATS, ['tabungan', 'pindah']).map(k => CATS[k]?.icon).filter(Boolean);
+  const secIcons = ['arrow-left-right', 'compass', 'landmark', 'chart-pie', 'calendar-clock', 'target', 'receipt-text', 'repeat', 'chart-column'];
+  const kpiIcons = ['wallet', 'arrow-down-left', 'arrow-up-right', 'piggy-bank'];
+  const [icNavy, icWhite, logo, brandImg] = await Promise.all([
+    pdfIcons([...catIcons, ...kpiIcons], '#080B8F'), pdfIcons(secIcons, '#FFFFFF'), pdfLogo(),
+    pdfBrandLogos(S.accounts.map(a => accBrand(a)?.f)),
+  ]);
+  // Gambar yang sama (ikon/logo) cukup ditanam sekali di PDF lalu dipakai ulang lewat alias, supaya file tetap kecil.
+  const imgAlias = new Map();
+  const img = (data, x, yy, w, h = w) => { if (!data) return; let a = imgAlias.get(data); if (!a) { a = 'im' + imgAlias.size; imgAlias.set(data, a); } try { doc.addImage(data, 'PNG', x, yy, w, h, a, 'FAST'); } catch (e) {} };
+  const catIc = k => icNavy[CATS[k]?.icon];
 
-  let y = 44;
-  const need = h => { if (y + h > H - 18) { doc.addPage(); y = 16; } };
+  // ---------- Header ----------
+  doc.setFillColor(...NAVY); doc.rect(0, 0, W, 34, 'F');
+  doc.setFillColor(...LIME); doc.rect(0, 34, W, 1.2, 'F');
+  if (logo) img(logo, M, 8.5, 17); else { doc.setFillColor(...LIME); doc.roundedRect(M, 8.5, 17, 17, 4, 4, 'F'); }
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.setTextColor(255, 255, 255); doc.text('Laporan Keuangan', M + 22, 16);
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(9.5); doc.setTextColor(214, 216, 250); doc.text(`Siklus gaji ${period}`, M + 22, 22.5);
+  doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(255, 255, 255); doc.text(S.name, W - M, 16, {align: 'right'});
+  doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); doc.setTextColor(214, 216, 250); doc.text(`Dexter Finance · ${fmtD(now)} ${now.getFullYear()} ${stamp}`, W - M, 22.5, {align: 'right'});
+  doc.setTextColor(...MUTED); doc.setFontSize(8.3);
+  doc.text(`Diambil langsung dari aplikasi di perangkat ini. ${isNow ? `Siklus berjalan: hari ke-${elapsed} dari ${c.days}.` : 'Siklus sudah selesai.'}${S.demo !== false ? ' Data contoh.' : ''}`, M, 41.5, {maxWidth: CW});
+
+  let y = 47;
+  const need = h => { if (y + h > H - 18) { doc.addPage(); y = 18; } };
   let secNo = 0;
-  const section = (title, caption) => {
+  // keep = perkiraan tinggi isi pertama (mm) supaya judul tidak tertinggal sendirian di bawah halaman.
+  const section = (title, caption, icon = 'receipt-text', keep = 40) => {
     const no = ++secNo;
-    if (y > 20) y += 5;
-    need(30);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(...NAVY); doc.text(`${no}. ${title}`, M, y);
-    doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, y + 2, W - M, y + 2); y += 6;
-    if (caption) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...MUTED); const ls = doc.splitTextToSize(caption, CW); doc.text(ls, M, y + 1); y += ls.length * 3.8 + 1.5; }
+    if (y > 22) y += 6;
+    const capH = caption ? doc.splitTextToSize(caption, CW).length * 3.7 + 2.5 : 1.5;
+    need(10 + capH + Math.min(keep, 110));
+    doc.setFillColor(...NAVY); doc.roundedRect(M, y - 5.2, 7.4, 7.4, 1.8, 1.8, 'F'); img(icWhite[icon], M + 1.4, y - 3.8, 4.6);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...NAVY); doc.text(`${no}  ${title}`, M + 10, y);
+    y += 4.5;
+    if (caption) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8.3); doc.setTextColor(...MUTED); const ls = doc.splitTextToSize(caption, CW); doc.text(ls, M, y + 1); y += ls.length * 3.7 + 2.5; }
+    else y += 1.5;
   };
-  const note = text => { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...MUTED); const ls = doc.splitTextToSize(text, CW); need(ls.length * 3.6 + 2); doc.text(ls, M, y); y += ls.length * 3.6 + 4; };
+  const note = text => { doc.setFont('helvetica', 'normal'); doc.setFontSize(7.9); doc.setTextColor(...MUTED); const ls = doc.splitTextToSize(text, CW); need(ls.length * 3.6 + 2); doc.text(ls, M, y); y += ls.length * 3.6 + 4; };
+  // Tabel kecil tidak dipecah ke dua halaman: pindah halaman dulu bila tidak muat.
   const table = opts => {
-    doc.autoTable({startY: y, margin: {left: M, right: M, bottom: 18, top: 16}, theme: 'plain',
-      styles: {font: 'helvetica', fontSize: 8.8, cellPadding: {top: 2.1, bottom: 2.1, left: 2.2, right: 2.2}, textColor: INK, lineColor: LINE, lineWidth: {bottom: 0.15}, overflow: 'linebreak', valign: 'middle'},
-      headStyles: {fillColor: NAVY, textColor: 255, fontStyle: 'bold', fontSize: 8.3},
+    const rows = (opts.body?.length || 0) + (opts.foot?.length || 0) + 1;
+    const est = 6 + rows * 7.6;
+    if (y + est > H - 20 && est < H - 60) { doc.addPage(); y = 18; }
+    doc.autoTable({startY: y, margin: {left: M, right: M, bottom: 18, top: 18}, theme: 'plain', rowPageBreak: 'avoid',
+      styles: {font: 'helvetica', fontSize: 8.6, cellPadding: {top: 2.3, bottom: 2.3, left: 2.4, right: 2.4}, fillColor: [255, 255, 255], textColor: INK, lineColor: LINE, lineWidth: {bottom: 0.15}, overflow: 'linebreak', valign: 'middle'},
+      headStyles: {fillColor: NAVY, textColor: 255, fontStyle: 'bold', fontSize: 8.1, cellPadding: {top: 2.6, bottom: 2.6, left: 2.4, right: 2.4}},
       footStyles: {fillColor: TINT, textColor: INK, fontStyle: 'bold'},
-      alternateRowStyles: {fillColor: [248, 248, 251]}, showFoot: 'lastPage', showHead: 'everyPage', ...opts,
+      alternateRowStyles: {fillColor: [248, 248, 252]}, showFoot: 'lastPage', showHead: 'everyPage', ...opts,
       didParseCell: d => {
         const hal = opts.columnStyles?.[d.column.index]?.halign;
         if ((d.section === 'foot' || d.section === 'head') && hal) d.cell.styles.halign = hal;
@@ -4728,23 +4913,79 @@ async function buildReport(off) {
   const right = idx => Object.fromEntries(idx.map(i => [i, {halign: 'right'}]));
   const signed = n => pRp(n, true);
   const tint = (d, color, bold = true) => { d.cell.styles.textColor = color; if (bold) d.cell.styles.fontStyle = 'bold'; };
+  // Kolom dengan ikon/logo kecil di kiri teks.
+  const ICON_PAD = {top: 2.3, bottom: 2.3, left: 9.2, right: 2.4};
+  const drawIconCell = (d, data, {logo: isLogo = false} = {}) => {
+    if (!data) return;
+    const s = 5.4, cx = d.cell.x + 2.2, cy = d.cell.y + (d.cell.height - s) / 2;
+    if (isLogo) { doc.setFillColor(255, 255, 255); doc.setDrawColor(...LINE); doc.setLineWidth(.2); doc.roundedRect(cx, cy, s, s, 1.2, 1.2, 'FD'); img(data, cx + .5, cy + .5, s - 1); }
+    else { doc.setFillColor(...TINT); doc.roundedRect(cx, cy, s, s, 1.2, 1.2, 'F'); img(data, cx + .9, cy + .9, s - 1.8); }
+  };
+  const pill = (d, text, fg, bg) => {
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(7.4);
+    const w = doc.getTextWidth(text) + 4.4, h = 4.8, px = d.cell.x + 2.2, py = d.cell.y + (d.cell.height - h) / 2;
+    doc.setFillColor(...bg); doc.roundedRect(px, py, w, h, 2.4, 2.4, 'F'); doc.setTextColor(...fg); doc.text(text, px + 2.2, py + 3.4);
+  };
+  const bar = (d, p, color) => {
+    const bw = d.cell.width - 17, bx = d.cell.x + 2.4, by = d.cell.y + d.cell.height / 2 - .9;
+    doc.setFillColor(...LINE); doc.roundedRect(bx, by, bw, 1.8, .9, .9, 'F');
+    if (p > 0) { doc.setFillColor(...color); doc.roundedRect(bx, by, Math.max(1.8, bw * Math.min(1, p)), 1.8, .9, .9, 'F'); }
+  };
+  const BG = {ok: [228, 245, 236], warn: [252, 242, 226], bad: [252, 236, 236], none: [240, 241, 245]};
 
   // ---------- Kartu angka utama ----------
   const bEnd = balancesAt(asOfISO), bStart = balancesAt(beforeISO);
-  const totEnd = sum(Object.values(bEnd)), readyEnd = sum(S.accounts.filter(a => !a.savings).map(a => bEnd[a.id]));
-  const cards = [['Total saldo', pRp(totEnd), `Siap pakai ${pRp(readyEnd)}`], ['Pemasukan', pRp(cf.income), 'periode ini'], ['Pengeluaran', pRp(cf.expense), `${pctTxt(cf.expense, cf.income)} dari pemasukan`], ['Ditabung', pRp(cf.saved), `Belum dialokasikan ${pRp(cf.unallocated)}`]];
-  const cw = (CW - 3 * 3) / 4;
-  cards.forEach(([l, v, sub], i) => {
-    const x = M + i * (cw + 3);
-    doc.setFillColor(...TINT); doc.roundedRect(x, y, cw, 21, 2, 2, 'F');
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...MUTED); doc.text(l, x + 3, y + 5.5);
-    doc.setFont('helvetica', 'bold'); doc.setFontSize(11.5); doc.setTextColor(...NAVY); doc.text(v, x + 3, y + 12);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.2); doc.setTextColor(...MUTED); doc.text(doc.splitTextToSize(sub, cw - 6)[0], x + 3, y + 17.5);
+  const totEnd = sum(Object.values(bEnd)), readyEnd = sum(S.accounts.filter(a => !a.savings && !a.kind).map(a => bEnd[a.id]));
+  const cards = [['wallet', 'Total saldo', pRp(totEnd), `Siap pakai ${pRp(readyEnd)}`], ['arrow-down-left', 'Pemasukan', pRp(cf.income), 'periode ini'], ['arrow-up-right', 'Pengeluaran', pRp(cf.expense), `${pctTxt(cf.expense, cf.income)} dari pemasukan`], ['piggy-bank', 'Ditabung', pRp(cf.saved), `Belum dialokasikan ${pRp(cf.unallocated)}`]];
+  const cw = (CW - 3 * 3.5) / 4;
+  cards.forEach(([icon, l, v, sub], i) => {
+    const x = M + i * (cw + 3.5);
+    doc.setFillColor(255, 255, 255); doc.setDrawColor(...LINE); doc.setLineWidth(.3); doc.roundedRect(x, y, cw, 25, 2.6, 2.6, 'FD');
+    doc.setFillColor(...TINT); doc.roundedRect(x + 3, y + 3, 6.6, 6.6, 1.6, 1.6, 'F'); img(icNavy[icon], x + 4.1, y + 4.1, 4.4);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7.8); doc.setTextColor(...MUTED); doc.text(l, x + 11.2, y + 7.4);
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(11.2); doc.setTextColor(...NAVY); doc.text(v, x + 3, y + 16.2);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(6.9); doc.setTextColor(...MUTED); doc.text(doc.splitTextToSize(sub, cw - 6)[0], x + 3, y + 21.4);
   });
-  y += 29;
+  y += 32;
 
-  // ---------- 1. Arus kas ----------
-  section('Arus kas', 'Pindah dana antar akun tidak dihitung sebagai pemasukan atau pengeluaran. Setoran ke rekening tabungan dicatat sebagai uang yang dialokasikan, bukan konsumsi.');
+  // ---------- Ringkasan visual: donat kategori + grafik harian ----------
+  if (st.expense > 0) {
+    const byCat = Object.entries(st.byCat).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+    const top = byCat.slice(0, 6), rest = sum(byCat.slice(6).map(([, v]) => v));
+    const parts = top.map(([k, v]) => ({k, v})); if (rest) parts.push({k: 'lainnya', v: rest, label: 'Kategori lain'});
+    section('Ringkasan visual', 'Kiri: ke mana uangmu pergi. Kanan: belanja per hari selama siklus (garis putus-putus = jatah harian rata-rata dari budget; merah = hari jauh di atas jatah).', 'chart-column');
+    need(62);
+    const boxH = 58;
+    doc.setFillColor(255, 255, 255); doc.setDrawColor(...LINE); doc.setLineWidth(.3);
+    doc.roundedRect(M, y, CW * .5 - 2, boxH, 2.6, 2.6, 'FD'); doc.roundedRect(M + CW * .5 + 2, y, CW * .5 - 2, boxH, 2.6, 2.6, 'FD');
+    // donat + angka di tengah
+    const dS = 40, dx = M + 4, dy = y + (boxH - dS) / 2;
+    img(pdfDonut(parts), dx, dy, dS);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(6.6); doc.setTextColor(...MUTED); doc.text('Pengeluaran', dx + dS / 2, dy + dS / 2 - 1.2, {align: 'center'});
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.4); doc.setTextColor(...NAVY); doc.text(pRp(st.expense).replace('Rp', 'Rp '), dx + dS / 2, dy + dS / 2 + 3, {align: 'center'});
+    // legenda dengan ikon kategori
+    const lx = dx + dS + 4, lw = M + CW * .5 - 2 - lx - 3;
+    parts.forEach((p, i) => {
+      const ly = y + 7 + i * 7.1, col = PDF_PALETTE[i % PDF_PALETTE.length];
+      doc.setFillColor(col); doc.roundedRect(lx, ly - 2.3, 1.6, 4.6, .8, .8, 'F');
+      img(catIc(p.k), lx + 3, ly - 2.1, 4.2);
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...INK); doc.text(doc.splitTextToSize(p.label || CATS[p.k]?.label || p.k, lw - 22)[0], lx + 8.6, ly + 1);
+      doc.setFont('helvetica', 'bold'); doc.text(pctTxt(p.v, st.expense), lx + lw, ly + 1, {align: 'right'});
+    });
+    // grafik harian
+    const gx = M + CW * .5 + 6, gw = CW * .5 - 10;
+    const flexBudget = sum(FLEX.map(k => st.budgets[k] || 0)), pace = flexBudget / c.days;
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(8.2); doc.setTextColor(...INK); doc.text('Belanja per hari', gx, y + 7);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(...MUTED);
+    const days = isNow ? elapsed : c.days, active = st.daily.slice(0, days).filter(v => v > 0).length;
+    doc.text(`Rata-rata ${pRp(st.expense / Math.max(1, days))}/hari · ${active} dari ${days} hari ada belanja`, gx, y + 11.2);
+    img(pdfDailyBars(st.dailyFlex.map((v, i) => i < days ? v : 0), days, pace), gx, y + 14, gw, gw * 470 / 1100);
+    doc.setFontSize(6.6); doc.text('tanggal siklus ke-', gx, y + boxH - 2.5);
+    y += boxH + 4;
+  }
+
+  // ---------- Arus kas ----------
+  section('Arus kas', 'Pindah dana antar akun tidak dihitung sebagai pemasukan atau pengeluaran. Setoran ke rekening tabungan dicatat sebagai uang yang dialokasikan, bukan konsumsi.', 'arrow-left-right');
   const cfRows = [['Pemasukan', signed(cf.income)], ['Pengeluaran', signed(-cf.expense)], ['Arus kas bersih (pemasukan - pengeluaran)', pRp(cf.net)], ['Disisihkan ke tabungan', signed(-cf.saving)]];
   if (cf.withdraw) cfRows.push(['Diambil dari tabungan', signed(cf.withdraw)]);
   if (cf.debtPaid) cfRows.push(['Pelunasan pinjaman uang (bukan pengeluaran)', signed(-cf.debtPaid)]);
@@ -4752,20 +4993,21 @@ async function buildReport(off) {
   if (cf.lent) cfRows.push(['Dipinjamkan ke orang lain (piutang)', signed(-cf.lent)]);
   if (cf.collected) cfRows.push(['Piutang yang dikembalikan', signed(cf.collected)]);
   table({head: [['Keterangan', 'Nominal']], body: cfRows, foot: [['Belum dialokasikan (sama dengan angka di Beranda)', pRp(cf.unallocated)]], columnStyles: {1: {halign: 'right', cellWidth: 45}},
-    didParseCell: d => { if (d.section === 'body' && d.row.index === 2) d.cell.styles.fontStyle = 'bold'; if (d.section === 'body' && d.column.index === 1 && /^\+/.test(d.cell.raw)) tint(d, GREEN, false); }});
+    didParseCell: d => { if (d.section === 'body' && d.row.index === 2) d.cell.styles.fontStyle = 'bold'; if (d.section === 'body' && d.column.index === 1 && /^\+/.test(d.cell.raw)) tint(d, GREEN, false); if (d.section === 'body' && d.column.index === 1 && /^-Rp/.test(d.cell.raw)) tint(d, RED, false); }});
 
-  // ---------- Kondisi keuangan (perencana) ----------
+  // ---------- Kondisi keuangan ----------
   if (isNow) {
     const h = financialHealth();
-    section(`Kondisi keuangan: ${h.status} (${h.score}/100)`, 'Dinilai dari rencanamu sendiri (gaji, budget, setoran tabungan, tagihan), bukan sekadar saldo rekening.');
+    section(`Kondisi keuangan: ${h.status} (${h.score}/100)`, 'Dinilai dari rencanamu sendiri (gaji, budget, setoran tabungan, tagihan), bukan sekadar saldo rekening.', 'compass', 10 + h.comps.length * 10);
     table({head: [['Aspek', 'Skor', 'Catatan']], body: h.comps.map(x => [x.label, String(x.score), x.detail.replace(/→/g, '>')]),
-      columnStyles: {0: {cellWidth: 38}, 1: {halign: 'center', cellWidth: 14}},
-      didParseCell: d => { if (d.section === 'body' && d.column.index === 1) tint(d, +d.cell.raw >= 60 ? GREEN : +d.cell.raw >= 40 ? AMBER : RED); }});
+      columnStyles: {0: {cellWidth: 40, fontStyle: 'bold'}, 1: {halign: 'left', cellWidth: 30}},
+      didParseCell: d => { if (d.section === 'body' && d.column.index === 1) { d.cell.styles.halign = 'right'; tint(d, +d.cell.raw >= 60 ? GREEN : +d.cell.raw >= 40 ? AMBER : RED); } },
+      didDrawCell: d => { if (d.section === 'body' && d.column.index === 1) bar(d, (+d.cell.raw || 0) / 100, +d.cell.raw >= 60 ? GREEN : +d.cell.raw >= 40 ? AMBER : RED); }});
     if (h.actions.length) note('Prioritas dari mentor Dexter: ' + h.actions.map((x, i) => `${i + 1}) ${x}`).join(' '));
     if (h.note) note(h.note);
   }
 
-  // ---------- 2. Rekonsiliasi saldo ----------
+  // ---------- Posisi saldo per akun ----------
   const inP = t => t.date >= c.startISO && t.date <= asOfISO;
   const flows = Object.fromEntries(S.accounts.map(a => [a.id, {in: 0, out: 0}]));
   const fl = id => flows[id] || flows[mainAcc().id];
@@ -4779,98 +5021,117 @@ async function buildReport(off) {
   const settledList = st.list.filter(t => t.settled && (t.type === 'income' || t.type === 'expense'));
   const settledNet = sum(settledList.map(t => t.type === 'income' ? t.amount : -t.amount));
   const ok = totStart + totIn - totOut === totEnd;
-  section('Posisi saldo per akun', `Saldo awal (akhir ${longDate(pISO(beforeISO))}) + uang masuk - uang keluar = saldo akhir (${longDate(asOf)}). Masuk/keluar termasuk pindah dana antar akun, jadi totalnya hanya berubah karena pemasukan dan pengeluaran.`);
+  section('Posisi saldo per akun', `Saldo awal (akhir ${longDate(pISO(beforeISO))}) + uang masuk - uang keluar = saldo akhir (${longDate(asOf)}). Masuk/keluar termasuk pindah dana antar akun.`, 'landmark', 14 + S.accounts.length * 9);
+  const accLogo = S.accounts.map(a => brandImg[accBrand(a)?.f] || null);
+  const posTotal = sum(Object.values(bEnd).map(v => Math.max(0, v))) || 1;
   table({head: [['Akun', 'Kegunaan', 'Saldo awal', 'Masuk', 'Keluar', 'Saldo akhir', 'Porsi']],
-    body: S.accounts.map(a => [a.name + (a.savings ? '\n(tabungan)' : ''), accRole(a).replace(/[^\x20-\x7E]/g, ' ').replace(/\s+/g, ' ').trim(), pRp(bStart[a.id]), flows[a.id].in ? signed(flows[a.id].in) : '-', flows[a.id].out ? signed(-flows[a.id].out) : '-', pRp(bEnd[a.id]), pctTxt(Math.max(0, bEnd[a.id]), sum(Object.values(bEnd).map(v => Math.max(0, v))) || 1)]),
+    body: S.accounts.map(a => [a.name + (a.savings ? ' (tabungan)' : isDebt(a) ? ' (utang)' : isRecv(a) ? ' (piutang)' : ''), accRole(a).replace(/[^\x20-\x7E]/g, ' ').replace(/\s+/g, ' ').trim(), pRp(bStart[a.id]), flows[a.id].in ? signed(flows[a.id].in) : '-', flows[a.id].out ? signed(-flows[a.id].out) : '-', pRp(bEnd[a.id]), pctTxt(Math.max(0, bEnd[a.id]), posTotal)]),
     foot: [['Total', '', pRp(totStart), signed(totIn), signed(-totOut), pRp(totEnd), '100%']],
-    columnStyles: {...right([2, 3, 4, 5, 6]), 0: {cellWidth: 30}, 6: {halign: 'right', cellWidth: 15}}});
-  note(`Cek rekonsiliasi: ${pRp(totStart)} + ${pRp(totIn)} - ${pRp(totOut)} = ${pRp(totStart + totIn - totOut)} ${ok ? '(cocok dengan total saldo).' : `(beda ${pRp(totEnd - (totStart + totIn - totOut))} dengan total saldo, periksa transaksi bertanggal sesudah periode ini).`}${settledList.length ? ` ${settledList.length} transaksi senilai ${pRp(Math.abs(settledNet))} dicatat tanpa memotong saldo (tanda * di rincian) karena sudah termasuk di saldo yang kamu isi; transaksi ini masuk arus kas dan budget, tapi tidak mengubah saldo.` : ''}`);
+    columnStyles: {...right([2, 3, 4, 5, 6]), 0: {cellWidth: 36, fontStyle: 'bold', cellPadding: ICON_PAD}, 1: {cellWidth: 34, fontSize: 7.4, textColor: MUTED}, 6: {halign: 'right', cellWidth: 14}},
+    didParseCell: d => { if (d.section === 'body' && d.column.index === 3 && /^\+/.test(d.cell.raw)) tint(d, GREEN, false); if (d.section === 'body' && d.column.index === 4 && /^-Rp/.test(d.cell.raw)) tint(d, RED, false); },
+    didDrawCell: d => { if (d.section === 'body' && d.column.index === 0) { const a = S.accounts[d.row.index]; drawIconCell(d, accLogo[d.row.index] || icNavy[a.brand === 'cash' ? 'wallet' : 'landmark'], {logo: !!accLogo[d.row.index]}); } }});
+  note(`Cek rekonsiliasi: ${pRp(totStart)} + ${pRp(totIn)} - ${pRp(totOut)} = ${pRp(totStart + totIn - totOut)} ${ok ? '(cocok dengan total saldo).' : `(beda ${pRp(totEnd - (totStart + totIn - totOut))} dengan total saldo, periksa transaksi bertanggal sesudah periode ini).`}${settledList.length ? ` ${settledList.length} transaksi senilai ${pRp(Math.abs(settledNet))} dicatat tanpa memotong saldo (tanda * di rincian) karena sudah termasuk di saldo yang kamu isi.` : ''}`);
   const adj = (S.adjustLog || []).filter(a => a.date >= c.startISO && a.date <= c.endISO);
   if (adj.length) {
-    need(20);
     table({head: [['Tanggal', 'Koreksi saldo', 'Akun', 'Nominal']], body: adj.map(a => [fmtD(a.date) + ' ' + a.date.slice(0, 4), a.reason.replace(/→/g, '>'), accOf(a.account).name, signed(a.amount)]), columnStyles: {0: {cellWidth: 26}, 3: {halign: 'right', cellWidth: 32}}});
     note('Koreksi saldo mengubah saldo awal akun tanpa membuat transaksi (mis. saat saldo disesuaikan dengan rekening asli).');
   }
 
-  // ---------- 3. Budget ----------
+  // ---------- Budget ----------
   const total = sum(Object.values(st.budgets));
   const STATUS = {ok: ['Aman', GREEN], warn: ['Hampir habis', AMBER], bad: ['Terlampaui', RED], none: ['Belum dianggarkan', MUTED]};
   const cats = EXP_CATS.filter(k => st.budgets[k] || st.byCat[k]).sort((a, b) => (st.budgets[b] ? 1 : 0) - (st.budgets[a] ? 1 : 0) || st.byCat[b] - st.byCat[a]);
+  const bState = {};
   const bRows = cats.map(k => {
-    const sp = st.byCat[k], b = st.budgets[k] || 0, s = catState(sp, b, k);
+    const sp = st.byCat[k], b = st.budgets[k] || 0, s = b ? catState(sp, b, k) : 'none'; bState[k] = s;
     return b ? [CATS[k].label, pRp(b), pRp(sp), pRp(b - sp), pctTxt(sp, b), STATUS[s][0]] : [CATS[k].label, '-', pRp(sp), '-', '-', STATUS.none[0]];
   });
   const spentBud = sum(cats.filter(k => st.budgets[k]).map(k => st.byCat[k])), spentFree = st.expense - spentBud;
-  section('Budget per kategori', `Hanya kategori yang punya budget atau pengeluaran. "Belum dianggarkan" berarti budgetnya Rp0 (belum diatur), bukan jebol. Persen = terpakai dibagi budget.${isNow ? '' : S.budgetHist?.[c.startISO] ? ' Budget sesuai yang berlaku di siklus itu.' : ' Riwayat budget siklus ini belum tercatat, jadi memakai budget saat ini.'}${Object.keys(st.carry || {}).length ? ' Termasuk sisa budget siklus lalu (rollover).' : ''}`);
-  table({head: [['Kategori', 'Budget', 'Terpakai', 'Sisa', 'Terpakai %', 'Status']], body: bRows.length ? bRows : [[{content: 'Belum ada budget atau pengeluaran.', colSpan: 6, styles: {halign: 'center', textColor: MUTED}}]],
-    foot: [['Total kategori ber-budget', pRp(total), pRp(spentBud), pRp(total - spentBud), pctTxt(spentBud, total), ''], ...(spentFree ? [['Pengeluaran belum dianggarkan', '-', pRp(spentFree), '', '', '']] : []), ['Total pengeluaran', '', pRp(st.expense), '', '', '']],
-    columnStyles: {...right([1, 2, 3, 4]), 5: {cellWidth: 34}},
+  section('Budget per kategori', `Bar = persen budget terpakai. "Belum dianggarkan" berarti budgetnya Rp0 (belum diatur), bukan jebol.${isNow ? '' : S.budgetHist?.[c.startISO] ? ' Budget sesuai yang berlaku di siklus itu.' : ' Riwayat budget siklus ini belum tercatat, jadi memakai budget saat ini.'}${Object.keys(st.carry || {}).length ? ' Termasuk sisa budget siklus lalu (rollover).' : ''}`, 'chart-pie', 14 + (bRows.length + 3) * 8);
+  table({head: [['Kategori', 'Budget', 'Terpakai', 'Sisa', 'Terpakai', 'Status']], body: bRows.length ? bRows : [[{content: 'Belum ada budget atau pengeluaran.', colSpan: 6, styles: {halign: 'center', textColor: MUTED}}]],
+    foot: [['Total kategori ber-budget', pRp(total), pRp(spentBud), pRp(total - spentBud), pctTxt(spentBud, total), ''], ...(spentFree ? [['Belum dianggarkan', '-', pRp(spentFree), '', '', '']] : []), ['Total pengeluaran', '', pRp(st.expense), '', '', '']],
+    columnStyles: {...right([1, 2, 3]), 0: {cellPadding: ICON_PAD, cellWidth: 40}, 4: {halign: 'right', cellWidth: 34}, 5: {cellWidth: 32}},
     didParseCell: d => {
       if (d.section !== 'body') return;
-      const hit = Object.values(STATUS).find(([l]) => l === d.cell.raw); if (d.column.index === 5 && hit) tint(d, hit[1], hit[0] !== STATUS.none[0]);
       if (d.column.index === 3 && /^-Rp/.test(d.cell.raw)) tint(d, RED, false);
+      if (d.column.index === 5) d.cell.styles.textColor = [255, 255, 255];
+    },
+    didDrawCell: d => {
+      if (d.section !== 'body' || !bRows.length) return;
+      const k = cats[d.row.index], s = bState[k];
+      if (d.column.index === 4 && st.budgets[k]) bar(d, st.byCat[k] / st.budgets[k], STATUS[s][1]);
+      if (d.column.index === 0) drawIconCell(d, catIc(k));
+      if (d.column.index === 5) pill(d, STATUS[s][0], STATUS[s][1], BG[s]);
     }});
   if (isNow) {
     const s = safeToSpend(), sp = safeSplit(s);
     table({head: [['Sampai gajian ' + longDate(c.next), 'Nominal']], columnStyles: {1: {halign: 'right', cellWidth: 45}},
-      body: [['Aman dibelanjakan', pRp(s.safe)], ['  Jatah makan (sisa budget Makanan)', pRp(sp.food)], ['  Uang bebas', pRp(sp.free)], [`Jatah per hari (${s.daysLeft} hari lagi)`, pRp(s.daily)], ['Sudah disisihkan: tagihan sebelum gajian', pRp(s.obligations)], ['Sudah disisihkan: setoran tabungan yang belum dilakukan', pRp(s.savingsLeft)]],
-      didParseCell: d => { if (d.section === 'body' && d.row.index === 0) d.cell.styles.fontStyle = 'bold'; }});
+      body: [['Aman dibelanjakan', pRp(s.safe)], ['   Jatah makan (sisa budget Makanan)', pRp(sp.food)], ['   Uang bebas', pRp(sp.free)], [`Jatah per hari (${s.daysLeft} hari lagi)`, pRp(s.daily)], ['Sudah disisihkan: tagihan sebelum gajian', pRp(s.obligations)], ['Sudah disisihkan: setoran tabungan yang belum dilakukan', pRp(s.savingsLeft)]],
+      didParseCell: d => { if (d.section === 'body' && d.row.index === 0) { d.cell.styles.fontStyle = 'bold'; d.cell.styles.textColor = NAVY; } }});
   }
 
-  // ---------- 4. Tagihan ----------
+  // ---------- Tagihan ----------
   if (S.bills.length) {
     const up = upcomingBills();
-    section('Tagihan rutin', 'Tagihan dianggap lunas bila dibayar lewat tombol Bayar, atau tercatat pengeluaran dengan kategori sama dan nama/nominal yang mirip.');
-    table({head: [['Tagihan', 'Kategori', 'Tiap tanggal', 'Nominal', 'Status periode ini']], columnStyles: {2: {halign: 'center', cellWidth: 22}, 3: {halign: 'right'}},
-      body: S.bills.map(b => {
-        const paid = st.list.find(t => t.bill === b.id), u = up.find(x => x.id === b.id);
-        const status = paid ? `Lunas ${fmtD(paid.date)}` : S.paidBills[b.id] && S.paidBills[b.id] >= c.startISO && S.paidBills[b.id] <= c.endISO ? 'Lunas' : isNow && u && u.due <= c.endISO ? (u.inDays === 0 ? 'Jatuh tempo hari ini' : u.inDays < 0 ? `Belum dibayar, ${dueText(u)}` : `Belum, ${u.inDays} hari lagi`) : isNow ? 'Jatuh tempo siklus berikutnya' : '-';
-        return [b.name, CATS[b.cat]?.label || '-', String(b.day), pRp(b.amount), status];
-      }),
+    section('Tagihan rutin', 'Tagihan dianggap lunas bila dibayar lewat tombol Bayar, atau tercatat pengeluaran dengan kategori sama dan nama/nominal yang mirip.', 'calendar-clock', 14 + (S.bills.length + 1) * 8);
+    const bStat = S.bills.map(b => {
+      const paid = st.list.find(t => t.bill === b.id), u = up.find(x => x.id === b.id);
+      return paid ? ['ok', `Lunas ${fmtD(paid.date)}`] : S.paidBills[b.id] && S.paidBills[b.id] >= c.startISO && S.paidBills[b.id] <= c.endISO ? ['ok', 'Lunas'] : isNow && u && u.due <= c.endISO ? (u.inDays < 0 ? ['bad', dueText(u)] : ['warn', u.inDays === 0 ? 'Hari ini' : `${u.inDays} hari lagi`]) : isNow ? ['none', 'Siklus berikutnya'] : ['none', '-'];
+    });
+    table({head: [['Tagihan', 'Kategori', 'Tiap tanggal', 'Nominal', 'Status']], columnStyles: {0: {fontStyle: 'bold'}, 1: {cellPadding: ICON_PAD}, 2: {halign: 'center', cellWidth: 22}, 3: {halign: 'right', cellWidth: 30}, 4: {cellWidth: 36}},
+      body: S.bills.map((b, i) => [b.name, CATS[b.cat]?.label || '-', String(b.day), pRp(b.amount), bStat[i][1]]),
       foot: [['Total per bulan', '', '', pRp(sum(S.bills.map(b => b.amount))), '']],
-      didParseCell: d => { if (d.section === 'body' && d.column.index === 4) tint(d, /^Lunas/.test(d.cell.raw) ? GREEN : /^Belum|hari ini/.test(d.cell.raw) ? AMBER : MUTED, false); }});
+      didParseCell: d => { if (d.section === 'body' && d.column.index === 4) d.cell.styles.textColor = [255, 255, 255]; },
+      didDrawCell: d => {
+        if (d.section !== 'body') return;
+        if (d.column.index === 1) drawIconCell(d, catIc(S.bills[d.row.index].cat));
+        if (d.column.index === 4) { const [s, t] = bStat[d.row.index]; pill(d, t, s === 'ok' ? GREEN : s === 'bad' ? RED : s === 'warn' ? AMBER : MUTED, BG[s]); }
+      }});
   }
 
-  // ---------- 5. Tabungan ----------
+  // ---------- Tabungan ----------
   if (S.goals.length) {
-    section('Tabungan & target', 'Terkumpul adalah catatan per target. Tabel kedua mencocokkannya dengan saldo akun tempat target disimpan.');
-    table({head: [['Target', 'Disimpan di', 'Terkumpul', 'Target dana', 'Progres', 'Setoran/bln', 'Estimasi']], columnStyles: right([2, 3, 4, 5]),
-      body: S.goals.map(g => { const pl = goalPlan(g); return [g.name, accOf(g.account || savingsAcc().id).name, pRp(g.saved), pRp(g.target), pctTxt(Math.min(g.saved, g.target), g.target), g.monthly ? pRp(g.monthly) : '-', pl.status === 'done' ? 'Tercapai' : pl.eta ? fmtD(pl.eta, 'my') : 'Belum ada setoran rutin']; }),
-      foot: [['Total', '', pRp(sum(S.goals.map(g => g.saved))), pRp(sum(S.goals.map(g => g.target))), '', pRp(sum(S.goals.map(g => g.monthly))), '']]});
+    section('Tabungan & target', 'Bar = progres terhadap target dana. Tabel kedua mencocokkan catatan target dengan saldo akun tempat target disimpan.', 'target', 14 + (S.goals.length + 1) * 8);
+    table({head: [['Target', 'Disimpan di', 'Terkumpul', 'Target dana', 'Progres', 'Setoran/bln', 'Estimasi']], columnStyles: {...right([2, 3, 4, 5]), 0: {fontStyle: 'bold'}, 4: {halign: 'right', cellWidth: 30}},
+      body: S.goals.map(g => { const pl = goalPlan(g); return [g.name, accOf(g.account || savingsAcc().id).name, pRp(g.saved), pRp(g.target), pctTxt(Math.min(g.saved, g.target), g.target), g.monthly ? pRp(g.monthly) : '-', pl.status === 'done' ? 'Tercapai' : pl.eta ? fmtD(pl.eta, 'my') : 'Belum rutin']; }),
+      foot: [['Total', '', pRp(sum(S.goals.map(g => g.saved))), pRp(sum(S.goals.map(g => g.target))), '', pRp(sum(S.goals.map(g => g.monthly || 0))), '']],
+      didDrawCell: d => { if (d.section === 'body' && d.column.index === 4) { const g = S.goals[d.row.index]; bar(d, g.target ? g.saved / g.target : 0, NAVY); } }});
     const rec = goalReconcile();
-    if (rec.length) table({head: [['Akun tabungan', 'Total di target', 'Saldo akun', 'Keterangan']], columnStyles: right([1, 2]),
-      body: rec.map(r => [r.acc.name, pRp(r.saved), pRp(r.balance), r.diff === 0 ? 'Cocok' : r.diff > 0 ? `Saldo lebih ${pRp(r.diff)} (belum masuk target mana pun)` : `Target lebih besar ${pRp(-r.diff)} dari saldo; perbarui jumlah terkumpul atau saldo akun`]),
+    if (rec.length) table({head: [['Akun tabungan', 'Total di target', 'Saldo akun', 'Keterangan']], columnStyles: {...right([1, 2]), 3: {cellWidth: 70}},
+      body: rec.map(r => [r.acc.name, pRp(r.saved), pRp(r.balance), r.diff === 0 ? 'Cocok' : r.diff > 0 ? `Saldo lebih ${pRp(r.diff)} (belum masuk target mana pun)` : `Target lebih besar ${pRp(-r.diff)} dari saldo`]),
       didParseCell: d => { if (d.section === 'body' && d.column.index === 3) tint(d, d.cell.raw === 'Cocok' ? GREEN : AMBER, false); }});
   }
 
-  // ---------- 6. Rincian transaksi ----------
+  // ---------- Rincian transaksi ----------
   const byTime = (a, b) => (a.date + a.time).localeCompare(b.date + b.time);
   const flowTx = st.list.filter(t => t.type === 'income' || t.type === 'expense').sort(byTime);
   const moveTx = st.list.filter(t => t.type === 'saving' || t.type === 'transfer').sort(byTime);
   const dt = t => `${fmtD(t.date)}, ${t.time}`;
-  section(`Rincian pemasukan & pengeluaran (${flowTx.length})`, flowTx.some(t => t.settled) ? 'Tanda * = dicatat tanpa memotong saldo (sudah termasuk di saldo yang kamu isi).' : '');
+  section(`Rincian pemasukan & pengeluaran (${flowTx.length})`, flowTx.some(t => t.settled) ? 'Tanda * = dicatat tanpa memotong saldo (sudah termasuk di saldo yang kamu isi).' : '', 'receipt-text');
   table({head: [['Tanggal', 'Deskripsi', 'Kategori', 'Akun', 'Masuk', 'Keluar']],
     body: flowTx.length ? flowTx.map(t => [dt(t), t.desc + (t.settled ? ' *' : '') + (t.bill ? ' (tagihan)' : ''), CATS[t.cat]?.label || '-', accOf(t.account).name, t.type === 'income' ? signed(t.amount) : '', t.type === 'expense' ? signed(-t.amount) : ''])
       : [[{content: st.archived ? 'Siklus arsip hanya menyimpan total per kategori, tanpa rincian transaksi.' : 'Belum ada pemasukan atau pengeluaran di periode ini.', colSpan: 6, styles: {halign: 'center', textColor: MUTED}}]],
     foot: flowTx.length ? [['Total', `${flowTx.length} transaksi`, '', '', signed(st.income), signed(-st.expense)]] : undefined,
-    columnStyles: {0: {cellWidth: 25}, 2: {cellWidth: 26}, 3: {cellWidth: 22}, 4: {halign: 'right', cellWidth: 27}, 5: {halign: 'right', cellWidth: 27}},
-    didParseCell: d => { if (d.section !== 'head' && d.column.index === 4 && d.cell.raw) tint(d, GREEN, d.section === 'foot'); }});
+    columnStyles: {0: {cellWidth: 24, fontSize: 7.8, textColor: MUTED}, 2: {cellWidth: 31, cellPadding: ICON_PAD}, 3: {cellWidth: 20}, 4: {halign: 'right', cellWidth: 26}, 5: {halign: 'right', cellWidth: 26}},
+    didParseCell: d => { if (d.section !== 'head' && d.column.index === 4 && d.cell.raw) tint(d, GREEN, d.section === 'foot'); },
+    didDrawCell: d => { if (d.section === 'body' && d.column.index === 2 && flowTx.length) drawIconCell(d, catIc(flowTx[d.row.index].cat)); }});
   if (moveTx.length) {
-    section(`Tabungan & pindah dana (${moveTx.length})`, 'Perpindahan uang antar akunmu sendiri. Tidak mengubah total saldo dan tidak dihitung sebagai pengeluaran.');
+    section(`Tabungan & pindah dana (${moveTx.length})`, 'Perpindahan uang antar akunmu sendiri. Tidak mengubah total saldo dan tidak dihitung sebagai pengeluaran.', 'repeat', 30);
     const kind = t => t.type === 'saving' || savingMove(t) > 0 ? 'Setor tabungan' : savingMove(t) < 0 ? 'Ambil tabungan' : 'Pindah dana';
     table({head: [['Tanggal', 'Keterangan', 'Dari', 'Ke', 'Jenis', 'Nominal']],
       body: moveTx.map(t => [dt(t), t.desc + (t.settled ? ' *' : ''), accOf(t.account).name, accOf(t.type === 'saving' ? (t.to || goalAccountId(t.goal)) : t.to).name, kind(t), pRp(t.amount)]),
       foot: [['', 'Total disisihkan ke tabungan (bersih)', '', '', '', pRp(cf.saved)]],
-      columnStyles: {0: {cellWidth: 25}, 2: {cellWidth: 22}, 3: {cellWidth: 22}, 4: {cellWidth: 28}, 5: {halign: 'right', cellWidth: 27}}});
+      columnStyles: {0: {cellWidth: 24, fontSize: 7.8, textColor: MUTED}, 2: {cellWidth: 22}, 3: {cellWidth: 22}, 4: {cellWidth: 28}, 5: {halign: 'right', cellWidth: 26}}});
   }
 
   // ---------- Footer ----------
   const n = doc.internal.getNumberOfPages();
   for (let i = 1; i <= n; i++) {
-    doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...MUTED);
+    doc.setPage(i); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.4); doc.setTextColor(...MUTED);
     doc.setDrawColor(...LINE); doc.setLineWidth(0.2); doc.line(M, H - 12, W - M, H - 12);
-    doc.text(`Dexter Finance · ${S.name} · Laporan ${period}`, M, H - 8);
-    doc.text(`Data per ${fmtD(now)} ${now.getFullYear()} ${stamp} · Halaman ${i} dari ${n}`, W - M, H - 8, {align: 'right'});
+    if (logo) img(logo, M, H - 10.4, 3.6);
+    doc.text(`Dexter Finance · ${S.name} · Laporan ${period}`, M + (logo ? 5 : 0), H - 7.8);
+    doc.text(`Halaman ${i} dari ${n}`, W - M, H - 7.8, {align: 'right'});
   }
   return {doc, filename: `Laporan-Dexter-${c.startISO}_${c.endISO}-per-${TODAY_ISO}-${pad(now.getHours())}${pad(now.getMinutes())}.pdf`};
 }
@@ -5285,19 +5546,18 @@ GET  /api/health   status kunci API dan model</div><p class="caption">Tahap beri
   },
   setMethod(el) { S.settings.method = el.dataset.v; save(); ACT.budgetPref(); render(); },
   export() {
-    const csv = ['tanggal,waktu,jenis,kategori,deskripsi,akun,nominal,potong_saldo', ...sortTx(S.tx).map(t => [t.date, t.time, t.type, CATS[t.cat]?.label || '', `"${t.desc.replace(/"/g, '""')}"`, `"${accOf(t.account).name}${t.type === 'transfer' || t.type === 'saving' ? ' > ' + accOf(t.type === 'saving' ? (t.to || goalAccountId(t.goal)) : t.to).name : ''}"`, t.type === 'income' || t.type === 'transfer' ? t.amount : -t.amount, t.settled ? 'tidak' : 'ya'].join(','))].join('\n');
     const depth = S.demo !== false ? HIST.length : 5, opts = [];
     for (let off = 0; off >= -depth; off--) opts.push(`<option value="${off}">${off === 0 ? 'Siklus ini' : off === -1 ? 'Siklus lalu' : `${-off} siklus lalu`} · ${cycleLabel(cycle(off))}</option>`);
     sheet('Ekspor laporan', `<div class="sheet-body">
       <div class="field"><label for="expOff">Periode laporan</label><select class="input" id="expOff">${opts.join('')}</select></div>
-      <p class="small muted">PDF berisi angka utama, arus kas, posisi saldo per akun (dengan cek rekonsiliasi), budget, tagihan, tabungan, dan rincian transaksi. Angkanya diambil langsung dari data di perangkat ini saat tombol ditekan, dan nama file memuat tanggal & jamnya.</p>
+      <p class="small muted">PDF berisi angka utama, ringkasan visual (donat kategori &amp; grafik harian), arus kas, posisi saldo per akun dengan logo bank, budget dengan bar progres, tagihan, tabungan, dan rincian transaksi berikon. Angkanya diambil langsung dari data di perangkat ini saat tombol ditekan, dan nama file memuat tanggal & jamnya.</p>
       <button class="btn btn-primary btn-block" data-act="pdf">${ic('file-down')}Unduh laporan PDF</button>
       <div id="pdfStatus"></div>
       ${window.self !== window.top ? '<p class="caption">Di pratinjau artifact unduhan diblokir browser. Gunakan aplikasi versi Vercel untuk mengunduh.</p>' : ''}
-      <h3 class="setup-h">CSV untuk spreadsheet</h3>
-      <p class="small muted">${S.tx.length} transaksi. Salin lalu tempel ke Google Sheets atau Excel.</p>
-      <button class="btn btn-secondary btn-block" data-act="copyCsv">${ic('copy')}Salin CSV</button>
-      <label class="sr" for="csv">Data CSV</label><textarea class="input" id="csv" readonly hidden>${esc(csv)}</textarea>
+      <h3 class="setup-h">Excel (.xlsx)</h3>
+      <p class="small muted">Satu sheet per bagian: Ringkasan, Transaksi siklus, Semua transaksi (${S.tx.length}), Budget, Akun, Tabungan, dan Tagihan. Berupa tabel Excel dengan filter & sort, format Rupiah, total otomatis, dan warna status. Bisa dibuka di Excel, Google Sheets, atau Numbers.</p>
+      <button class="btn btn-secondary btn-block" data-act="xlsx">${ic('sheet')}Unduh Excel</button>
+      <div id="xlsxStatus"></div>
     </div>`);
   },
   async pdf(el) {
@@ -5310,6 +5570,17 @@ GET  /api/health   status kunci API dan model</div><p class="caption">Tahap beri
       setStatus('pdfStatus', 'bad', 'circle-alert', 'Gagal menyusun PDF. Periksa koneksi internet lalu coba lagi.');
     }
     el.disabled = false; el.innerHTML = ic('file-down') + 'Unduh laporan PDF'; icons();
+  },
+  async xlsx(el) {
+    el.disabled = true; el.innerHTML = ic('loader-circle', 'spin') + 'Menyusun Excel…'; icons();
+    try {
+      const {blob, filename} = await buildExcel(+$('#expOff').value);
+      await saveFile(blob, filename);
+      setStatus('xlsxStatus', 'ok', 'circle-check', `${filename} siap.`);
+    } catch (e) {
+      console.error(e); setStatus('xlsxStatus', 'bad', 'circle-alert', 'Gagal menyusun Excel. Periksa koneksi internet lalu coba lagi.');
+    }
+    el.disabled = false; el.innerHTML = ic('sheet') + 'Unduh Excel'; icons();
   },
   copyCsv() {
     const ta = $('#csv');
