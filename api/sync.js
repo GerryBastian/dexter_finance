@@ -17,5 +17,12 @@ export default async function handler(req, res) {
   await redis.set(profileKey(profile.email), { ...profile, lastSent: prev.lastSent || null, lastEvening: prev.lastEvening || null, updatedAt: new Date().toISOString() });
   if (profile.enabled) await redis.sadd(PROFILES, profile.email);
   else await redis.srem(PROFILES, profile.email);
+  // Pengguna mengganti alamat email: alamat lama berhenti menerima pengingat (sebelumnya tetap dikirimi selamanya).
+  const old = String(req.body?.previousEmail || "").trim().toLowerCase();
+  if (old && old !== profile.email && EMAIL_RE.test(old)) {
+    await redis.srem(PROFILES, old);
+    const p = await redis.get(profileKey(old));
+    if (p) await redis.set(profileKey(old), { ...p, enabled: false, updatedAt: new Date().toISOString() });
+  }
   return res.status(200).json({ ok: true });
 }

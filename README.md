@@ -86,13 +86,31 @@ Dexter berjalan dalam dua mode. Jika `ANTHROPIC_API_KEY` terpasang, pesan dipaha
 - **Aksi (selalu dikonfirmasi lewat kartu, bisa diurungkan):** ubah budget, setor ke target tabungan, tandai tagihan lunas, hapus transaksi terakhir.
 - **Shortcut chat:** Makan pagi/siang/sore/malam, Kopi, Transport, dll., plus deskripsi yang sering kamu pakai. Mengetuk shortcut mengisi kolom chat dengan nominal terakhir. Atur lewat chip **Atur shortcut**.
 
+## Rumus kaya, aturan 5x & mesin peluang income
+
+Prinsip dari Suli (pengusaha muda yang kaya karena sehat dan bijak mengatur uang) dijadikan otak Dexter:
+
+- **Rumus kaya = naikkan income + naikkan savings rate.** Kartu **Rumus kaya** di Beranda menampilkan savings rate siklus ini (tabungan bersih ÷ penghasilan) dengan tangga target 10% → 20% → 30%+, pertumbuhan income dibanding siklus lalu, dan income tambahan di luar gaji.
+- **Aturan 5x untuk barang keinginan:** boleh dibeli kalau uang yang benar-benar dimiliki (setelah tagihan, di luar dana darurat) minimal 5× harganya. Cek pembelian ("mau beli HP 3jt") menampilkan hasilnya (Lolos / Belum, kurang Rp…), dan Beranda menampilkan **batas beli keinginan** (uang ÷ 5).
+- **Mesin peluang income:** isi **Profil → Profil penghasilan** (pekerjaan, keahlian, jam luang, modal, minat, kota, target). Saat ditanya "cari peluang tambah income", server mencari peluang nyata lewat web search (platform freelance, tarif pasaran, gaji pasaran, usaha modal kecil) lalu Dexter memberi 3 peluang terbaik dalam tabel, rencana 7 hari untuk peluang pertama, dan dampaknya ke savings rate. Skema cepat kaya (money game, investasi bodong, judi online, pinjol ilegal) selalu diperingatkan.
+- **Pelatih melipatgandakan uang dengan bijak:** urutan dana darurat → lunasi utang berbunga tinggi → investasi bertahap sesuai jangka waktu (tanpa menyebut produk/saham tertentu), bunga majemuk dan aturan 72 dengan angka pengguna, serta program tantangan 30 hari.
+- **Kerangka analis untuk keputusan besar** (diadaptasi dari skill finance alirezarezvani/claude-skills, yang aslinya untuk keuangan perusahaan): rasio cicilan ≤30% sehat / 30-40% waspada / >40% bahaya, tiga skenario (buruk -40%, normal, baik +20%), opportunity cost, skor 6 aspek /30 untuk usaha sampingan, dan format jawaban Rekomendasi → angka → asumsi → risiko → langkah berikut.
+
+## Tampilan
+
+- Saldo tampil sebagai **kartu debit** (navy + aksen lime) berisi total saldo, pemilik, siap pakai, dan tabungan; pemasukan/pengeluaran dan tombol aksi ada di bawah kartu.
+- Tidak ada lagi tombol melayang yang menutupi isi: di HP Dexter dibuka dari tombol tengah navigasi bawah, di desktop dari sidebar. Tombol + di Transaksi ada di header.
+- Ketuk dua kali tidak lagi membuat halaman zoom (`touch-action: manipulation` + viewport `maximum-scale=1`).
+
 ## Dexter mengawasi & belajar dari datamu
 
 - **Jatah harian:** begitu belanja fleksibel hari ini melewati jatah harian (dan sekali lagi saat 150%), Dexter memberi peringatan berisi tabel belanja hari ini dan langkah pengendalian. Email malam juga mengingatkan bila hari itu lewat jatah.
 - **Kategori terboros:** selain angka, Dexter memberi strategi menyeimbangkan: batas per minggu sampai gajian, kebiasaan yang perlu diubah, dan tabel **geser budget** dari kategori yang masih longgar. Penyesuaian bisa diterapkan dengan satu tombol.
 - **Rapor bulanan:** sejak memakai data sendiri, Dexter mengumpulkan data satu siklus gaji ("Dexter sedang belajar" di Analitik). Setiap awal siklus baru, rapor bulan lalu muncul di chat dan Analitik: realisasi vs budget, merek yang paling sering, pola akhir pekan vs hari kerja, dan **budget realistis** yang bisa diterapkan.
 - **Cek sebelum membeli:** tanya "mau beli jam tangan 500rb" atau "boleh liburan 3jt?". Dexter memberi vonis (Aman / Pikir dulu / Jangan dulu), tabel dampak ke uang aman dan jatah harian, lalu rem psikologis: aturan tunda 72 jam, harga dalam jam kerja, biaya per pemakaian, dampak ke target tabungan. Bisa ditunda ke **Daftar keinginan** (Dexter menanyakan lagi 3 hari kemudian) atau dijadikan target tabungan.
-- **Jawaban rapi:** angka disajikan dalam tabel. Jawaban Claude memakai markdown ringan (tabel, daftar, tebal) yang ditampilkan aman di chat.
+- **Jawaban rapi:** angka disajikan dalam tabel. Jawaban Claude memakai markdown ringan (tabel, daftar, tebal, miring, kode) yang ditampilkan aman di chat. Renderer toleran terhadap tabel yang kurang rapi (tanpa `|` di tepi, jumlah kolom tidak sama, tabel satu baris) dan daftar bernomor yang dipisah baris kosong. Kolom angka rata kanan, kolom teks boleh turun baris, dan tabel 4 kolom dibuat lebih padat supaya muat di layar HP.
+- **Model yang menjawab terlihat:** di bawah tiap jawaban tertulis modelnya, mis. "Claude Sonnet 5.5". Bila model utama menolak dan server memakai model cadangan, tertulis "(cadangan)". Jawaban yang terpotong karena terlalu panjang diberi pesan yang jelas, tidak lagi diam-diam jatuh ke mode lokal.
+- **Kolom chat:** teks panjang turun ke baris baru dan kolom memanjang ke bawah (maks. ±5 baris, lalu bisa di-scroll). Enter = kirim, Shift+Enter = baris baru. Maksimal 800 karakter.
 
 ## Gaji berbeda untuk satu bulan
 
@@ -208,7 +226,10 @@ Kirim PDF e-statement, screenshot mutasi, atau **CSV** dari internet banking lew
 
 **Profil → Sinkron & cadangan otomatis**, isi **kode sinkron** (minimal 10 karakter). Setiap perubahan dienkripsi di perangkat (AES-GCM, kunci dari kode sinkron lewat PBKDF2) lalu dicadangkan ke Upstash Redis lewat `/api/vault`; server hanya menyimpan teks acak. Di laptop/HP lain, buka Dexter dan isi kode yang sama untuk memakai data yang sama.
 
-- Perubahan dari perangkat lain ditarik otomatis saat Dexter dibuka. Kalau dua perangkat sama-sama punya perubahan, Dexter menanyakan versi mana yang dipakai (versi lain disimpan sebagai cadangan darurat di perangkat).
+- Perubahan dari perangkat lain ditarik otomatis saat Dexter dibuka. Kalau dua perangkat sama-sama punya perubahan, Dexter menanyakan versi mana yang dipakai (versi lain disimpan sebagai cadangan darurat di perangkat). Penyimpanan di server atomik, jadi dua perangkat yang menyimpan bersamaan tidak saling menimpa diam-diam.
+- **Hapus cadangan server** berlaku untuk semua perangkat: perangkat lain yang masih tersambung mematikan sinkronnya sendiri, bukan mengunggah ulang.
+- ID penyimpanan diturunkan dari kunci hasil PBKDF2, bukan langsung dari kode sinkron. Cadangan lama pindah otomatis ke ID baru saat sinkron berikutnya.
+- Pratinjau foto lampiran chat hanya disimpan di perangkat (20 terakhir), tidak ikut dicadangkan, supaya cadangan tidak melewati batas server.
 - Foto profil, PIN, notifikasi push, dan kode akses tetap khusus per perangkat.
 - **Kode sinkron tidak bisa dipulihkan.** Simpan di password manager.
 - Butuh Upstash Redis (sama dengan email/push). Batas data terenkripsi ±900 KB (data dikompres dulu).
@@ -276,6 +297,9 @@ Bila Dexter terbuka di dua tab/jendela, perubahan di satu jendela langsung dimua
 - "Kopi 1,5k" dibaca Rp1.500 (koma desimal tidak lagi memecah pesan).
 - Mematikan "Konfirmasi sebelum mencatat" hanya berlaku untuk mencatat transaksi; hapus, ubah budget, dan tagihan selalu minta konfirmasi.
 - Usulan Claude yang tidak bisa dijalankan tidak hilang diam-diam: chat menampilkan alasannya.
+- Tagihan yang lewat jatuh tempo tapi belum dibayar tampil "telat N hari" (sampai 20 hari) dan tetap disisihkan dari "aman dibelanjakan", bukan langsung pindah ke bulan depan.
+- Nominal "Rp50.000,00", "1jt500", "1jt5", "5 juta 500 ribu", dan "2jt 300rb" dibaca dengan benar.
+- Nama goal, tagihan, dan akun dicocokkan dengan skor ("Cicilan HP" tidak tertukar dengan "Cicilan Motor", "Kartu Kredit BCA" tidak tertukar dengan "BCA").
 
 ## Foto profil & kunci PIN
 
@@ -293,4 +317,4 @@ Bila Dexter terbuka di dua tab/jendela, perubahan di satu jendela langsung dimua
 
 - **Tanggal & data contoh.** Aplikasi selalu memakai tanggal hari ini di perangkat, dan otomatis berganti saat lewat tengah malam. Data contoh digeser relatif ke hari ini agar selalu tampil di tengah siklus gaji. Untuk memakai data sendiri, ketuk **Pakai data saya** di Beranda, buka **Profil → Mulai dengan data saya**, atau ketik "reset" ke Dexter.
 - **Penyimpanan data.** Data utama ada di localStorage perangkat. Di iPhone, Dexter dari ikon Layar Utama dan Safari punya data yang terpisah. Aktifkan **Sinkron & cadangan otomatis** supaya data terenkripsi tercadang ke server dan bisa dipakai di perangkat lain, atau pakai **Cadangkan data** (file) secara manual.
-- **Biaya.** Setiap pesan chat memanggil Claude dengan effort `low` dan `max_tokens` 2048. Pantau penggunaannya di console.anthropic.com.
+- **Biaya.** Pesan chat memanggil Claude dengan effort `medium` (lampiran `low`) dan `max_tokens` 12000 (lampiran 16000). Pantau penggunaannya di console.anthropic.com.
