@@ -1,7 +1,7 @@
 // /api/push — langganan push notification Dexter.
 // POST {action: "subscribe" | "update" | "unsubscribe" | "test", subscription?, endpoint?, slots?, ctx?, appUrl?}
 import { checkAccess, getRedis } from "../lib/server.js";
-import { PUSH_SET, SLOTS, buildMessage, cleanCtx, cleanSlots, cleanSubscription, isGone, pushConfigured, pushId, pushKey, sendPush, slotNow } from "../lib/push.js";
+import { PUSH_SET, RECAP, SLOTS, buildMessage, buildRecap, cleanCtx, cleanSlots, cleanSubscription, isGone, pushConfigured, pushId, pushKey, sendPush, slotNow } from "../lib/push.js";
 
 const cleanUrl = (u) => (/^https:\/\/[^\s"<>]+$/.test(u || "") ? u.slice(0, 200) : "");
 
@@ -37,6 +37,7 @@ export default async function handler(req, res) {
       slots: b.slots ? cleanSlots(b.slots) : old?.slots || cleanSlots(),
       ctx: b.ctx ? cleanCtx(b.ctx) : old?.ctx || cleanCtx(),
       appUrl: cleanUrl(b.appUrl) || old?.appUrl || "",
+      recap: typeof b.recap === "boolean" ? b.recap : old?.recap !== false,
       updated: new Date().toISOString(),
     };
     await redis.set(key, rec);
@@ -46,8 +47,9 @@ export default async function handler(req, res) {
   if (b.action === "test") {
     const rec = old || (sub ? { subscription: sub, ctx: cleanCtx(b.ctx), appUrl: cleanUrl(b.appUrl), recent: [] } : null);
     if (!rec) return res.status(404).json({ error: "not_subscribed" });
-    const slot = SLOTS[b.slot] ? b.slot : slotNow();
-    const msg = { ...(await buildMessage(slot, b.ctx ? cleanCtx(b.ctx) : rec.ctx, rec.recent || [])), slot };
+    const slot = b.slot === RECAP ? RECAP : SLOTS[b.slot] ? b.slot : slotNow();
+    const ctx = b.ctx ? cleanCtx(b.ctx) : rec.ctx;
+    const msg = slot === RECAP ? { ...buildRecap(ctx), slot } : { ...(await buildMessage(slot, ctx, rec.recent || [])), slot };
     try {
       await sendPush(rec, msg);
       if (old) await redis.set(key, { ...old, recent: [...(old.recent || []), msg.raw].slice(-12) });

@@ -32,6 +32,10 @@
     {
       "path": "/api/cron/push?slot=malam",
       "schedule": "0 14 * * *"
+    },
+    {
+      "path": "/api/cron/push?slot=recap",
+      "schedule": "0 12 * * 0"
     }
   ]
 }

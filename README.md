@@ -12,7 +12,7 @@
 | `api/vault.js` | Sinkron & cadangan otomatis terenkripsi (server hanya menyimpan data terenkripsi) |
 | `api/sync.js`, `api/notify-test.js`, `api/cron/daily.js` | Pengingat email: simpan ringkasan, kirim email uji, dan kirim pengingat harian 07.00 WIB |
 | `lib/` | Kode bersama server: isi email pengingat, Upstash Redis, Resend |
-| `vercel.json` | Jadwal Vercel Cron: pagi `0 0 * * *` UTC (07.00 WIB) dan malam `0 13 * * *` UTC (20.00 WIB) |
+| `vercel.json` | Jadwal Vercel Cron: email pagi `0 0 * * *` UTC (07.00 WIB) dan malam `0 13 * * *` UTC (20.00 WIB), lima slot push harian, dan recap mingguan `0 12 * * 0` UTC (Minggu 19.00 WIB) |
 | `assets/brands/` | Logo bank, e-wallet, toko, operator, dan layanan (`brands.json` + file logo) |
 | `scripts/fetch-logos.mjs` | Unduh ulang logo dan perbarui daftar merek di `index.html` |
 | `manifest.webmanifest`, `sw.js`, `icon.svg`, `icons/` | Kebutuhan PWA: ikon aplikasi (sumber `icons/icon-source.svg`, PNG 180/192/512/1024 untuk iPhone & Android), install ke home screen, buka offline |
@@ -108,6 +108,46 @@ Supaya mencatat keuangan terasa seperti main, bukan kewajiban:
 - **Beli atau Bye:** wishlist ala swipe (Tabungan → Beli atau Bye). Kanan = masih mau, kiri = bye. Barang baru boleh dibeli setelah 3x tetap mau di hari berbeda, ditunda ≥3 hari, dan lolos aturan 5x. Uang yang tidak jadi dibelanjakan dihitung.
 - **Dexter Wrapped** (gaya Spotify Wrapped: blok warna solid, tipografi raksasa, bentuk geometris): jumlah transaksi, uang masuk vs keluar, Top 5 kategori gaya hidup, tempat langganan dengan **logo merek asli** sebagai cover art, grafik jam rawan belanja 24 jam, savings rate, highlight lencana/tantangan/mood, dan **kepribadian uangmu** (mis. *The Kopi Connoisseur*). Ketuk kanan/kiri untuk maju/mundur, tahan untuk jeda. Slide terakhir berupa kartu ringkasan yang bisa **dibagikan ke IG Story/TikTok** (gambar 1080×1920 tanpa nominal rupiah). Pintu masuknya baris ringkas di Beranda (di bawah kartu saldo), Analitik, Pencapaian, atau ketik "wrapped" ke Dexter.
 - **Sembunyikan saldo = balik kartu:** tombol mata di kartu memutar kartu debit ke sisi belakang (pita magnetik + kata penyemangat acak). Ketuk sisi belakang untuk melihat saldo lagi; nominal lain di aplikasi ikut disamarkan.
+
+## Fitur lanjutan: tema gelap, traveling, kekayaan bersih, simulator, langganan, quest & recap
+
+- **Tema gelap:** Profil → Tampilan: Ikuti sistem (bawaan), Terang, atau Gelap. Pilihan disimpan per perangkat dan diterapkan sebelum halaman tampil, jadi tidak berkedip. Kartu debit, kartu Aman dibelanjakan (lime), dan Wrapped tetap memakai warna aslinya.
+- **Mode traveling:** Profil → Mode traveling (atau ketik "mode traveling"). Isi tujuan, mata uang (16 pilihan: JPY, SGD, MYR, THB, KRW, USD, EUR, dll.), kurs, budget perjalanan, dan tanggal. Kurs live diambil dari open.er-api.com (tanpa data pengguna); kalau gagal dipakai perkiraan, dan kurs bisa diisi manual sesuai money changer. Selama aktif:
+  - Ketik "ramen 1200" atau "taksi 2.500 yen" ke Dexter: nominal dikonversi ke Rupiah dulu, lalu dicatat dengan nominal aslinya (tampil "¥ 1.200" di daftar transaksi). Angka dengan "rb/jt/Rp" tetap dibaca Rupiah; angka polos dianggap mata uang tujuan (bisa dimatikan).
+  - Kartu perjalanan di Beranda: total belanja (Rupiah + mata uang asing), sisa budget, jatah per hari dalam mata uang tujuan, dan tombol **Catat ¥** untuk input manual.
+  - Belanja perjalanan = pengeluaran fleksibel di rentang tanggal perjalanan (tagihan rutin di rumah tidak ikut). **Selesai** mengarsipkan ringkasan perjalanan.
+- **Kekayaan bersih & aset:** dari Tabungan, Dompet & rekening, atau Profil. Tambah aset manual (emas, reksa dana, saham, obligasi/SBN, deposito, kripto, properti, kendaraan). Kekayaan bersih = uang + tabungan + piutang + aset − utang, dengan komposisi dan grafik riwayat bulanan (disimpan otomatis tiap bulan). Aset yang nilainya lebih dari 30 hari ditandai perlu diperbarui.
+- **Simulator what-if** (Analitik, Profil, atau ketik "simulasi"): *Kalau hemat* (kategori + persen potongan → hemat per bulan/tahun, 5 tahun dengan ilustrasi 5%/tahun, savings rate baru, target tercapai berapa bulan lebih cepat), *Kalau naik income* (tambahan income + bagian yang ditabung), *Kalau beli* (harga, tunai/cicilan, bunga → cicilan per bulan, total bunga, rasio cicilan ≤30%, aturan 5x, harga dalam jam kerja). Hasil bisa dibahas dengan Dexter.
+- **Deteksi langganan** (Analitik → Langganan, atau ketik "langganan"): Dexter mencari pembayaran berulang dengan nominal mirip (±15%) berjarak ±1 bulan (atau mingguan untuk layanan langganan), di luar tagihan rutin yang sudah ada. Tiap temuan bisa **Jadikan tagihan** (ikut disisihkan dari aman dibelanjakan dan diingatkan), **Mau berhenti?** (Dexter menilai worth it atau tidak), atau **Bukan langganan**. Langganan baru juga muncul di Notifikasi.
+- **Quest harian:** 3 quest per hari di Beranda (satu soal mencatat, satu aksi seperti cek kondisi keuangan/simulator/Beli atau Bye/cocokkan saldo, dan satu yang dinilai besok pagi seperti belanja di bawah jatah atau sehari tanpa kopi). +15 XP per quest, bonus +30 XP bila ketiganya selesai, dan lencana **Quest Master** setelah 7 hari penuh.
+- **Recap mingguan:** baris ringkas di Beranda (Minggu–Selasa) atau ketik "recap": total keluar vs minggu lalu, grafik per hari (hijau = tanpa jajan), kategori teratas, streak, quest, hari tanpa jajan, dan satu saran. Pelanggan push menerima **notifikasi recap tiap Minggu 19.00 WIB** (cron `0 12 * * 0`, bisa dimatikan di Profil → Notifikasi push). Isinya angka pasti dari ringkasan minggu yang disinkronkan aplikasi (bukan ditulis ulang Claude); mengetuknya membuka recap di aplikasi.
+
+## Fondasi keuangan: satu basis pengetahuan dari banyak podcast
+
+Ilmu dari podcast keuangan digabung jadi **satu fondasi yang saling melengkapi** (bukan aliran yang bersaing), disusun per pilar di prompt `api/chat.js` (bagian FONDASI KEUANGAN DEXTER): pola pikir, arus kas & mencatat, prioritas & budget, bantalan finansial, utang, menumbuhkan uang, tujuan besar, serta keluarga & pasangan. Bila sumber membahas hal yang sama (mis. batas cicilan 30%, dana darurat 3×, jauhi pinjol/paylater), Dexter memakainya sebagai satu prinsip; urutan "lunasi utang konsumtif vs dana darurat" dirukunkan: cicilan konsumtif dilunasi lebih dulu, dana darurat boleh dicicil kecil selama arus kas masih ada ruang.
+
+Sumber saat ini:
+- **Prita Ghozie** (perencana keuangan ZAP Finance), podcast Raditya Dika "Biar Keuangan Beres" (2026).
+- **Yodi** (certified financial planner & praktisi manajemen utang), podcast Suara Berkelas.
+- **Suli** (rumus kaya & aturan 5x), yang sudah ada sebelumnya.
+
+Di aplikasi:
+- **Fondasi keuangan** (Profil, Peta jalan, atau ketik "belajar"/"fondasi"): 41 pelajaran singkat per pilar, masing-masing dengan sumbernya, tombol **Terapkan** ke fitur terkait, dan **Terapkan ke dataku** (Dexter menjelaskan pakai datamu). Ada **Pelajaran hari ini** di Beranda, progres baca, quest "Baca pelajaran hari ini" (hari ganjil), dan **Uji pemahamanku** bersama Dexter.
+- **Kesehatan utang** (Profil atau ketik "kesehatan utang"), dari Yodi: daftar semua kewajiban (termasuk utang ke perorangan) dengan jenis produktif/konsumtif, rasio **semua cicilan ≤30%** dan **cicilan konsumtif ≤15%** penghasilan, serta **stress test 3 bulan tanpa penghasilan** terhadap dana darurat. Skor Kondisi keuangan (aspek Beban cicilan) ikut menilai batas 15% konsumtif.
+- **Cek TAKAR** sebelum meminjam (ketik "takar"): Tujuan (produktif/konsumtif/darurat, sudah cari alternatif?), Arus kas (rasio baru 30%/15%), Kenali produk (bunga flat, admin, total biaya, izin OJK), Analisis risiko (stress test termasuk cicilan baru), lalu Review dengan vonis dan tombol diskusi ke Dexter.
+
+### Dari Prita Ghozie
+
+Diterapkan ke datamu (`pritaFramework` di konteks Claude):
+
+- **Tangga keuangan** di kartu Kondisi keuangan (ketuk untuk **Peta jalan keuangan**, atau ketik "tangga keuangan"): Surviving → Growing → Steady → Comfortable, dihitung dari konsistensi menabung 3 siklus terakhir, dana darurat (bulan pengeluaran), utang konsumtif (paylater/kartu kredit), dan aset investasi (Comfortable = aset ≥ 25× pengeluaran setahun). Tiap tangga punya fokusnya sendiri.
+- **Urutan PR keuangan** (8 langkah, centang otomatis dari data): catat → piramida prioritas → lunasi cicilan konsumtif → dana darurat 3× → asuransi kesehatan (dari kantor / BPJS / swasta dengan premi ≤5% penghasilan) → investasi paralel → cash buffer ±US$2.000 di atas dana darurat → dana pensiun & pendidikan anak.
+- **Living · Saving · Playing** dibanding patokan 50/30/20 versi Indonesia (50% living, 30% saving, 20% playing), plus porsi **pengeluaran tetap vs tidak tetap**: masalah keuangan biasanya ada di living yang tetap (cicilan, langganan), bukan di keinginan.
+- **Piramida prioritas** (ketik "piramida"): must have, should have, could have, nice to have, dengan angka dari siklus lalu.
+- **Metode budgeting** (Profil → Preferensi budget atau Peta jalan): Zero-based, 50/30/20 versi Indonesia, atau Detailed budgeting. Dexter menandai yang disarankan sesuai penghasilan dan tangga.
+- **Kepribadian uang** (Profil → Kepribadian uang, atau ketik "kepribadian uang"): kuis 8 pertanyaan versi Dexter → Money Avoider / Vigilance / Status / Focus beserta subtipe (mis. compulsive saver, money hero in family), risiko, dan tips. Claude menyesuaikan sarannya dengan tipemu. Bukan asesmen resmi.
+- **Kalkulator rumah** (tab Rumah di simulator, atau ketik "kalkulator rumah"): harga rumah wajar = penghasilan setahun (13× dengan THR) × 5, cicilan KPR maks. 30%, sewa maks. 10–15%, DP 10–20%, dan cek rumah incaran (cicilan anuitas, porsi dari gaji, lama menabung DP), plus pertimbangan finansial, nonfinansial, dan kesiapan emosi.
+- Claude juga paham topik lain dari podcast: money dial yang tetap di dalam budget, belanja berbasis nilai, diversifikasi tanpa FOMO, kapan mencairkan aset yang naik, nikah & cara membagi penghasilan dengan pasangan, money hero/generasi sandwich & batasan, serta cash buffer.
 
 ## Tampilan
 
