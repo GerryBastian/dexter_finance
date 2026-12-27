@@ -424,6 +424,29 @@ html[data-theme="dark"] .bottom-nav{box-shadow:0 10px 30px -14px rgba(0,0,0,.8)!
 .rc-mc i{width:8cqw;height:8cqw}.rc-mc i+i{margin-left:-3.2cqw}
 .rc-visa{font-size:7cqw}
 .rc-nfc .lucide{width:6cqw;height:6cqw}
+/* Layar PIN dengan maskot */
+.lock{background:radial-gradient(120% 70% at 50% 0%,#2A30D8 0%,#0A0E9C 45%,#070A6E 100%)!important}
+.lock-in{gap:10px}
+.mascot{position:relative;margin:6px 0 2px;display:grid;justify-items:center}
+.m-art{position:relative;display:block;width:168px;height:168px;border-radius:50%;overflow:hidden;background:#fff;box-shadow:0 0 0 6px rgba(239,255,0,.18),0 18px 40px -14px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.m-art img,.m-art svg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.32) translate(1%,4%);transform-origin:50% 55%}
+.m-art svg{overflow:visible}
+.m-lid{transition:transform .16s cubic-bezier(.4,0,.2,1);transform-box:fill-box}
+.m-lid.up{transform:translateY(-100%)}
+.m-lid.down{transform:translateY(100%)}
+.mascot.shut .m-lid{transform:translateY(0)}
+.mascot:not(.shut) .m-lid.up{animation:m-blink-up 5.2s infinite 1.5s}
+.mascot:not(.shut) .m-lid.down{animation:m-blink-down 5.2s infinite 1.5s}
+@keyframes m-blink-up{0%,93%,100%{transform:translateY(-100%)}96%{transform:translateY(0)}}
+@keyframes m-blink-down{0%,93%,100%{transform:translateY(100%)}96%{transform:translateY(0)}}
+.mascot.shut .m-art{transform:scale(.97)}
+.mascot.sad .m-art{animation:m-shake .5s}
+.mascot.happy .m-art{transform:scale(1.06) translateY(-4px)}
+@keyframes m-shake{20%,60%{transform:translateX(-7px) rotate(-3deg)}40%,80%{transform:translateX(7px) rotate(3deg)}}
+.m-say{position:relative;margin-bottom:10px;background:#fff;color:#10106D;font-size:13px;font-weight:600;padding:7px 12px;border-radius:14px;box-shadow:0 8px 18px -10px rgba(0,0,0,.5);white-space:nowrap}
+.m-say::after{content:"";position:absolute;left:50%;bottom:-6px;width:12px;height:12px;background:#fff;transform:translateX(-50%) rotate(45deg);border-radius:2px}
+.mascot.sad .m-say{background:#FFE3E3;color:#9B2C2C}.mascot.sad .m-say::after{background:#FFE3E3}
+@media (prefers-reduced-motion:reduce){.m-lid,.mascot .m-lid{animation:none!important;transition:none}.mascot.sad .m-art{animation:none}}
 </style><!--strip-->
 <title>Dexter Finance</title>
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -2508,6 +2531,8 @@ function route() {
     document.documentElement.dataset.nav = ti < 0 || fi < 0 ? 'fade' : ti < fi ? 'back' : 'forward';
     UI.vt = true;
     const t = document.startViewTransition(swap);
+    // Pindah halaman beruntun membatalkan transisi sebelumnya: itu normal, jangan sampai jadi error.
+    t.ready?.catch(() => {}); t.updateCallbackDone?.catch(() => {});
     t.finished.finally(() => { UI.vt = false; delete document.documentElement.dataset.nav; moveNavIndicator(); });
   } else swap();
 }
@@ -2770,7 +2795,7 @@ const CARD_ART = {
 };
 // Logo favicon beresolusi rendah terlihat pecah bila diperbesar di kartu: sembunyikan, kartu cukup memakai nama bank.
 function rcLogoCheck(img) { const need = img.parentNode.clientWidth * (window.devicePixelRatio || 1); if (img.naturalWidth && img.naturalWidth < need) img.parentNode.remove(); }
-const fmtCard = v => Math.abs(Math.round(v)).toLocaleString('id-ID').replace(/\./g, ' ');
+const fmtCard = v => Math.abs(Math.round(v)).toLocaleString('id-ID');
 const hexLum = h => { const m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return 0; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255; };
 function cardArt(a) {
   const k = a.brand === 'cash' ? 'cash' : a.brand, b = accBrand(a);
@@ -2923,7 +2948,7 @@ function renderAkun() {
   <div class="stack" style="gap:18px;margin-bottom:24px">
     <section class="acc-sum">
       <span class="acc-sum-l">Total kekayaan</span>
-      <p class="acc-sum-v"><span class="rp">Rp</span><b class="num">${S.hidden ? '••••••' : `${net < 0 ? '−' : ''}${fmtCard(net)}`}</b><button class="acc-eye" data-act="toggleHide" aria-label="${S.hidden ? 'Tampilkan' : 'Sembunyikan'} saldo">${ic(S.hidden ? 'eye' : 'eye-off')}</button></p>
+      <p class="acc-sum-v"><span class="rp">Rp</span><b class="num" style="margin-left:-6px">${S.hidden ? '••••••' : `${net < 0 ? '−' : ''}${fmtCard(net)}`}</b><button class="acc-eye" data-act="toggleHide" aria-label="${S.hidden ? 'Tampilkan' : 'Sembunyikan'} saldo">${ic(S.hidden ? 'eye' : 'eye-off')}</button></p>
     </section>
     <div class="rgrid">${[...cash, ...extra].map(a => realCardHTML(a, bal)).join('')}</div>
     <button class="rc-add" data-act="accAdd">${ic('plus')}<b>Tambah akun</b><span>Rekening, e-wallet, tunai, utang, atau piutang</span></button>
@@ -6043,13 +6068,45 @@ function unlockApp() {
   setInert(false); render(); haptic(12);
   if (REDUCED) done(); else { L.classList.add('unlocking'); setTimeout(done, 290); }
 }
+// Maskot layar PIN: menutup mata saat PIN diketik, membuka lagi saat berhenti mengetik, sesekali berkedip saat diam.
+// Kelopak digambar SVG di atas foto (koordinat foto asli 1024×1024), dipotong sesuai bentuk tiap mata.
+const MASCOT_EYES = [{cx: 514, cy: 621, rx: 66, ry: 41}, {cx: 704, cy: 631, rx: 50, ry: 36}];
+function mascotHTML(mood = '') {
+  const lid = (e, i) => {
+    const L = e.cx - e.rx - 6, R = e.cx + e.rx + 6, T = e.cy - e.ry - 6, B = e.cy + e.ry + 6, m = e.cy + e.ry * .05, d = e.cy + e.ry * .7;
+    return `<mask id="mEye${i}" maskUnits="userSpaceOnUse"><ellipse cx="${e.cx}" cy="${e.cy}" rx="${e.rx}" ry="${e.ry}" fill="#fff" filter="url(#mFeather)"/></mask>
+      <g mask="url(#mEye${i})">
+        <g class="m-lid up"><path d="M${L} ${T}H${R}V${m}Q${e.cx} ${d} ${L} ${m}Z" fill="url(#mSkin)"/><path d="M${L + 8} ${m + 2}Q${e.cx} ${d} ${R - 8} ${m + 2}" fill="none" stroke="url(#mCrease)" stroke-width="3"/>
+          <path d="M${e.cx - e.rx + 4} ${m}Q${e.cx} ${d + 2} ${e.cx + e.rx - 4} ${m}" fill="none" stroke="#2A170E" stroke-width="7" stroke-linecap="round"/></g>
+        <g class="m-lid down"><path d="M${L} ${m}Q${e.cx} ${d} ${R} ${m}V${B}H${L}Z" fill="url(#mSkin2)"/></g>
+      </g>`;
+  };
+  return `<figure class="mascot ${mood}" id="mascot" aria-hidden="true">
+    <span class="m-say" id="mSay">${mood === 'sad' ? 'Ups, PIN-nya belum pas.' : 'Masukkan PIN, aku jagain.'}</span>
+    <span class="m-art"><img src="assets/mascot.jpg" alt="" decoding="async">
+      <svg viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice"><defs>
+        <filter id="mFeather" x="-20%" y="-30%" width="140%" height="160%"><feGaussianBlur stdDeviation="5"/></filter>
+        <radialGradient id="mSkin" cx=".5" cy=".9" r=".85"><stop offset="0" stop-color="#B7816A"/><stop offset=".55" stop-color="#A06A50"/><stop offset="1" stop-color="#8A5640"/></radialGradient>
+        <radialGradient id="mSkin2" cx=".5" cy=".1" r=".9"><stop offset="0" stop-color="#B07A60"/><stop offset="1" stop-color="#9A6247"/></radialGradient>
+        <linearGradient id="mCrease" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8A5840" stop-opacity="0"/><stop offset=".5" stop-color="#8A5840" stop-opacity=".45"/><stop offset="1" stop-color="#8A5840" stop-opacity="0"/></linearGradient>
+      </defs>${MASCOT_EYES.map(lid).join('')}</svg></span>
+  </figure>`;
+}
+const MASCOT = {t: 0};
+function mascotTyping() {
+  const m = $('#mascot'); if (!m) return;
+  m.classList.remove('sad', 'happy'); m.classList.add('shut');
+  const say = $('#mSay'); if (say) say.textContent = 'Tenang, aku nggak ngintip.';
+  clearTimeout(MASCOT.t);
+  MASCOT.t = setTimeout(() => { m.classList.remove('shut'); if (say) say.textContent = LOCK.entry.length ? 'Lanjutkan, aku tunggu.' : 'Masukkan PIN, aku jagain.'; }, 800);
+}
 const pinDots = () => Array.from({length: S.settings.pinLen || 4}, (_, i) => `<i class="${i < LOCK.entry.length ? 'on' : ''}"></i>`).join('');
 function renderLock(err = '') {
   clearTimeout(LOCK.timer);
   const wait = Math.max(0, Math.ceil((LOCK.until - Date.now()) / 1000));
   $('#lock').innerHTML = `<div class="lock-in">
     <div class="lock-brand"><svg class="logo" style="width:28px;height:28px"><use href="#logo"/></svg>Dexter Finance</div>
-    ${avatarHTML()}
+    ${mascotHTML(err ? 'sad' : '')}
     <h1 id="lockT">Halo, ${esc(S.name)}</h1>
     ${LOCK.forgot ? `<p>Tanpa PIN, data di perangkat ini tidak bisa dibuka. Kamu bisa menghapus semua data di perangkat ini lalu mulai lagi dari data contoh.</p>
       <button class="btn btn-danger btn-block" data-act="lockWipe">${ic('trash-2')}Hapus data di perangkat ini</button>
@@ -6562,6 +6619,7 @@ GET  /api/health   status kunci API dan model</div><p class="caption">Tahap beri
   async pinKey(el) {
     if (Date.now() < LOCK.until || LOCK.checking) return;
     const v = el.dataset.v, len = S.settings.pinLen || 4;
+    mascotTyping();
     if (v === 'del') LOCK.entry = LOCK.entry.slice(0, -1);
     else if (LOCK.entry.length < len) LOCK.entry += v;
     $('#pinDots').innerHTML = pinDots(); $('#pinDots').classList.remove('shake');
@@ -6569,7 +6627,7 @@ GET  /api/health   status kunci API dan model</div><p class="caption">Tahap beri
     LOCK.checking = true;
     const ok = (await hashPin(LOCK.entry, S.settings.pinSalt)) === S.settings.pinHash;
     LOCK.checking = false; LOCK.entry = '';
-    if (ok) return unlockApp();
+    if (ok) { clearTimeout(MASCOT.t); const m = $('#mascot'); if (m) { m.classList.remove('shut'); m.classList.add('happy'); const say = $('#mSay'); if (say) say.textContent = 'Yeay, selamat datang!'; } return setTimeout(unlockApp, REDUCED ? 0 : 420); }
     LOCK.fails++;
     if (LOCK.fails % 5 === 0) { LOCK.until = Date.now() + 30000; renderLock(); }
     else renderLock(`PIN salah. ${5 - LOCK.fails % 5} percobaan lagi sebelum dijeda.`);

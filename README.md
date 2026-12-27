@@ -181,6 +181,10 @@ Tampilan dibuat **tenang** supaya nyaman di mata: latar polos, permukaan hampir 
 - **Lime:** satu sorotan utama, kartu Aman dibelanjakan (kuning penuh di mode terang maupun gelap).
 - **Latar ambient:** gradasi biru-ungu sangat tipis, hampir netral.
 
+## Layar PIN dengan maskot
+
+Saat kunci PIN aktif, layar PIN menampilkan maskot (`assets/mascot.jpg`). Maskot **menutup mata saat PIN diketik** dan **membuka mata lagi 0,8 detik setelah berhenti mengetik**, dengan gelembung ucapan ("Tenang, aku nggak ngintip."). Saat diam maskot sesekali berkedip, menggeleng kalau PIN salah, dan tersenyum melompat kecil saat PIN benar. Kelopak mata digambar SVG di atas foto (posisi mata di `MASCOT_EYES`, koordinat foto 1024×1024) dengan tepi lembut supaya menyatu dengan kulit. Animasi dimatikan bila "kurangi gerakan" aktif.
+
 ## Tampilan
 
 - Saldo tampil sebagai **kartu debit** (navy + aksen lime) berisi total saldo, pemilik, siap pakai, dan tabungan; pemasukan/pengeluaran dan tombol aksi ada di bawah kartu.
