@@ -7,7 +7,7 @@
 | File | Isi |
 |---|---|
 | `index.html` | Seluruh aplikasi: sistem desain dan 7 layar (mobile-first, layout desktop di ≥1024px) |
-| `api/chat.js` | Vercel Function untuk `POST /api/chat`. Memanggil Claude dan mengembalikan draf transaksi atau jawaban |
+| `api/chat.js` | Vercel Function untuk `POST /api/chat`. Memanggil Gemini dan mengembalikan draf transaksi atau jawaban |
 | `api/health.js` | Vercel Function untuk `GET /api/health`. Status kunci API, email, dan penyimpanan, tanpa pernah mengirim kuncinya |
 | `api/vault.js` | Sinkron & cadangan otomatis terenkripsi (server hanya menyimpan data terenkripsi) |
 | `api/sync.js`, `api/notify-test.js`, `api/cron/daily.js` | Pengingat email: simpan ringkasan, kirim email uji, dan kirim pengingat harian 07.00 WIB |
@@ -33,20 +33,29 @@ vercel login
 vercel --prod
 ```
 
-## Memasang kunci API Claude
+## Memasang kunci API Gemini
 
-1. Buat kunci di [console.anthropic.com](https://console.anthropic.com) → API Keys.
+1. Buat kunci di [Google AI Studio](https://aistudio.google.com/apikey) → **Create API key** (ada kuota gratis).
 2. Buka Vercel → Project → **Settings → Environment Variables**, lalu tambahkan:
-   - `ANTHROPIC_API_KEY`: kunci dari langkah 1 (wajib)
+   - `GEMINI_API_KEY`: kunci dari langkah 1 (wajib). Hapus `ANTHROPIC_API_KEY` yang lama, sudah tidak dipakai.
    - `DEXTER_ACCESS_CODE`: kode bebas (sangat disarankan, lihat di bawah)
-   - `CLAUDE_MODEL`: opsional, defaultnya `claude-sonnet-5-5`
+   - `GEMINI_MODEL`: opsional, defaultnya `gemini-flash-latest` (alias Google untuk Gemini Flash terbaru). Bisa diisi mis. `gemini-2.5-pro` untuk jawaban lebih dalam.
 3. Buka **Deployments → Redeploy**.
 4. Di aplikasi, buka **Profil → Uji koneksi**. Statusnya harus berubah menjadi **Terhubung**.
 
 Kunci API hanya dibaca oleh server. Jangan pernah menaruhnya di `index.html` atau meng-commit-nya ke Git.
 
 ### Kenapa perlu `DEXTER_ACCESS_CODE`?
-URL Vercel bersifat publik. Tanpa kode akses, siapa pun yang tahu URL-nya bisa memakai kuota Claude milikmu. Jika variabel ini diisi, isi kode yang sama di aplikasi lewat **Profil → Kode akses AI**. Kode itu hanya tersimpan di perangkat tersebut.
+URL Vercel bersifat publik. Tanpa kode akses, siapa pun yang tahu URL-nya bisa memakai kuota Gemini milikmu. Jika variabel ini diisi, isi kode yang sama di aplikasi lewat **Profil → Kode akses AI**. Kode itu hanya tersimpan di perangkat tersebut.
+
+## Beranda ringkas: kartu per akun & menu utama
+
+- **Kartu per akun (seperti kartu bank):** tiap akun tampil sebagai kartu ATM/debit sesuai banknya (rasio 85,6 × 54 mm): **logo asli bank** di kotak putih + nama bank di kiri atas, chip emas/perak, saldo di kiri bawah, logo Mastercard/VISA (atau NFC untuk e-wallet & tunai) di kanan bawah, dan motif berwarna khas tiap bank (`CARD_ART`). Logo beresolusi terlalu rendah otomatis disembunyikan (`rcLogoCheck`) supaya tidak buram; logo BCA memakai SVG vektor resmi (Wikimedia Commons) sehingga tajam. Kartu dibuat **berkilau** (pantulan diagonal, sorotan sudut, tepi berkilat, chip logam, dan kilatan cahaya sekali saat halaman dibuka atau kartu disentuh) dan **rapi**: motif memudar ke kiri sehingga logo, nama bank, dan saldo tidak tertimpa, tanpa label tambahan kecuali kartu utang (bertanda KREDIT, menampilkan sisa utang) dan piutang. Di Beranda kartunya bisa digeser (kartu pertama = total, bisa dibalik); ketuk kartu untuk rincian akun.
+- **Avatar di chat:** foto/inisial profilmu tampil di samping setiap pesanmu (kanan, sejajar avatar Dexter di kiri) dan di header chat; ketuk avatar di header untuk membuka Profil.
+- **Menu utama:** grid 4×2 berisi shortcut. Ada 7 menu yang bisa dipilih lewat **Ubah** (bawaannya Akun, Analitik, Kondisi, Pindah dana, Kekayaan, Pencapaian, Mentor AI; halaman yang sudah ada di navigasi bawah seperti Budget dan Tabungan tidak dimasukkan agar tidak dobel), dan kotak ke-8 selalu **Lainnya**.
+- **Semua menu** (`#menu`): semua shortcut fitur, plus kartu yang dulu memenuhi Beranda (quest, level & tantangan, pelajaran Fondasi, Wrapped, recap, kondisi keuangan, rumus kaya, ringkasan bulan ini).
+- **Akun** (`#akun`, dari menu Akun): "Total kekayaan" di tengah, lalu semua kartu akun dalam grid 2 kolom (3 kolom di layar lebar), dikelompokkan Dompet & rekening serta Utang & piutang, diawali ringkasan total dan persebaran saldo, lalu aksi pindah dana, utang/piutang, cocokkan saldo, dan kekayaan bersih.
+- Beranda kini hanya berisi kartu saldo, aman dibelanjakan (termasuk sisa jatah makan hari ini), menu utama, mode traveling bila aktif, satu nudge, transaksi terakhir, dan 3 tagihan terdekat.
 
 ## Dompet & rekening
 
@@ -77,11 +86,11 @@ Untuk menambah merek: tambahkan entri di `brands.json` (`k` kunci, `n` nama, `d`
 
 ## Kemampuan Dexter
 
-Dexter berjalan dalam dua mode. Jika `ANTHROPIC_API_KEY` terpasang, pesan dipahami oleh Claude dengan konteks lengkap: transaksi 45 hari terakhir, total per periode dan kategori, siklus lalu, budget, tagihan, tabungan, dan riwayat chat. Tanpa kunci, skill lokal di browser tetap menjawab.
+Dexter berjalan dalam dua mode. Jika `GEMINI_API_KEY` terpasang, pesan dipahami oleh Gemini dengan konteks lengkap: transaksi 45 hari terakhir, total per periode dan kategori, siklus lalu, budget, tagihan, tabungan, dan riwayat chat. Tanpa kunci, skill lokal di browser tetap menjawab.
 
 - **Catat:** satu atau beberapa transaksi sekaligus ("Kopi 15rb dan parkir 5rb"), termasuk pemasukan dan tanggal "kemarin".
 - **Analisis:** kategori terboros, total per periode/kategori (hari ini, kemarin, minggu ini/lalu, N hari terakhir, bulan ini/lalu, tahun ini), transaksi terbesar, rata-rata harian, perbandingan dengan siklus lalu, proyeksi sampai gajian, saldo, kapan gajian, rasio tabungan, riwayat.
-- **Baca lampiran (butuh Claude):** kirim foto/screenshot struk, nota belanja, bukti transfer, tagihan, mutasi rekening, atau PDF lewat tombol klip. Dexter membaca toko/penerima, tanggal, dan total, lalu menanyakan apakah dicatat sebagai pengeluaran atau pemasukan. Jenis dan nominal bisa dikoreksi di kartu sebelum disimpan. Foto dikompres di perangkat (maks. 1568px) sebelum dikirim; PDF maks. 3 MB.
+- **Baca lampiran (butuh Gemini):** kirim foto/screenshot struk, nota belanja, bukti transfer, tagihan, mutasi rekening, atau PDF lewat tombol klip. Dexter membaca toko/penerima, tanggal, dan total, lalu menanyakan apakah dicatat sebagai pengeluaran atau pemasukan. Jenis dan nominal bisa dikoreksi di kartu sebelum disimpan. Foto dikompres di perangkat (maks. 1568px) sebelum dikirim; PDF maks. 3 MB.
 - **Saran:** tips hemat berbasis data, jatah harian aman, dana darurat, alokasi tabungan.
 - **Aksi (selalu dikonfirmasi lewat kartu, bisa diurungkan):** ubah budget, setor ke target tabungan, tandai tagihan lunas, hapus transaksi terakhir.
 - **Shortcut chat:** Makan pagi/siang/sore/malam, Kopi, Transport, dll., plus deskripsi yang sering kamu pakai. Mengetuk shortcut mengisi kolom chat dengan nominal terakhir. Atur lewat chip **Atur shortcut**.
@@ -109,6 +118,16 @@ Supaya mencatat keuangan terasa seperti main, bukan kewajiban:
 - **Dexter Wrapped** (gaya Spotify Wrapped: blok warna solid, tipografi raksasa, bentuk geometris): jumlah transaksi, uang masuk vs keluar, Top 5 kategori gaya hidup, tempat langganan dengan **logo merek asli** sebagai cover art, grafik jam rawan belanja 24 jam, savings rate, highlight lencana/tantangan/mood, dan **kepribadian uangmu** (mis. *The Kopi Connoisseur*). Ketuk kanan/kiri untuk maju/mundur, tahan untuk jeda. Slide terakhir berupa kartu ringkasan yang bisa **dibagikan ke IG Story/TikTok** (gambar 1080×1920 tanpa nominal rupiah). Pintu masuknya baris ringkas di Beranda (di bawah kartu saldo), Analitik, Pencapaian, atau ketik "wrapped" ke Dexter.
 - **Sembunyikan saldo = balik kartu:** tombol mata di kartu memutar kartu debit ke sisi belakang (pita magnetik + kata penyemangat acak). Ketuk sisi belakang untuk melihat saldo lagi; nominal lain di aplikasi ikut disamarkan.
 
+## Mode liburan: budget per pos, terpisah dari keuangan harian
+
+Aktifkan lewat **Menu utama → Lainnya → Liburan**, **Profil → Mode liburan**, atau ketik "mode liburan" ke Dexter.
+
+- **Kalkulator budget:** isi budget per pos: Tiket & transport, Penginapan, Makan & minum, Jalan-jalan & wisata, Oleh-oleh, Lainnya. Total budget dan jatah harian (makan + jalan-jalan + lainnya ÷ jumlah hari) dihitung langsung. Bisa dalam Rupiah (dalam negeri) atau mata uang asing dengan kurs otomatis.
+- **Tidak tercampur:** selama mode aktif, pengeluaran fleksibel (sejak mode diaktifkan, jadi tiket yang dibeli sebelum berangkat ikut terhitung, sampai tanggal pulang) masuk budget liburan. Pengeluaran itu tidak memotong budget bulanan, jatah makan, jatah harian, maupun analitik siklus. Sisa budget liburan disisihkan dari "aman dibelanjakan". Tagihan rutin di rumah tetap masuk keuangan biasa.
+- **Beranda:** kartu liburan tampil di atas, berisi **jatah hari ini** (dihitung dari awal hari), sisa budget liburan, dan sisa tiap pos dengan bar. Pos yang lewat budget berwarna merah dan memunculkan peringatan sekali. Ada juga peringatan bila sisa budget liburan lebih besar dari uang siap pakai.
+- **Pos dikenali otomatis** dari deskripsi ("tiket pesawat" → transport, "tiket masuk Tanah Lot" → jalan-jalan, "hotel" → penginapan, "oleh-oleh bakpia" → oleh-oleh, "nasi campur" → makan). Di form **Manual** bisa dipilih posnya, atau ditandai "Bukan pengeluaran liburan".
+- Di daftar transaksi, transaksi liburan bertanda "Liburan Bali · Oleh-oleh". Liburan yang sudah selesai tetap terpisah dari keuangan harian di riwayat.
+
 ## Fitur lanjutan: tema gelap, traveling, kekayaan bersih, simulator, langganan, quest & recap
 
 - **Tema gelap:** Profil → Tampilan: Ikuti sistem (bawaan), Terang, atau Gelap. Pilihan disimpan per perangkat dan diterapkan sebelum halaman tampil, jadi tidak berkedip. Kartu debit, kartu Aman dibelanjakan (lime), dan Wrapped tetap memakai warna aslinya.
@@ -120,7 +139,7 @@ Supaya mencatat keuangan terasa seperti main, bukan kewajiban:
 - **Simulator what-if** (Analitik, Profil, atau ketik "simulasi"): *Kalau hemat* (kategori + persen potongan → hemat per bulan/tahun, 5 tahun dengan ilustrasi 5%/tahun, savings rate baru, target tercapai berapa bulan lebih cepat), *Kalau naik income* (tambahan income + bagian yang ditabung), *Kalau beli* (harga, tunai/cicilan, bunga → cicilan per bulan, total bunga, rasio cicilan ≤30%, aturan 5x, harga dalam jam kerja). Hasil bisa dibahas dengan Dexter.
 - **Deteksi langganan** (Analitik → Langganan, atau ketik "langganan"): Dexter mencari pembayaran berulang dengan nominal mirip (±15%) berjarak ±1 bulan (atau mingguan untuk layanan langganan), di luar tagihan rutin yang sudah ada. Tiap temuan bisa **Jadikan tagihan** (ikut disisihkan dari aman dibelanjakan dan diingatkan), **Mau berhenti?** (Dexter menilai worth it atau tidak), atau **Bukan langganan**. Langganan baru juga muncul di Notifikasi.
 - **Quest harian:** 3 quest per hari di Beranda (satu soal mencatat, satu aksi seperti cek kondisi keuangan/simulator/Beli atau Bye/cocokkan saldo, dan satu yang dinilai besok pagi seperti belanja di bawah jatah atau sehari tanpa kopi). +15 XP per quest, bonus +30 XP bila ketiganya selesai, dan lencana **Quest Master** setelah 7 hari penuh.
-- **Recap mingguan:** baris ringkas di Beranda (Minggu–Selasa) atau ketik "recap": total keluar vs minggu lalu, grafik per hari (hijau = tanpa jajan), kategori teratas, streak, quest, hari tanpa jajan, dan satu saran. Pelanggan push menerima **notifikasi recap tiap Minggu 19.00 WIB** (cron `0 12 * * 0`, bisa dimatikan di Profil → Notifikasi push). Isinya angka pasti dari ringkasan minggu yang disinkronkan aplikasi (bukan ditulis ulang Claude); mengetuknya membuka recap di aplikasi.
+- **Recap mingguan:** baris ringkas di Beranda (Minggu–Selasa) atau ketik "recap": total keluar vs minggu lalu, grafik per hari (hijau = tanpa jajan), kategori teratas, streak, quest, hari tanpa jajan, dan satu saran. Pelanggan push menerima **notifikasi recap tiap Minggu 19.00 WIB** (cron `0 12 * * 0`, bisa dimatikan di Profil → Notifikasi push). Isinya angka pasti dari ringkasan minggu yang disinkronkan aplikasi (bukan ditulis ulang Gemini); mengetuknya membuka recap di aplikasi.
 
 ## Fondasi keuangan: satu basis pengetahuan dari banyak podcast
 
@@ -138,16 +157,29 @@ Di aplikasi:
 
 ### Dari Prita Ghozie
 
-Diterapkan ke datamu (`pritaFramework` di konteks Claude):
+Diterapkan ke datamu (`pritaFramework` di konteks Gemini):
 
 - **Tangga keuangan** di kartu Kondisi keuangan (ketuk untuk **Peta jalan keuangan**, atau ketik "tangga keuangan"): Surviving → Growing → Steady → Comfortable, dihitung dari konsistensi menabung 3 siklus terakhir, dana darurat (bulan pengeluaran), utang konsumtif (paylater/kartu kredit), dan aset investasi (Comfortable = aset ≥ 25× pengeluaran setahun). Tiap tangga punya fokusnya sendiri.
 - **Urutan PR keuangan** (8 langkah, centang otomatis dari data): catat → piramida prioritas → lunasi cicilan konsumtif → dana darurat 3× → asuransi kesehatan (dari kantor / BPJS / swasta dengan premi ≤5% penghasilan) → investasi paralel → cash buffer ±US$2.000 di atas dana darurat → dana pensiun & pendidikan anak.
 - **Living · Saving · Playing** dibanding patokan 50/30/20 versi Indonesia (50% living, 30% saving, 20% playing), plus porsi **pengeluaran tetap vs tidak tetap**: masalah keuangan biasanya ada di living yang tetap (cicilan, langganan), bukan di keinginan.
 - **Piramida prioritas** (ketik "piramida"): must have, should have, could have, nice to have, dengan angka dari siklus lalu.
 - **Metode budgeting** (Profil → Preferensi budget atau Peta jalan): Zero-based, 50/30/20 versi Indonesia, atau Detailed budgeting. Dexter menandai yang disarankan sesuai penghasilan dan tangga.
-- **Kepribadian uang** (Profil → Kepribadian uang, atau ketik "kepribadian uang"): kuis 8 pertanyaan versi Dexter → Money Avoider / Vigilance / Status / Focus beserta subtipe (mis. compulsive saver, money hero in family), risiko, dan tips. Claude menyesuaikan sarannya dengan tipemu. Bukan asesmen resmi.
+- **Kepribadian uang** (Profil → Kepribadian uang, atau ketik "kepribadian uang"): kuis 8 pertanyaan versi Dexter → Money Avoider / Vigilance / Status / Focus beserta subtipe (mis. compulsive saver, money hero in family), risiko, dan tips. Gemini menyesuaikan sarannya dengan tipemu. Bukan asesmen resmi.
 - **Kalkulator rumah** (tab Rumah di simulator, atau ketik "kalkulator rumah"): harga rumah wajar = penghasilan setahun (13× dengan THR) × 5, cicilan KPR maks. 30%, sewa maks. 10–15%, DP 10–20%, dan cek rumah incaran (cicilan anuitas, porsi dari gaji, lama menabung DP), plus pertimbangan finansial, nonfinansial, dan kesiapan emosi.
-- Claude juga paham topik lain dari podcast: money dial yang tetap di dalam budget, belanja berbasis nilai, diversifikasi tanpa FOMO, kapan mencairkan aset yang naik, nikah & cara membagi penghasilan dengan pasangan, money hero/generasi sandwich & batasan, serta cash buffer.
+- Gemini juga paham topik lain dari podcast: money dial yang tetap di dalam budget, belanja berbasis nilai, diversifikasi tanpa FOMO, kapan mencairkan aset yang naik, nikah & cara membagi penghasilan dengan pasangan, money hero/generasi sandwich & batasan, serta cash buffer.
+
+## Liquid glass & ikon 3D
+
+Tampilan dibuat **tenang** supaya nyaman di mata: latar polos, permukaan hampir padat (kontras teks terjaga), tanpa kilap/gradasi di tombol dan kartu, bayangan tipis. Sisa efek kaca hanya di header dan navigasi bawah (kapsul melayang). Pengaturannya di blok CSS `MODE TENANG` (paling akhir), yang meredam blok `LIQUID GLASS + IKON 3D` di atasnya lewat token `--glass*`.
+
+**Ikon:** semua ikon di slot ikon (kategori transaksi, Menu utama, pengaturan, pemasukan/pengeluaran) memakai **satu warna brand** dengan efek timbul 3D (isi tipis warna yang sama + bayangan bertumpuk), tanpa kotak dan tanpa emoji. Warnanya diatur token `--i3*` (terang & gelap).
+
+**Hierarki warna (supaya tidak bertabrakan):**
+- **Navy:** semua aksi utama (tombol Catat, Pakai data saya, filter aktif).
+- **Ikon:** satu warna brand di semua tempat.
+- **Hijau/merah/kuning:** hanya untuk arti: pemasukan, pengeluaran/bahaya, peringatan.
+- **Lime:** satu sorotan utama, kartu Aman dibelanjakan (kuning penuh di mode terang maupun gelap).
+- **Latar ambient:** gradasi biru-ungu sangat tipis, hampir netral.
 
 ## Tampilan
 
@@ -161,15 +193,15 @@ Diterapkan ke datamu (`pritaFramework` di konteks Claude):
 - **Kategori terboros:** selain angka, Dexter memberi strategi menyeimbangkan: batas per minggu sampai gajian, kebiasaan yang perlu diubah, dan tabel **geser budget** dari kategori yang masih longgar. Penyesuaian bisa diterapkan dengan satu tombol.
 - **Rapor bulanan:** sejak memakai data sendiri, Dexter mengumpulkan data satu siklus gaji ("Dexter sedang belajar" di Analitik). Setiap awal siklus baru, rapor bulan lalu muncul di chat dan Analitik: realisasi vs budget, merek yang paling sering, pola akhir pekan vs hari kerja, dan **budget realistis** yang bisa diterapkan.
 - **Cek sebelum membeli:** tanya "mau beli jam tangan 500rb" atau "boleh liburan 3jt?". Dexter memberi vonis (Aman / Pikir dulu / Jangan dulu), tabel dampak ke uang aman dan jatah harian, lalu rem psikologis: aturan tunda 72 jam, harga dalam jam kerja, biaya per pemakaian, dampak ke target tabungan. Bisa ditunda ke **Daftar keinginan** (Dexter menanyakan lagi 3 hari kemudian) atau dijadikan target tabungan.
-- **Jawaban rapi:** angka disajikan dalam tabel. Jawaban Claude memakai markdown ringan (tabel, daftar, tebal, miring, kode) yang ditampilkan aman di chat. Renderer toleran terhadap tabel yang kurang rapi (tanpa `|` di tepi, jumlah kolom tidak sama, tabel satu baris) dan daftar bernomor yang dipisah baris kosong. Kolom angka rata kanan, kolom teks boleh turun baris, dan tabel 4 kolom dibuat lebih padat supaya muat di layar HP.
-- **Model yang menjawab terlihat:** di bawah tiap jawaban tertulis modelnya, mis. "Claude Sonnet 5.5". Bila model utama menolak dan server memakai model cadangan, tertulis "(cadangan)". Jawaban yang terpotong karena terlalu panjang diberi pesan yang jelas, tidak lagi diam-diam jatuh ke mode lokal.
+- **Jawaban rapi:** angka disajikan dalam tabel. Jawaban Gemini memakai markdown ringan (tabel, daftar, tebal, miring, kode) yang ditampilkan aman di chat. Renderer toleran terhadap tabel yang kurang rapi (tanpa `|` di tepi, jumlah kolom tidak sama, tabel satu baris) dan daftar bernomor yang dipisah baris kosong. Kolom angka rata kanan, kolom teks boleh turun baris, dan tabel 4 kolom dibuat lebih padat supaya muat di layar HP.
+- **Model yang menjawab terlihat:** di bawah tiap jawaban tertulis modelnya, mis. "Gemini 3 Flash". Jawaban yang terpotong karena terlalu panjang diberi pesan yang jelas, tidak lagi diam-diam jatuh ke mode lokal.
 - **Kolom chat:** teks panjang turun ke baris baru dan kolom memanjang ke bawah (maks. ±5 baris, lalu bisa di-scroll). Enter = kirim, Shift+Enter = baris baru. Maksimal 800 karakter.
 
 ## Gaji berbeda untuk satu bulan
 
 Kalau gaji bulan ini tidak penuh (mis. baru kerja dua minggu), atur di **Profil → Gaji** atau kartu Gaji di Profil: isi *gaji standar* (mis. Rp6.000.000) dan *gaji yang diterima siklus ini* (mis. Rp3.000.000). Bisa juga lewat chat: "gaji bulan ini cuma 3 juta".
 
-- Dana bebas, rencana tabungan, cek pembelian, nudge, dan jawaban Claude memakai gaji siklus ini.
+- Dana bebas, rencana tabungan, cek pembelian, nudge, dan jawaban Gemini memakai gaji siklus ini.
 - Transaksi gaji yang sudah tercatat ikut disesuaikan tanpa mengubah saldo rekening.
 - Bila budget + tabungan melebihi gaji bulan ini, Dexter menyiapkan **rencana mode hemat** berdasarkan uang yang benar-benar ada sampai gajian.
 - Mulai gajian berikutnya otomatis kembali ke gaji standar.
@@ -186,10 +218,10 @@ Kalau saldo yang kamu isi sudah memperhitungkan pengeluaran kemarin, catat saja 
 
 ## Dexter menjawab apa saja
 
-- Saat Claude terhubung, semua pertanyaan (keuangan, rencana liburan/belanja, pengetahuan umum) dijawab Claude. Jawaban instan lokal hanya untuk perintah singkat yang pasti (mis. "saldo", "kapan gajian", "kopi 15rb", cek pembelian).
+- Saat Gemini terhubung, semua pertanyaan (keuangan, rencana liburan/belanja, pengetahuan umum) dijawab Gemini. Jawaban instan lokal hanya untuk perintah singkat yang pasti (mis. "saldo", "kapan gajian", "kopi 15rb", cek pembelian).
 - Pertanyaan dan pengandaian ("mau pesan makan 15rb aman gak", "tanggal 5 ke Kota Tua bisa gak") tidak pernah dicatat sebagai transaksi; angka setelah "tanggal" dibaca sebagai tanggal.
 - Ubah tagihan lewat chat: "sewa kos ubah ke tanggal 28" atau "tagihan internet jadi 350rb".
-- `CLAUDE_MODEL` yang salah ketik diabaikan dan Dexter memakai model bawaan (`claude-sonnet-5-5`). Cek di `/api/health` (`modelEnvIgnored: true` berarti nilainya salah). Kalau Claude gagal, chat menampilkan penyebabnya.
+- `GEMINI_MODEL` yang salah ketik atau tidak dikenal diabaikan dan Dexter memakai model bawaan (`gemini-flash-latest`). Cek di `/api/health` (`modelEnvIgnored: true` berarti nilainya salah). Kalau Gemini gagal, chat menampilkan penyebabnya.
 
 ## Edit tabungan
 
@@ -204,7 +236,7 @@ Ketuk ikon pensil di kartu target pada layar Tabungan untuk mengubah nama, alasa
 
 ## Notifikasi push (pantun & motivasi)
 
-Dexter bisa menyapa lewat push notification di iPhone/Android, berisi pantun atau motivasi unik yang ditulis Claude sesuai kondisi keuanganmu (jatah harian, sisa aman, target tabungan). Kalau Claude tidak tersedia, Dexter memakai koleksi pantun bawaan.
+Dexter bisa menyapa lewat push notification di iPhone/Android, berisi pantun atau motivasi unik yang ditulis Gemini sesuai kondisi keuanganmu (jatah harian, sisa aman, target tabungan). Kalau Gemini tidak tersedia, Dexter memakai koleksi pantun bawaan.
 
 - Jadwal: 09.00, 12.00, 15.00, 18.00, 21.00 WIB; pilih jamnya di **Profil → Notifikasi push**. Paket gratis Vercel menjalankan tiap jadwal sekali sehari dengan selisih hingga ±59 menit.
 - Di iPhone (iOS 16.4+), Dexter harus dibuka dari ikon di Layar Utama agar notifikasi bisa diaktifkan.
@@ -225,20 +257,26 @@ Dexter tidak hanya menyarankan, tapi bisa langsung menyiapkan perubahan di aplik
 
 ### Sisa jatah makan ke uang bebas
 
-Aktifkan di **Profil → Sisa jatah makan ke uang bebas**, atau minta ke Dexter ("kalau ada sisa jatah makan, alihkan ke uang bebas"). Jatah makan harian = budget Makanan ÷ jumlah hari siklus (mis. Rp1.500.000 ÷ 30 = Rp50.000). Untuk setiap hari yang sudah lewat, sisa di bawah jatah itu dipindah dari jatah makan ke uang bebas; hari yang makannya lebih besar tidak mengurangi uang bebas, karena kelebihannya sudah mengurangi sisa budget Makanan. Budget Makanan dan total aman dibelanjakan tidak berubah, hanya pembagiannya. Sisa makan yang sudah dipindah selalu masuk uang bebas lebih dulu, selama uang amannya masih ada.
+Aktifkan di **Profil → Sisa jatah makan ke uang bebas**, atau minta ke Dexter ("kalau ada sisa jatah makan, alihkan ke uang bebas"). Jatah makan harian = budget Makanan ÷ jumlah hari siklus (mis. Rp1.500.000 ÷ 30 = Rp50.000) dan **tetap sama setiap hari**:
+- Sisa jatah hari yang sudah lewat otomatis menjadi uang bebas.
+- Makan di atas jatah (hari ini atau kemarin) dibayar dari uang bebas lebih dulu, bukan memotong jatah makan besok.
+- Belanja kategori lain hanya mengurangi uang bebas, tidak pernah jatah makan.
+- Jatah makan baru ikut turun bila total uang aman memang tidak cukup (uang bebas sudah habis).
+
+Perbaikan algoritma: dulu uang bebas dipatok minimal sebesar total sisa makan yang pernah dipindah. Begitu uang bebas itu dibelanjakan, kekurangannya diambil dari jatah makan, sehingga jatah makan makin hari makin berkurang. Sekarang jatah makan dihitung sebagai pot untuk sisa hari (jatah per hari × hari tersisa) dan uang bebas = aman dibelanjakan − pot itu. Bila pengaturan ini mati, sisa budget Makanan berpindah ke hari-hari berikutnya (rollover biasa). Jatah harian selalu dihitung dari posisi awal hari, jadi tidak mengecil setelah kamu makan hari itu.
 
 Kabar sisa makan otomatis, tanpa perlu diminta:
 - **Beranda:** kartu "Aman dibelanjakan" menulis "Sisa makan kemarin Rp… masuk uang bebas · total Rp… siklus ini" (atau "tidak ada sisa jatah" bila kemarin makan di atas jatah), dan "+Rp… sisa makan" di bawah uang bebas.
-- **Push pagi (09.00):** satu baris "🍽 Sisa jatah makan kemarin Rp… sudah masuk uang bebas (total Rp… siklus ini)". Aplikasi mengirim jatah harian dan makan hari ini ke server; kalau pagi itu aplikasi belum dibuka, server menghitung sisa kemarin dari data sinkronan terakhir. Kabar dilewati bila datanya lebih lama dari kemarin atau siklus baru dimulai. Angka ditambahkan apa adanya, tidak ditulis ulang oleh Claude.
+- **Push pagi (09.00):** satu baris "🍽 Sisa jatah makan kemarin Rp… sudah masuk uang bebas (total Rp… siklus ini)". Aplikasi mengirim jatah harian dan makan hari ini ke server; kalau pagi itu aplikasi belum dibuka, server menghitung sisa kemarin dari data sinkronan terakhir. Kabar dilewati bila datanya lebih lama dari kemarin atau siklus baru dimulai. Angka ditambahkan apa adanya, tidak ditulis ulang oleh Gemini.
 - **Dexter (chat)** juga tahu jumlah sisa makan kemarin dan total yang sudah dipindah.
 
 ## Riset harga barang (web search)
 
-Saat kamu bertanya harga atau merencanakan membeli barang tanpa menyebut harga ("harga iPhone 16 berapa?", "kalau mau beli iPhone 16, rencana nabungnya gimana?"), Dexter lebih dulu mencari harga terbaru di Indonesia lewat **web search Claude** (toko resmi seperti Apple ID, iBox, Digimap, Erafone, official store), lalu menjawab dengan harga per varian, rencana menabung (beberapa opsi waktu), dan kartu **Buat target tabungan** yang setoran per bulannya dihitung otomatis. Sumber dan tanggal pengecekan disebut di akhir jawaban.
+Saat kamu bertanya harga atau merencanakan membeli barang tanpa menyebut harga ("harga iPhone 16 berapa?", "kalau mau beli iPhone 16, rencana nabungnya gimana?"), Dexter lebih dulu mencari harga terbaru di Indonesia lewat **Google Search (grounding Gemini)** (toko resmi seperti Apple ID, iBox, Digimap, Erafone, official store), lalu menjawab dengan harga per varian, rencana menabung (beberapa opsi waktu), dan kartu **Buat target tabungan** yang setoran per bulannya dihitung otomatis. Sumber dan tanggal pengecekan disebut di akhir jawaban.
 
 - Angka di nama barang ("16" pada iPhone 16, "256GB") tidak lagi dibaca sebagai harga. Angka tanpa satuan di bawah 500 diabaikan sebagai nominal.
-- Riset harga berjalan di `api/chat.js` (`lookupPrice`) sebagai panggilan terpisah dengan tool `web_search_20260209` (maks. 3 pencarian, lokasi Indonesia), karena kutipan web search tidak bisa digabung dengan output JSON terstruktur.
-- **Syarat:** web search harus diizinkan untuk organisasi di Claude Console (pengaturan privasi/fitur). Kalau tidak, Dexter tetap menjawab dengan perkiraan dan menyebutnya perkiraan.
+- Riset harga berjalan di `api/chat.js` (`lookupPrice`) sebagai panggilan terpisah dengan tool `google_search` (lokasi Indonesia), karena hasil pencarian dan sumbernya diambil terpisah dari output JSON terstruktur.
+- **Catatan:** grounding Google Search punya batas kuota harian di tier gratis. Kalau gagal, Dexter tetap menjawab dengan perkiraan dan menyebutnya perkiraan.
 - **Biaya:** web search ±$10 per 1.000 pencarian (1–3 pencarian per pertanyaan) ditambah token biasa.
 
 ## Utang & piutang
@@ -295,7 +333,7 @@ Dexter menjawab tiga pertanyaan inti dari data, bukan sekadar saldo rekening. Ha
 2. **Aman dibelanjakan** = siap pakai − tagihan sebelum gajian − **setoran tabungan rutin yang belum dilakukan** siklus ini, dibatasi sisa budget pengeluaran. Dexter juga menunjukkan berapa jadinya kalau setoran ditunda.
 3. **Sehat menurut rencanaku** = skor 0–100 dari enam aspek: rencana realistis (gaji ≥ budget + tabungan), disiplin budget (belanja fleksibel vs jatah sampai hari ini, kategori terlampaui, belanja tanpa budget), tabungan sesuai rencana, dana darurat (bulan pengeluaran, minimal 3), kewajiban tertutup, dan beban cicilan (≤30% gaji). Status: Sehat ≥80, Cukup sehat ≥60, Perlu perhatian ≥40, Waspada.
 
-Dari aspek terlemah, Dexter menyusun maksimal tiga **prioritas**. Tombol **Tanya mentor Dexter** meneruskan kondisi lengkap ke Claude, yang menimbang pilihan (beli/tunda, nabung vs lunasi utang, pakai dana darurat, alokasi bonus) dengan urutan prioritas: kebutuhan & tagihan → dana darurat 1 bulan → utang berbunga tinggi → dana darurat 3–6 bulan → target lain → keinginan. Budget yang kamu tetapkan dianggap keputusanmu: Dexter tidak memaksakan penghematan dan tidak mengubah budget tanpa persetujuan.
+Dari aspek terlemah, Dexter menyusun maksimal tiga **prioritas**. Tombol **Tanya mentor Dexter** meneruskan kondisi lengkap ke Gemini, yang menimbang pilihan (beli/tunda, nabung vs lunasi utang, pakai dana darurat, alokasi bonus) dengan urutan prioritas: kebutuhan & tagihan → dana darurat 1 bulan → utang berbunga tinggi → dana darurat 3–6 bulan → target lain → keinginan. Budget yang kamu tetapkan dianggap keputusanmu: Dexter tidak memaksakan penghematan dan tidak mengubah budget tanpa persetujuan.
 
 ## Aman dibelanjakan: jatah makan vs uang bebas
 
@@ -341,7 +379,7 @@ Bila Dexter terbuka di dua tab/jendela, perubahan di satu jendela langsung dimua
 - Kartu pratinjau memperingatkan transaksi yang sama persis dengan yang sudah ada, dan nominal yang tidak wajar (salah ketik nol).
 - "Kopi 1,5k" dibaca Rp1.500 (koma desimal tidak lagi memecah pesan).
 - Mematikan "Konfirmasi sebelum mencatat" hanya berlaku untuk mencatat transaksi; hapus, ubah budget, dan tagihan selalu minta konfirmasi.
-- Usulan Claude yang tidak bisa dijalankan tidak hilang diam-diam: chat menampilkan alasannya.
+- Usulan Gemini yang tidak bisa dijalankan tidak hilang diam-diam: chat menampilkan alasannya.
 - Tagihan yang lewat jatuh tempo tapi belum dibayar tampil "telat N hari" (sampai 20 hari) dan tetap disisihkan dari "aman dibelanjakan", bukan langsung pindah ke bulan depan.
 - Nominal "Rp50.000,00", "1jt500", "1jt5", "5 juta 500 ribu", dan "2jt 300rb" dibaca dengan benar.
 - Nama goal, tagihan, dan akun dicocokkan dengan skor ("Cicilan HP" tidak tertukar dengan "Cicilan Motor", "Kartu Kredit BCA" tidak tertukar dengan "BCA").
@@ -354,7 +392,7 @@ Bila Dexter terbuka di dua tab/jendela, perubahan di satu jendela langsung dimua
 
 ## Kalau Dexter belum bisa membaca gambar
 
-1. Pastikan header chat bertuliskan **Online · didukung Claude**. Jika "Mode lokal", `ANTHROPIC_API_KEY` belum terbaca; redeploy setelah mengisinya.
+1. Pastikan header chat bertuliskan **Online · didukung Gemini**. Jika "Mode lokal", `GEMINI_API_KEY` belum terbaca; redeploy setelah mengisinya.
 2. Fungsi `api/chat.js` diberi waktu maksimal 60 detik (`vercel.json`), karena membaca foto lebih lama dari pesan teks.
 3. Jika tetap gagal, chat kini menampilkan penyebabnya (mis. kode error dari server). Kirimkan pesan itu untuk ditelusuri, atau cek Vercel → Logs untuk `/api/chat`.
 
@@ -362,4 +400,4 @@ Bila Dexter terbuka di dua tab/jendela, perubahan di satu jendela langsung dimua
 
 - **Tanggal & data contoh.** Aplikasi selalu memakai tanggal hari ini di perangkat, dan otomatis berganti saat lewat tengah malam. Data contoh digeser relatif ke hari ini agar selalu tampil di tengah siklus gaji. Untuk memakai data sendiri, ketuk **Pakai data saya** di Beranda, buka **Profil → Mulai dengan data saya**, atau ketik "reset" ke Dexter.
 - **Penyimpanan data.** Data utama ada di localStorage perangkat. Di iPhone, Dexter dari ikon Layar Utama dan Safari punya data yang terpisah. Aktifkan **Sinkron & cadangan otomatis** supaya data terenkripsi tercadang ke server dan bisa dipakai di perangkat lain, atau pakai **Cadangkan data** (file) secara manual.
-- **Biaya.** Pesan chat memanggil Claude dengan effort `medium` (lampiran `low`) dan `max_tokens` 12000 (lampiran 16000). Pantau penggunaannya di console.anthropic.com.
+- **Biaya.** Pesan chat memanggil Gemini dengan `maxOutputTokens` 12000 (lampiran 16000). Pantau penggunaan dan kuotanya di aistudio.google.com.

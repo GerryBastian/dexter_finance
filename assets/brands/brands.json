@@ -28,6 +28,7 @@
   {"k": "dana", "n": "DANA", "d": "dana.id", "c": "#118EEA", "t": "ewallet", "m": "\\bdana\\b(?! darurat)"},
   {"k": "shopeepay", "n": "ShopeePay", "d": "shopeepay.co.id", "c": "#EE4D2D", "t": "ewallet", "m": "shopee ?pay|spay"},
   {"k": "linkaja", "n": "LinkAja", "d": "linkaja.id", "c": "#E82127", "t": "ewallet", "m": "link ?aja"},
+  {"k": "paypal", "n": "PayPal", "d": "paypal.com", "c": "#003087", "t": "ewallet", "m": "pay ?pal"},
   {"k": "isaku", "n": "i.saku", "d": "isaku.co.id", "c": "#E31E24", "t": "ewallet", "m": "i\\.?saku"},
   {"k": "astrapay", "n": "AstraPay", "d": "astrapay.com", "c": "#0A3D91", "t": "ewallet", "m": "astra ?pay"},
   {"k": "flip", "n": "Flip", "d": "flip.id", "c": "#FD6542", "t": "ewallet", "m": "\\bflip\\b"},

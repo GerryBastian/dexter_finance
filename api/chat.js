@@ -1,7 +1,6 @@
-// POST /api/chat — Dexter, agen keuangan: mencatat, menganalisis, dan mengusulkan aksi lewat Claude.
+// POST /api/chat — Dexter, agen keuangan: mencatat, menganalisis, dan mengusulkan aksi lewat Google Gemini.
 // Kunci API hanya dibaca dari environment variable server.
-import Anthropic from "@anthropic-ai/sdk";
-import { DEFAULT_MODEL, resolveModel } from "../lib/server.js";
+import { GeminiError, geminiKey, generateWithFallback, readResponse } from "../lib/gemini.js";
 
 
 const CATEGORIES = ["makanan", "kopi", "transportasi", "hunian", "utilitas", "belanja", "hiburan", "keluarga", "kesehatan", "rumah", "perawatan", "pendidikan", "olahraga", "liburan", "sosial", "cicilan", "biaya", "peliharaan", "lainnya", "gaji", "pemasukan", "tabungan"];
@@ -230,8 +229,6 @@ ATURAN JAWABAN (field reply)
 - Jika data tidak cukup untuk menjawab, katakan apa yang kurang.
 - Isi actions hanya untuk aksi yang memang diminta; selain itu actions = []. Untuk transfer ke/dari akun utang atau piutang, pakai nama akunnya persis seperti di data accounts. Field yang tidak relevan diisi nilai netral: tx_type "expense", amount 0, category "lainnya", description "", date_offset_days 0, account "", target "", settled false, day 0, setting "", value "".`;
 
-let client;
-
 // Riset harga barang lewat web search (panggilan terpisah: web search memberi kutipan sumber, yang tidak bisa
 // digabung dengan output JSON terstruktur panggilan utama). Hasilnya masuk ke konteks sebagai "priceResearch".
 const PRICE_PROMPT = (item) => `Cari harga terbaru di Indonesia (Rupiah) untuk: "${item}".
@@ -259,30 +256,32 @@ export async function lookupPrice(item, ask = null) {
   return { item, ...r };
 }
 async function webResearch(prompt, ask = null, maxUses = 3) {
-  const model = resolveModel();
-  const run = ask || ((messages) => client.beta.messages.create({
-    model,
-    max_tokens: 4000,
-    betas: ["server-side-fallback-2026-07-01"],
-    fallbacks: "default",
-    output_config: { effort: "low" },
-    tools: [{ type: "web_search_20260209", name: "web_search", max_uses: maxUses, user_location: { type: "approximate", country: "ID", timezone: "Asia/Jakarta" } }],
-    messages,
-  }, { timeout: 25000, maxRetries: 0 })); // riset dibatasi supaya jawaban utama tetap muat dalam batas 60 detik Vercel
-  const messages = [{ role: "user", content: prompt }], started = Date.now();
-  let r = await run(messages);
-  // Loop pencarian server berhenti di batas iterasinya: kirim balik giliran asisten supaya server melanjutkan.
-  for (let i = 0; r.stop_reason === "pause_turn" && i < 2 && Date.now() - started < 18000; i++) {
-    messages.push({ role: "assistant", content: r.content });
-    r = await run(messages);
-  }
-  if (r.stop_reason === "refusal") return { error: "refused" };
-  const text = r.content.filter((b) => b.type === "text").map((b) => b.text).join("").trim();
+  // Grounding Google Search: Gemini mencari sendiri lalu menjawab; sumber ada di groundingMetadata.
+  const run = ask || ((body) => generateWithFallback(body, { timeout: 25000 })); // dibatasi supaya jawaban utama tetap muat dalam 60 detik Vercel
+  const r = readResponse(await run({
+    contents: [{ role: "user", parts: [{ text: `${prompt}
+Lokasi pengguna: Indonesia (Asia/Jakarta). Gunakan paling banyak ${maxUses} pencarian.` }] }],
+    tools: [{ google_search: {} }],
+    generationConfig: { maxOutputTokens: 4000 },
+  }));
+  if (r.refused) return { error: "refused" };
+  const text = r.text.trim();
+  const meta = r.candidate?.groundingMetadata || {};
   const sources = [];
-  for (const b of r.content) for (const c of b.citations || []) if (c.url && !sources.some((s) => s.url === c.url)) sources.push({ title: String(c.title || "").slice(0, 80), url: c.url });
-  const searches = r.usage?.server_tool_use?.web_search_requests ?? null;
+  for (const c of meta.groundingChunks || []) {
+    const w = c.web;
+    // uri Gemini berupa tautan pengalih; title berisi domain sumber (mis. tokopedia.com).
+    if (w?.uri && !sources.some((s) => s.url === w.uri)) sources.push({ title: String(w.title || w.domain || "").slice(0, 80), url: w.uri });
+  }
+  const searches = Array.isArray(meta.webSearchQueries) ? meta.webSearchQueries.length : null;
   return text ? { summary: text.slice(0, 3000), sources: sources.slice(0, 6), checkedAt: new Date().toISOString(), searches } : { error: "empty" };
 }
+
+// Nama situs sumber untuk ditampilkan: tautan Gemini adalah pengalih Google, jadi pakai judulnya (domain).
+const sourceName = (s) => {
+  if (/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(s.title || "")) return s.title.replace(/^www\./, "");
+  try { const h = new URL(s.url).hostname.replace(/^www\./, ""); return /vertexaisearch|google\./.test(h) ? s.title : h; } catch { return s.title; }
+};
 
 // Batasi ukuran konteks tanpa merusak JSON: buang transaksi paling lama dulu (urutannya terbaru → terlama),
 // supaya recentChat dan ringkasan tetap utuh. Memotong string JSON di tengah membuat data tidak valid.
@@ -307,7 +306,7 @@ export default async function handler(req, res) {
     res.setHeader("Allow", "POST");
     return res.status(405).json({ error: "method_not_allowed" });
   }
-  if (!process.env.ANTHROPIC_API_KEY) {
+  if (!geminiKey()) {
     // Aplikasi akan memakai skill lokal sampai kunci dipasang di Vercel.
     return res.status(503).json({ mode: "fallback", error: "not_configured" });
   }
@@ -328,90 +327,73 @@ export default async function handler(req, res) {
   let priceResearch = null;
   if (!hasAttachment && typeof priceQuery === "string" && priceQuery.trim().length >= 2 && priceQuery.length <= 80) {
     try {
-      client ??= new Anthropic();
       priceResearch = await lookupPrice(priceQuery.trim());
     } catch (error) {
       console.error("Riset harga gagal:", error?.status || "", error?.message);
-      priceResearch = { item: priceQuery.trim(), error: error instanceof Anthropic.APIError ? `api_${error.status}` : "failed" };
+      priceResearch = { item: priceQuery.trim(), error: error instanceof GeminiError ? `api_${error.status}` : "failed" };
     }
   }
   // Riset peluang income (web) bila pesan menanyakan cara menambah penghasilan / peluang.
   let opportunityResearch = null;
   if (!hasAttachment && typeof oppQuery === "string" && oppQuery.length <= 800) {
     try {
-      client ??= new Anthropic();
       opportunityResearch = await lookupOpportunities(oppQuery.trim());
     } catch (error) {
       console.error("Riset peluang gagal:", error?.status || "", error?.message);
-      opportunityResearch = { error: error instanceof Anthropic.APIError ? `api_${error.status}` : "failed" };
+      opportunityResearch = { error: error instanceof GeminiError ? `api_${error.status}` : "failed" };
     }
   }
   const contextJson = fitContext({ ...(priceResearch ? { priceResearch } : {}), ...(opportunityResearch ? { opportunityResearch } : {}), ...(context ?? {}) });
 
   try {
-    client ??= new Anthropic(); // dibuat saat dipakai, setelah env tersedia
-    const ask = (model) => client.beta.messages.create({
-      model,
-      // Thinking adaptif ikut memakai jatah max_tokens; 8000 terlalu sempit untuk analisis panjang bertabel.
-      max_tokens: hasAttachment ? 16000 : 12000,
-      betas: ["server-side-fallback-2026-07-01"],
-      fallbacks: "default",
-      // Pertanyaan teks butuh penalaran lebih; membaca lampiran cukup "low" agar tidak kehabisan waktu.
-      output_config: { effort: hasAttachment ? "low" : "medium", format: { type: "json_schema", schema: SCHEMA } },
-      system: SYSTEM,
-      messages: [{ role: "user", content: [
-        // Lampiran ditaruh sebelum teks agar Claude membacanya lebih dulu.
-        ...(hasAttachment ? [attachment.media_type === "application/pdf"
-          ? { type: "document", source: { type: "base64", media_type: "application/pdf", data: attachment.data } }
-          : attachment.media_type === "text/csv"
-            ? { type: "document", title: "Mutasi rekening (CSV)", source: { type: "text", media_type: "text/plain", data: Buffer.from(attachment.data, "base64").toString("utf8").slice(0, 200000) } }
-            : { type: "image", source: { type: "base64", media_type: attachment.media_type, data: attachment.data } }] : []),
-        { type: "text", text: `Data keuangan pengguna (JSON):\n${contextJson}\n\nPesan pengguna:\n${text.trim() || "(pengguna mengirim lampiran tanpa pesan)"}` },
-      ] }],
-    });
-    const model = resolveModel();
-    let response;
-    try {
-      response = await ask(model);
-    } catch (error) {
-      // Nama model di CLAUDE_MODEL tidak dikenal: pakai model bawaan daripada gagal.
-      if (!(error instanceof Anthropic.NotFoundError) || model === DEFAULT_MODEL) throw error;
-      console.error(`Model "${model}" tidak ditemukan, beralih ke ${DEFAULT_MODEL}`);
-      response = await ask(DEFAULT_MODEL);
-    }
+    const csvText = hasAttachment && attachment.media_type === "text/csv" ? Buffer.from(attachment.data, "base64").toString("utf8").slice(0, 200000) : "";
+    const response = readResponse(await generateWithFallback({
+      systemInstruction: { parts: [{ text: SYSTEM }] },
+      contents: [{ role: "user", parts: [
+        // Lampiran ditaruh sebelum teks agar Gemini membacanya lebih dulu.
+        ...(hasAttachment ? [attachment.media_type === "text/csv"
+          ? { text: `Mutasi rekening (CSV):
+${csvText}` }
+          : { inlineData: { mimeType: attachment.media_type, data: attachment.data } }] : []),
+        { text: `Data keuangan pengguna (JSON):
+${contextJson}
 
-    if (response.stop_reason === "refusal") {
+Pesan pengguna:
+${text.trim() || "(pengguna mengirim lampiran tanpa pesan)"}` },
+      ] }],
+      // Thinking ikut memakai jatah maxOutputTokens; beri ruang untuk analisis panjang bertabel.
+      generationConfig: { maxOutputTokens: hasAttachment ? 16000 : 12000, responseMimeType: "application/json", responseJsonSchema: SCHEMA },
+    }, { timeout: 55000 }));
+    const fallback = false;
+
+    if (response.refused) {
       return res.status(200).json({ mode: "ai", reply: "Maaf, aku tidak bisa memproses pesan itu. Coba tulis transaksinya, misal “Kopi 15rb”, atau tanya soal pengeluaranmu.", actions: [] });
     }
-    // Bila model utama menolak dan model cadangan melanjutkan, teks sebelum blok "fallback" bisa berupa JSON setengah jadi
-    // dari model pertama: pakai hanya teks setelah blok fallback terakhir.
-    const lastFallback = response.content.map((b) => b.type).lastIndexOf("fallback");
-    const fallback = lastFallback >= 0 || (response.usage?.iterations ?? []).some((it) => it.type === "fallback_message");
-    const jsonText = response.content.slice(lastFallback + 1).filter((b) => b.type === "text").map((b) => b.text).join("");
+    const jsonText = response.text.trim().replace(/^```(?:json)?\s*|\s*```$/g, "");
     let out;
     try {
       out = JSON.parse(jsonText || "{}");
     } catch {
-      // Jawaban terpotong (stop_reason max_tokens) atau rusak: beri tahu pengguna, jangan diam-diam jatuh ke mode lokal.
-      console.error(`JSON jawaban tidak valid (stop_reason=${response.stop_reason}, ${jsonText.length} karakter)`);
-      return res.status(200).json({ mode: "ai", model: response.model, fallback, actions: [], reply: response.stop_reason === "max_tokens"
+      // Jawaban terpotong (MAX_TOKENS) atau rusak: beri tahu pengguna, jangan diam-diam jatuh ke mode lokal.
+      console.error(`JSON jawaban tidak valid (finishReason=${response.finish}, ${jsonText.length} karakter)`);
+      return res.status(200).json({ mode: "ai", model: response.model, fallback, actions: [], reply: response.truncated
         ? "Jawabanku kepanjangan sampai terpotong. Coba tanyakan bagian yang paling penting dulu, misal satu kategori atau satu periode."
         : "Maaf, jawabanku tadi rusak saat dikirim. Coba kirim ulang pesannya." });
     }
     const actions = (Array.isArray(out.actions) ? out.actions : []).filter((a) => KINDS.includes(a.kind)).slice(0, hasAttachment ? 40 : 10);
-    const sourcesLine = priceResearch?.sources?.length ? `\n\nSumber harga: ${priceResearch.sources.slice(0, 4).map((s) => { try { return new URL(s.url).hostname.replace(/^www\./, ""); } catch { return s.title; } }).filter((v, i, a) => v && a.indexOf(v) === i).join(", ")} (dicek ${new Date(priceResearch.checkedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })}).` : "";
-    const oppSources = opportunityResearch?.sources?.length ? `\n\nSumber peluang: ${opportunityResearch.sources.slice(0, 4).map((s) => { try { return new URL(s.url).hostname.replace(/^www\./, ""); } catch { return s.title; } }).filter((v, i, a) => v && a.indexOf(v) === i).join(", ")}.` : "";
+    const sourcesLine = priceResearch?.sources?.length ? `\n\nSumber harga: ${priceResearch.sources.slice(0, 4).map(sourceName).filter((v, i, a) => v && a.indexOf(v) === i).join(", ")} (dicek ${new Date(priceResearch.checkedAt).toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Jakarta" })}).` : "";
+    const oppSources = opportunityResearch?.sources?.length ? `\n\nSumber peluang: ${opportunityResearch.sources.slice(0, 4).map(sourceName).filter((v, i, a) => v && a.indexOf(v) === i).join(", ")}.` : "";
     return res.status(200).json({ mode: "ai", model: response.model, fallback, reply: String(out.reply || "") + sourcesLine + oppSources, actions, ...(priceResearch ? { priceChecked: !priceResearch.error } : {}) });
   } catch (error) {
-    if (error instanceof Anthropic.AuthenticationError) {
+    if (error instanceof GeminiError && error.authFailed) {
       console.error("Kunci API ditolak:", error.message);
       return res.status(502).json({ error: "invalid_api_key" });
     }
-    if (error instanceof Anthropic.RateLimitError) {
+    if (error instanceof GeminiError && error.rateLimited) {
       return res.status(429).json({ error: "rate_limited" });
     }
-    if (error instanceof Anthropic.APIError) {
-      console.error(`Claude API error ${error.status}:`, error.message);
+    if (error instanceof GeminiError) {
+      console.error(`Gemini API error ${error.status}:`, error.message);
       return res.status(502).json({ error: "upstream_error", message: `${error.status || ""} ${String(error.message || "").slice(0, 200)}`.trim() });
     }
     console.error(error);
