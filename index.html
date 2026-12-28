@@ -4,8 +4,9 @@
 <meta charset="utf-8"><!--strip-->
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"><!--strip-->
 <link rel="manifest" href="manifest.webmanifest"><!--strip-->
-<link rel="icon" href="icon.svg" type="image/svg+xml"><!--strip-->
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><!--strip-->
+<link rel="icon" href="icons/favicon-dompet.png?v=3" type="image/png" sizes="96x96"><!--strip-->
+<link rel="icon" href="icons/favicon-dompet.svg?v=3" type="image/svg+xml" sizes="any"><!--strip-->
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png?v=3"><!--strip-->
 <meta name="apple-mobile-web-app-capable" content="yes"><!--strip-->
 <meta name="apple-mobile-web-app-title" content="Dexter"><!--strip-->
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><!--strip-->
@@ -415,6 +416,7 @@ html[data-theme="dark"] .bottom-nav{box-shadow:0 10px 30px -14px rgba(0,0,0,.8)!
 .dcard.dc-front{grid-template-rows:auto auto 1fr;padding:18px 18px 16px;
   background:var(--glit,none) 0 0/240px 240px,radial-gradient(52% 62% at 2% 0%,#3F6BFF 0%,rgba(43,74,255,.92) 28%,rgba(30,44,200,.5) 60%,rgba(16,20,110,0) 100%),radial-gradient(50% 78% at 104% 92%,#3F6BFF 0%,rgba(43,74,255,.95) 30%,rgba(30,44,200,.5) 62%,rgba(16,20,110,0) 100%),radial-gradient(70% 46% at 52% 46%,rgba(26,34,160,.6) 0%,rgba(18,24,120,.3) 55%,rgba(10,12,60,0) 100%),#040409}
 .dcard.dc-front::before,.dcard.dc-back::before{display:none}
+.dcard.dc-front{cursor:pointer}
 .dc-front .dc-top{align-items:flex-start}.dc-front .dc-mark{font-size:23px;line-height:1.2;letter-spacing:-.04em}.dc-front .dc-sym{width:30px;height:30px;flex:none}
 .dc-front .dc-chips .lucide{transform:none;stroke-width:2.4}
 /* Kartu total kekayaan (halaman Akun): serbuk halus dan cahaya biru yang sama dengan kartu utama */
@@ -1795,12 +1797,12 @@ html[data-theme="dark"] .q-go{color:var(--navy)}
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="lg-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F4F6FF"/><stop offset="1" stop-color="#D9DFFF"/></linearGradient><linearGradient id="lg-body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5470FF"/><stop offset=".55" stop-color="#2B36F0"/><stop offset="1" stop-color="#1218B8"/></linearGradient>
+    
     <linearGradient id="lg-mark" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7C95FF"/><stop offset=".55" stop-color="#4055FF"/><stop offset="1" stop-color="#2A36E8"/></linearGradient>
     <symbol id="mark" viewBox="196 180 632 648"><rect x="330" y="236" width="372" height="260" rx="46" fill="#B9CBFF" transform="rotate(-13 516 366)"/><rect x="318" y="290" width="400" height="250" rx="46" fill="#2431B8" transform="rotate(-5 518 415)"/><path fill="url(#lg-mark)" d="M228 456a64 64 0 0 1 64-64H588a210 210 0 0 1 0 420H292a64 64 0 0 1-64-64z"/><path fill="#fff" d="M560 440C576 552 610 586 722 602 610 618 576 652 560 764 544 652 510 618 398 602 510 586 544 552 560 440z"/></symbol>
     <symbol id="mark-w" viewBox="196 180 632 648"><g style="fill:var(--mk,#fff)"><path opacity=".5" d="M340 330 350 296Q356 268 384 262L640 203Q676 196 686 230L694 262 350 292z"/><path opacity=".78" d="M330 372 326 338Q325 306 358 302L668 275Q702 273 706 306L714 366Q662 356 588 356H292Q310 356 330 372z"/><path fill-rule="evenodd" d="M228 456a64 64 0 0 1 64-64H588a210 210 0 0 1 0 420H292a64 64 0 0 1-64-64zM560 440C576 552 610 586 722 602 610 618 576 652 560 764 544 652 510 618 398 602 510 586 544 552 560 440z"/></g></symbol>
     <linearGradient id="chG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FAFAFC"/><stop offset=".5" stop-color="#C9CBD6"/><stop offset="1" stop-color="#EEEFF4"/></linearGradient>
-    <symbol id="logo" viewBox="0 0 1024 1024"><rect width="1024" height="1024" rx="236" fill="url(#lg-bg)"/><g transform="translate(512 512) scale(1.22) translate(-513 -510)"><rect x="330" y="236" width="372" height="260" rx="46" fill="#8FB0FF" transform="rotate(-13 516 366)"/><rect x="318" y="290" width="400" height="250" rx="46" fill="#0A0C4A" transform="rotate(-5 518 415)"/><path fill="url(#lg-body)" d="M228 456a64 64 0 0 1 64-64H588a210 210 0 0 1 0 420H292a64 64 0 0 1-64-64z"/><path fill="#fff" d="M560 440C576 552 610 586 722 602 610 618 576 652 560 764 544 652 510 618 398 602 510 586 544 552 560 440z"/></g></symbol>
+    <symbol id="logo" viewBox="0 0 1024 1024"><defs><radialGradient id="tl-a" gradientUnits="userSpaceOnUse" cx="1024" cy="0" r="900"><stop offset="0" stop-color="#3A56FF" stop-opacity=".9"/><stop offset=".45" stop-color="#262CC8" stop-opacity=".42"/><stop offset="1" stop-color="#14145A" stop-opacity="0"/></radialGradient><radialGradient id="tl-b" gradientUnits="userSpaceOnUse" cx="0" cy="1100" r="780"><stop offset="0" stop-color="#222CBE" stop-opacity=".55"/><stop offset="1" stop-color="#14145A" stop-opacity="0"/></radialGradient></defs><rect width="1024" height="1024" rx="236" fill="#080919"/><rect width="1024" height="1024" rx="236" fill="url(#tl-a)"/><rect width="1024" height="1024" rx="236" fill="url(#tl-b)"/><rect x="8" y="8" width="1008" height="1008" rx="228" fill="none" stroke="#8FA4FF" stroke-opacity=".28" stroke-width="16"/><g transform="translate(512 512) scale(1.14) translate(-513 -508)"><rect x="330" y="236" width="372" height="260" rx="46" fill="#B9CBFF" transform="rotate(-13 516 366)"/><rect x="318" y="290" width="400" height="250" rx="46" fill="#2431B8" transform="rotate(-5 518 415)"/><path fill="url(#lg-mark)" d="M228 456a64 64 0 0 1 64-64H588a210 210 0 0 1 0 420H292a64 64 0 0 1-64-64z"/><path fill="#fff" d="M560 440C576 552 610 586 722 602 610 618 576 652 560 764 544 652 510 618 398 602 510 586 544 552 560 440z"/></g></symbol>
   </defs>
 </svg>
 <div class="splash" id="splash" aria-hidden="true"><svg><use href="#mark"/></svg><b>Dexter Finance</b></div>
@@ -3133,7 +3135,7 @@ function accCarouselHTML() {
   return `<div class="acc-track" id="accTrack" role="region" aria-roledescription="carousel" aria-label="Kartu saldo per akun, geser ke samping">
     <div class="acc-slide">
       <div class="dflip ${cardShut() ? 'flipped' : ''}" id="dflip"><div class="dflip-in">
-      <div class="dcard dc-front" ${cardShut() ? 'inert aria-hidden="true"' : ''}>
+      <div class="dcard dc-front" data-act="cardClose" ${cardShut() ? 'inert aria-hidden="true"' : ''}>
         <div class="dc-top"><span class="dc-mark"><svg class="dc-sym" aria-hidden="true"><use href="#mark-w"/></svg>Dexter</span><span class="dc-kind"><b>Total saldo</b><small>${S.accounts.length} akun</small></span></div>
         <div class="dc-chips" aria-hidden="true">${CHIP_SVG}${ic('nfc')}</div>
         <div class="dc-bal"><span class="bal-label"><span>${esc(cardName())}</span><span class="dc-swipe" aria-hidden="true">Geser${ic('chevrons-right')}</span></span>
@@ -6089,7 +6091,7 @@ async function pdfIcons(names, color) {
   host.remove(); return out;
 }
 async function pdfLogo() {
-  const sym = document.getElementById('logo'), grad = ['lg-bg', 'lg-body'].map(id => document.getElementById(id)?.outerHTML || '').join('');
+  const sym = document.getElementById('logo'), grad = document.getElementById('lg-mark')?.outerHTML || '';
   if (!sym) return null;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${sym.getAttribute('viewBox')}" width="256" height="256"><defs>${grad}</defs>${sym.innerHTML}</svg>`;
   return rasterize('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg), 256, 256);
@@ -6733,10 +6735,18 @@ const ACT = {
     S.hidden = !S.hidden; UI.cardOpen = !S.hidden; ACT.cardTurn();
   },
   cardOpen() { UI.cardOpen = true; S.hidden = false; ACT.cardTurn(); },
+  cardClose() { UI.cardOpen = false; ACT.cardTurn(); },
   cardTurn() {
     const f = $('#dflip');
     const done = () => { UI.reveal = !S.hidden; save(); render(); UI.reveal = false; };
-    if (f && !REDUCED && UI.route === 'home') { f.classList.toggle('flipped', cardShut()); haptic(10); setTimeout(done, 760); } else done();
+    clearTimeout(UI.turnT);
+    if (f && !REDUCED && UI.route === 'home') {
+      const shut = cardShut();
+      f.classList.toggle('flipped', shut); haptic(10);
+      // sisi yang baru tampil langsung bisa diketuk lagi, tidak menunggu animasinya selesai
+      for (const [q, off] of [['.dc-front', shut], ['.dc-back', !shut]]) { const c = f.querySelector(q); c.inert = off; off ? c.setAttribute('aria-hidden', 'true') : c.removeAttribute('aria-hidden'); }
+      UI.turnT = setTimeout(done, 760);
+    } else done();
   },
   quickAdd() { quickAddSheet(); },
   qaType(el) { quickAddSheet(el.dataset.v); },
