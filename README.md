@@ -132,7 +132,8 @@ Aktifkan lewat **Menu utama → Lainnya → Liburan**, **Profil → Mode liburan
 - **Tidak tercampur:** selama mode aktif, pengeluaran fleksibel (sejak mode diaktifkan, jadi tiket yang dibeli sebelum berangkat ikut terhitung, sampai tanggal pulang) masuk budget liburan. Pengeluaran itu tidak memotong budget bulanan, jatah makan, jatah harian, maupun analitik siklus. Sisa budget liburan disisihkan dari "aman dibelanjakan". Tagihan rutin di rumah tetap masuk keuangan biasa.
 - **Beranda:** kartu liburan tampil di atas, berisi **jatah hari ini** (dihitung dari awal hari), sisa budget liburan, dan sisa tiap pos dengan bar. Pos yang lewat budget berwarna merah dan memunculkan peringatan sekali. Ada juga peringatan bila sisa budget liburan lebih besar dari uang siap pakai.
 - **Pos dikenali otomatis** dari deskripsi ("tiket pesawat" → transport, "tiket masuk Tanah Lot" → jalan-jalan, "hotel" → penginapan, "oleh-oleh bakpia" → oleh-oleh, "nasi campur" → makan). Di form **Manual** bisa dipilih posnya, atau ditandai "Bukan pengeluaran liburan".
-- Di daftar transaksi, transaksi liburan bertanda "Liburan Bali · Oleh-oleh". Liburan yang sudah selesai tetap terpisah dari keuangan harian di riwayat.
+- Di daftar transaksi, transaksi liburan bertanda "Liburan Bali · Oleh-oleh". 
+- **Selesai:** saat liburan diakhiri, semua pengeluarannya dicatat sebagai pengeluaran kategori **Liburan** di tanggal aslinya (tanpa transaksi baru, supaya saldo tidak terpotong dua kali). Di daftar transaksi tiap catatan berlabel “Liburan Bali”. Budget bulanan, jatah makan, dan jatah harian tidak ikut terpotong. Bisa diurungkan, dan menghapus liburan dari riwayat mengembalikan kategori semula.
 
 ## Fitur lanjutan: tema gelap, traveling, kekayaan bersih, simulator, langganan, quest & recap
 

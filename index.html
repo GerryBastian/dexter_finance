@@ -804,6 +804,8 @@ label.btn{cursor:pointer}
 .safe-row{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .safe-row>div{background:rgba(16,16,109,.07);border-radius:14px;padding:10px 12px}
 .food-left{margin-top:12px}
+.trip-tag{display:inline-flex;align-items:center;gap:4px;justify-self:start;width:max-content;max-width:100%;margin-top:4px;padding:2px 8px;border-radius:999px;background:var(--lime);color:#10106D;font-size:11px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trip-tag .lucide{width:12px;height:12px;flex:none}
 .off-ask{margin-top:12px;padding:12px;border-radius:14px;background:var(--glass-hl,none),var(--surface-2,rgba(127,127,160,.12))}
 .off-ask p{display:flex;gap:8px;font-size:13px;margin:0 0 10px}
 .off-ask p .lucide{width:16px;height:16px;flex:none;margin-top:2px}
@@ -2118,7 +2120,7 @@ function stats(off = 0) {
   const h = off < 0 && S.demo !== false ? HIST[-off - 1] : null;
   const byCat = Object.fromEntries(EXP_CATS.map(k => [k, 0]));
   const daily = Array(c.days).fill(0), dailyFlex = Array(c.days).fill(0);
-  let income = 0, expense = 0, saving = 0, withdraw = 0, debtPaid = 0, borrowed = 0, lent = 0, collected = 0, creditBuy = 0, list = [];
+  let income = 0, expense = 0, saving = 0, withdraw = 0, debtPaid = 0, borrowed = 0, lent = 0, collected = 0, creditBuy = 0, trip = 0, list = [];
   if (h) {
     income = h.income; saving = 745000;
     const r = rng(1000 - off);
@@ -2149,12 +2151,15 @@ function stats(off = 0) {
       const di = dayDiff(c.start, pISO(t.date));
       if (t.type === 'income') income += t.amount;
       else if (t.type === 'saving') saving += t.amount;
-      else { expense += t.amount; byCat[t.cat] = (byCat[t.cat] || 0) + t.amount; daily[di] += t.amount; if (!CATS[t.cat]?.fixed) dailyFlex[di] += t.amount; }
+      else { expense += t.amount; byCat[t.cat] = (byCat[t.cat] || 0) + t.amount; daily[di] += t.amount; if (t.trip && t.cat === 'liburan') trip += t.amount; else if (!CATS[t.cat]?.fixed) dailyFlex[di] += t.amount; }
     }
   }
   const cb = cycleBudgets(off);
-  return {c, income, expense, saving, withdraw, debtPaid, borrowed, lent, collected, creditBuy, byCat, daily, dailyFlex, list, archived: !!h, budgets: cb.budgets, carry: cb.carry};
+  return {c, income, expense, saving, withdraw, debtPaid, borrowed, lent, collected, creditBuy, byCat, daily, dailyFlex, list, archived: !!h, trip, budgets: trip ? {...cb.budgets, liburan: (cb.budgets.liburan || 0) + trip} : cb.budgets, carry: cb.carry};
 }
+// Liburan yang sudah diakhiri tercatat sebagai pengeluaran kategori Liburan dan membawa budgetnya sendiri (st.trip), sehingga
+// budget bulanan & jatah harian tidak ikut terpotong. Untuk ritme, proyeksi, dan saran budget rutin dipakai angka tanpa liburan.
+const noTrip = st => st.trip ? {...st, byCat: {...st.byCat, liburan: st.byCat.liburan - st.trip}, budgets: {...st.budgets, liburan: st.budgets.liburan - st.trip}} : st;
 /* ---------- Budget per siklus: riwayat + sisa siklus lalu (rollover) ---------- */
 // Budget yang berlaku di sebuah siklus = budget yang tercatat untuk siklus itu (riwayat), atau rencana saat ini untuk
 // siklus berjalan/berikutnya, ditambah sisa siklus sebelumnya bila "Bawa sisa budget ke siklus berikut" aktif.
@@ -2257,7 +2262,7 @@ const incomeProfileText = () => { const ip = S.incomeProfile || {}; return [ip.j
 function financialHealth() {
   const s = safeToSpend(), st = s.st, c = st.c, cf = cashflow(st);
   const elapsed = Math.min(c.days, dayDiff(c.start, TODAY) + 1), frac = elapsed / c.days, early = elapsed <= 5;
-  const salary = currentSalary(), budgetTotal = s.budgetTotal, planned = s.savingsPlanned;
+  const salary = currentSalary(), budgetTotal = s.budgetTotal - s.st.trip, planned = s.savingsPlanned;
   const comps = [];
   // a. Rencana realistis: gaji siklus ini menutup budget + setoran tabungan.
   const free = salary - budgetTotal - planned;
@@ -2265,7 +2270,7 @@ function financialHealth() {
     detail: free >= 0 ? `Gaji ${rp(salary)} menutup budget ${rp(budgetTotal)} + tabungan ${rp(planned)}, sisa ${rp(free)}.` : `Budget ${rp(budgetTotal)} + tabungan ${rp(planned)} melebihi gaji siklus ini ${rp(salary)} (kurang ${rp(-free)}).`,
     action: free < 0 ? `Rencana bulan ini kurang ${rp(-free)}. Putuskan bagian mana yang ditunda: sebagian setoran tabungan atau belanja fleksibel. Dexter tidak mengubah budgetmu tanpa persetujuan.` : null});
   // b. Disiplin budget: belanja fleksibel dibanding jatah sampai hari ini, kategori terlampaui, dan belanja di luar rencana.
-  const flexB = sum(FLEX.map(k => st.budgets[k] || 0)), flexS = sum(FLEX.filter(k => st.budgets[k]).map(k => st.byCat[k] || 0));
+  const nt = noTrip(st), flexB = sum(FLEX.map(k => nt.budgets[k] || 0)), flexS = sum(FLEX.filter(k => nt.budgets[k]).map(k => nt.byCat[k] || 0));
   const expected = flexB * Math.max(frac, 0.15), pace = expected ? flexS / expected : 1;
   const over = EXP_CATS.filter(k => catState(st.byCat[k], st.budgets[k], k) === 'bad');
   const unplanned = sum(EXP_CATS.filter(k => !st.budgets[k]).map(k => st.byCat[k] || 0));
@@ -2373,7 +2378,7 @@ function safeSplit(s = safeToSpend()) {
 const isAlert = s => s === 'warn' || s === 'bad';
 function catState(spent, budget, k) {
   if (!budget) return spent > 0 ? 'none' : 'ok'; // budget belum diatur: informatif, bukan jebol
-  if (k && CATS[k]?.fixed && spent <= budget) return 'ok';
+  if (k && (CATS[k]?.fixed || k === 'liburan') && spent <= budget) return 'ok';
   const p = budget ? spent / budget * 100 : (spent ? 999 : 0);
   if (p > 100) return 'bad';
   if (p >= S.settings.warnAt) return 'warn';
@@ -2381,7 +2386,7 @@ function catState(spent, budget, k) {
 }
 
 function insights() {
-  const st = stats(0), c = st.c;
+  const st = noTrip(stats(0)), c = st.c;
   const elapsed = dayDiff(c.start, TODAY) + 1;
   const out = [];
   const proj = FLEX.map(k => ({k, spent: st.byCat[k], budget: st.budgets[k], proj: Math.round(st.byCat[k] / elapsed * c.days)}));
@@ -2708,10 +2713,10 @@ function txRow(t, {date = true} = {}) {
   const cls = t.type === 'income' ? 'in' : t.type === 'saving' ? 'save' : mv ? 'mv' : '';
   const amt = t.type === 'income' ? `<span class="tx-amt pos">${rp(t.amount, {sign:true})}</span>` : t.type === 'saving' || mv ? `<span class="tx-amt sav">${rp(t.amount)}</span>` : `<span class="tx-amt">${rp(-t.amount)}</span>`;
   const where = mv ? `${accOf(t.account).name} → ${accOf(t.to).name}` : t.type === 'saving' ? `Ke ${S.goals.find(g => g.id === t.goal)?.name || accOf(t.to || savingsAcc().id).name}` : `${c.label}${S.accounts.length > 1 ? ` · ${accOf(t.account).name}` : ''}`;
-  const tr = t.type === 'expense' ? tripOf(t) : null;
-  const meta = [where, date ? `${relDay(t.date) || fmtD(t.date)}, ${t.time}` : t.time, ...(tr ? [`Liburan ${tr.dest || ''} · ${TPOS[tposOf(t)].s}`.replace(/\s+·/, ' ·')] : []), ...(t.fx ? [fxFmt(t.fx.amt, t.fx.cur)] : []), ...(t.settled ? ['tanpa potong saldo'] : []), ...(t.off ? ['di luar budget'] : []), ...(t.accNote ? [t.accNote] : [])].join(' · ');
+  const tr = t.type === 'expense' ? tripOf(t) || doneTrip(t) : null;
+  const meta = [where, date ? `${relDay(t.date) || fmtD(t.date)}, ${t.time}` : t.time, ...(tr ? [TPOS[tposOf(t)].s] : []), ...(t.fx ? [fxFmt(t.fx.amt, t.fx.cur)] : []), ...(t.settled ? ['tanpa potong saldo'] : []), ...(t.off ? ['di luar budget'] : []), ...(t.accNote ? [t.accNote] : [])].join(' · ');
   const brand = !mv && t.type !== 'saving' && brandFor(t.desc);
-  return `<button class="tx-row" data-act="txDetail" data-id="${t.id}">${brand ? logoHTML(brand) : `<span class="tx-ic ${cls}">${ic(c.icon)}</span>`}<span class="tx-main"><span class="tx-desc">${esc(t.desc)}</span><span class="tx-meta">${meta}${t.via === 'chat' ? ' · via Dexter' : ''}</span></span>${amt}</button>`;
+  return `<button class="tx-row" data-act="txDetail" data-id="${t.id}">${brand ? logoHTML(brand) : `<span class="tx-ic ${cls}">${ic(c.icon)}</span>`}<span class="tx-main"><span class="tx-desc">${esc(t.desc)}</span><span class="tx-meta">${meta}${t.via === 'chat' ? ' · via Dexter' : ''}</span>${tr ? `<span class="trip-tag">${ic('tree-palm')}Liburan${tr.dest ? ` ${esc(tr.dest)}` : ''}</span>` : ''}</span>${amt}</button>`;
 }
 const sortTx = a => [...a].sort((x, y) => (y.date + y.time).localeCompare(x.date + x.time));
 function barHTML(spent, budget, {mark = null, thick = false, state = null} = {}) {
@@ -3174,7 +3179,7 @@ function notifications() {
   if (S.demo === false && !vaultMeta()?.syncedAt && (!S.lastBackup || dayDiff(pISO(S.lastBackup), TODAY) >= 14)) out.push({icon:'hard-drive-download', tone:'warn', title:'Cadangkan datamu', text: S.lastBackup ? `Cadangan terakhir ${fmtD(S.lastBackup, 'long')}. Data hanya tersimpan di perangkat ini; buat cadangan baru di Profil → Cadangkan data.` : 'Data hanya tersimpan di perangkat ini. Buat cadangan di Profil → Cadangkan data supaya tidak hilang kalau ganti HP atau aplikasi terhapus.'});
   if (S.settings.notifBills) upcomingBills().filter(b => b.inDays <= 3).forEach(b => out.push({icon:'calendar-clock', tone:'warn', title: b.inDays < 0 ? `${b.name} belum dibayar (${dueText(b)})` : `${b.name} jatuh tempo ${dueText(b)}`, text:`${rp(b.amount)} · ${fmtD(b.due, 'day')}`}));
   nudges().filter(n => n.tone === 'warn' || n.tone === 'bad').slice(0, 2).forEach(n => out.push({icon:'sparkles', tone: n.tone === 'bad' ? 'bad' : 'warn', title:'Kata Dexter', text: n.text}));
-  if (S.settings.notifBudget) { const st = stats(0); FLEX.forEach(k => { const s = catState(st.byCat[k], st.budgets[k]); if (isAlert(s)) out.push({icon:'triangle-alert', tone: s === 'bad' ? 'bad' : 'warn', title:`Budget ${CATS[k].label} ${s === 'bad' ? 'terlampaui' : 'hampir habis'}`, text:`${rp(st.byCat[k])} dari ${rp(st.budgets[k])} (${pct(st.byCat[k], st.budgets[k])}%)`}); }); }
+  if (S.settings.notifBudget) { const st = stats(0); FLEX.forEach(k => { const s = catState(st.byCat[k], st.budgets[k], k); if (isAlert(s)) out.push({icon:'triangle-alert', tone: s === 'bad' ? 'bad' : 'warn', title:`Budget ${CATS[k].label} ${s === 'bad' ? 'terlampaui' : 'hampir habis'}`, text:`${rp(st.byCat[k])} dari ${rp(st.budgets[k])} (${pct(st.byCat[k], st.budgets[k])}%)`}); }); }
   return out;
 }
 
@@ -3353,8 +3358,9 @@ function txCardHTML(m, i) {
   const tag = st === 'confirmed' ? `<span class="pill ok">${ic('check')}Tercatat</span>` : st === 'undone' ? `<span class="pill bad">${ic('undo-2')}Dibatalkan</span>` : st === 'cancelled' ? `<span class="pill info">Tidak disimpan</span>` : `<span class="pill lime">Belum disimpan</span>`;
   const dateTxt = `${relDay(d.date) || ''}${relDay(d.date) ? ', ' : ''}${fmtD(d.date)}`;
   let note = '';
-  const saved = st === 'confirmed' && m.txId ? S.tx.find(x => x.id === m.txId) : null, trip = saved && tripOf(saved);
-  if (trip) note = `<p class="txcard-note">${ic('tree-palm')}Masuk budget liburan ${esc(trip.dest || '')}, jadi tidak memotong budget bulanan dan jatah makan harian.</p>`;
+  const saved = st === 'confirmed' && m.txId ? S.tx.find(x => x.id === m.txId) : null, trip = saved && tripOf(saved), tripEnded = saved && doneTrip(saved);
+  if (tripEnded) note = `<p class="txcard-note">${ic('tree-palm')}Dicatat sebagai pengeluaran Liburan ${esc(tripEnded.dest || '')}, tidak memotong budget lain dan jatah harian.</p>`;
+  else if (trip) note = `<p class="txcard-note">${ic('tree-palm')}Masuk budget liburan ${esc(trip.dest || '')}, jadi tidak memotong budget bulanan dan jatah makan harian.</p>`;
   else if (saved?.off) note = `<p class="txcard-note">${ic('hand-coins')}Bayar utang di luar budget: saldo berkurang ${rp(saved.amount)}, budget dan jatah harian tidak berubah.</p>`;
   else if (saved && d.type === 'expense' && saved.date < cycle(0).startISO) note = `<p class="txcard-note">${ic('calendar')}Tanggalnya masuk siklus lalu, jadi saldo berkurang tapi Pengeluaran siklus ini tidak bertambah.</p>`;
   else if (saved && d.type === 'expense' && isCreditBuy(saved)) note = `<p class="txcard-note">${ic('credit-card')}Menambah utang ${esc(accOf(saved.account).name)}. Baru dihitung pengeluaran saat tagihannya dibayar.</p>`;
@@ -3435,7 +3441,7 @@ function lowSalaryPlan() {
     steps};
 }
 function avgSpend(k) {
-  const vals = [-1, -2, -3].map(o => stats(o)).filter(x => x.expense > 0).map(x => x.byCat[k]);
+  const vals = [-1, -2, -3].map(o => stats(o)).filter(x => x.expense > 0).map(x => noTrip(x).byCat[k]);
   return vals.length ? sum(vals) / vals.length : null;
 }
 function cutPotential() {
@@ -3483,7 +3489,7 @@ function goalCoach(g) {
 
 /* ---------- Jatah harian, strategi kategori, rapor bulanan, dan cek keinginan ---------- */
 function todaySpend() {
-  const trips = tripList(), list = S.tx.filter(t => t.date === TODAY_ISO && t.type === 'expense' && !CATS[t.cat]?.fixed && t.via !== 'bill' && !isOff(t) && !tripOf(t, trips));
+  const trips = tripList(), list = S.tx.filter(t => t.date === TODAY_ISO && t.type === 'expense' && !CATS[t.cat]?.fixed && t.via !== 'bill' && !isOff(t) && !t.trip && !tripOf(t, trips));
   const spent = sum(list.map(t => t.amount)), s = safeToSpend();
   return {spent, list, allowance: Math.max(0, Math.floor((s.raw + spent) / s.daysLeft)), s};
 }
@@ -3504,7 +3510,7 @@ function checkDailyLimit() {
   toast(level > 1 ? 'Belanja hari ini sudah 150% dari jatah' : 'Jatah harian terlampaui', {label: 'Lihat', fn: () => { openChat(); }});
 }
 function categoryStrategy() {
-  const st = stats(0), c = st.c, el = dayDiff(c.start, TODAY) + 1, left = Math.max(1, c.days - el), s = safeToSpend();
+  const st = noTrip(stats(0)), c = st.c, el = dayDiff(c.start, TODAY) + 1, left = Math.max(1, c.days - el), s = safeToSpend();
   const plan = FLEX.map(k => { const sp = st.byCat[k], b = st.budgets[k], proj = Math.round(sp / el * c.days); return {k, sp, b, proj, over: proj - b}; });
   const hot = plan.filter(x => x.b && x.over > 0).sort((a, b) => b.over - a.over);
   const cool = plan.filter(x => x.b && x.k !== 'kesehatan' && x.over < -20000).sort((a, b) => a.over - b.over).map(x => ({...x, slack: Math.floor(-x.over / 10000) * 10000}));
@@ -3532,7 +3538,7 @@ function monthlyReport(off = -1) {
   const prevs = [off - 1, off - 2].map(o => stats(o)).filter(x => x.expense > 0);
   const total = sum(Object.values(st.budgets)), reco = {};
   EXP_CATS.forEach(k => {
-    const a = st.byCat[k], avgPrev = prevs.length ? sum(prevs.map(x => x.byCat[k])) / prevs.length : null;
+    const a = noTrip(st).byCat[k], avgPrev = prevs.length ? sum(prevs.map(x => noTrip(x).byCat[k])) / prevs.length : null;
     if (!a && avgPrev == null) { reco[k] = S.budgets[k]; return; }
     const base = avgPrev == null ? a : 0.6 * a + 0.4 * avgPrev;
     reco[k] = CATS[k].fixed ? Math.ceil(Math.max(a, base) / 10000) * 10000 : Math.ceil(base * 1.05 / 10000) * 10000;
@@ -3600,7 +3606,7 @@ function nudges() {
   const ls = learningState();
   if (ls && !ls.ready) out.push({tone: 'info', text: `Dexter sedang mempelajari pola belanjamu: ${ls.days} hari data, ${ls.txCount} transaksi. Rapor bulanan pertama siap setelah gajian ${fmtD(ls.nextReport, 'long')}.`});
   FLEX.forEach(k => {
-    const sp = st.byCat[k], b = st.budgets[k];
+    const sp = noTrip(st).byCat[k], b = noTrip(st).budgets[k];
     if (b && sp > b) out.push({tone: 'bad', text: `Budget ${CATS[k].label} sudah jebol ${rp(sp - b)}. Rem dulu ya, gajian masih ${s.daysLeft} hari lagi. Kamu pasti bisa!`});
     else if (b && sp / b * 100 >= S.settings.warnAt) out.push({tone: 'warn', text: `${CATS[k].label} tinggal ${rp(b - sp)} buat ${s.daysLeft} hari ke depan. Pelan-pelan aja, jangan sampai jebol.`});
   });
@@ -3611,7 +3617,7 @@ function nudges() {
     else if (free > 0) out.push({tone: 'warn', goal: g.id, text: `${why}, kok tabungan ${g.name} baru ${pr}%? Targetmu tinggal ${p.months} bulan lagi. Dana bebasmu masih ${rp(free)}/bulan, sisihkan ${rp(Math.min(free, Math.max(p.need - g.monthly, 50000)))} buat ${g.name} yuk!`});
     else out.push({tone: 'info', goal: g.id, text: `${why}? ${g.name} butuh ${rp(p.need)}/bulan, tapi alokasi gajimu sudah habis. Gakpapa, kerja lebih keras dan cari tambahan, nanti sisihkan extra buat ${g.name}. Pelan-pelan asal konsisten.`});
   });
-  const flexSpent = sum(FLEX.map(k => st.byCat[k])), flexB = sum(FLEX.map(k => st.budgets[k]));
+  const flexSpent = sum(FLEX.map(k => noTrip(st).byCat[k])), flexB = sum(FLEX.map(k => noTrip(st).budgets[k]));
   if (flexB && flexSpent <= flexB * el / c.days) out.push({tone: 'good', text: `Ritme belanjamu bulan ini rapi, jatah harian ${rp(s.daily)} masih aman. Pertahankan!`});
   if (s.daysLeft <= 3) out.push({tone: 'info', text: `Gajian ${s.daysLeft} hari lagi. Rencanakan dari sekarang: tabung dulu di hari gajian, baru belanja.`});
   if (!S.tx.some(t => t.date === TODAY_ISO)) out.push({tone: 'info', text: 'Hari ini belum ada catatan. Uang yang dicatat adalah uang yang terkendali, yuk catat sekarang.'});
@@ -3719,7 +3725,7 @@ function aiContext() {
     fundamentals: {lessonsRead: (S.lessonsRead || []).length, lessonsTotal: LESSONS.length, lessonToday: lessonToday().t},
     moneyPersonality: S.moneyPersona ? {type: MP_TYPES[S.moneyPersona.main].t, subtype: S.moneyPersona.sub ? MP_SUB[S.moneyPersona.sub] : null, secondary: S.moneyPersona.second ? MP_TYPES[S.moneyPersona.second].t : null, takenOn: S.moneyPersona.date} : null,
     dailyQuests: (() => { const q = G().quests; return q?.date === TODAY_ISO ? q.ids.map(k => ({quest: QUESTS[k]?.t, done: !!q.done[k]})) : null; })(),
-    transactions: sortTx(S.tx.filter(t => t.date >= from)).slice(0, 300).map(t => ({date: t.date, time: t.time, description: t.desc, category: CATS[t.cat]?.label, type: t.type, amount: t.amount, account: accOf(t.account).name, ...(t.type === 'transfer' || t.type === 'saving' ? {to: accOf(t.type === 'saving' ? (t.to || goalAccountId(t.goal)) : t.to).name} : {}), ...(t.settled ? {settled: true} : {}), ...(t.off ? {debtPaymentOutsideBudget: true} : {}), ...(t.bill ? {paysBill: S.bills.find(b => b.id === t.bill)?.name || true} : {})})),
+    transactions: sortTx(S.tx.filter(t => t.date >= from)).slice(0, 300).map(t => ({date: t.date, time: t.time, description: t.desc, category: CATS[t.cat]?.label, type: t.type, amount: t.amount, account: accOf(t.account).name, ...(t.type === 'transfer' || t.type === 'saving' ? {to: accOf(t.type === 'saving' ? (t.to || goalAccountId(t.goal)) : t.to).name} : {}), ...(t.settled ? {settled: true} : {}), ...(t.off ? {debtPaymentOutsideBudget: true} : {}), ...(doneTrip(t) ? {holiday: doneTrip(t).dest || 'liburan'} : {}), ...(t.bill ? {paysBill: S.bills.find(b => b.id === t.bill)?.name || true} : {})})),
     // Kartu aksi (budget, tagihan, pengaturan, utang) ikut dikirim beserta statusnya supaya Gemini tahu apa yang sudah diusulkan/dikonfirmasi.
     recentChat: thread().msgs.slice(-15, -1).map(m => ({from: m.role === 'me' ? 'user' : 'dexter', text: m.text || m.lead || m.title || (m.file ? `[mengirim lampiran ${m.file}]` : '') || (m.draft ? `${typeLabel(m.draft.type)} ${m.draft.desc} ${rp(m.draft.amount)} (${m.status})` : '') || (m.kind === 'act' ? actBrief(m) : '')})).filter(m => m.text).slice(-10),
   };
@@ -3911,7 +3917,7 @@ const hugeAmount = v => v > Math.max(50e6, 5 * (S.salary || 0));
 
 // ---- Skill lokal: tetap menjawab walau AI server belum tersambung ----
 function tipsAnswer() {
-  const st = stats(0), s = safeToSpend(), c = st.c, el = dayDiff(c.start, TODAY) + 1;
+  const st = noTrip(stats(0)), s = safeToSpend(), c = st.c, el = dayDiff(c.start, TODAY) + 1;
   const TIP = {makanan: 'Masak atau bawa bekal 3 kali seminggu.', kopi: 'Seduh kopi sendiri di hari kerja, kopi kafe untuk akhir pekan.', transportasi: 'Pakai transportasi umum untuk rute rutin dan gabungkan perjalanan.', belanja: 'Tunda pembelian non-darurat 24 jam sebelum checkout.', hiburan: 'Tetapkan kuota nongkrong per minggu dan cek langganan yang jarang dipakai.', kesehatan: 'Sisihkan pos kesehatan rutin agar tidak mengganggu pos lain.', lainnya: 'Catat pengeluaran kecil supaya tidak bocor halus.'};
   const tips = [];
   FLEX.map(k => ({k, proj: st.byCat[k] / el * c.days, b: st.budgets[k]})).filter(x => x.b && x.proj > x.b)
@@ -4616,7 +4622,7 @@ function renderBudget() {
   const off = UI.bOff, st = stats(off), c = st.c;
   const isNow = off === 0, isFuture = off > 0;
   const total = sum(Object.values(st.budgets));
-  const flexBudget = sum(FLEX.map(k => st.budgets[k])), dailyAllow = flexBudget / c.days;
+  const flexBudget = sum(FLEX.map(k => noTrip(st).budgets[k])), dailyAllow = flexBudget / c.days;
   const elapsed = isNow ? dayDiff(c.start, TODAY) + 1 : isFuture ? 0 : c.days;
   if (!(UI.selDay >= c.startISO && UI.selDay <= c.endISO)) UI.selDay = isNow ? TODAY_ISO : c.startISO;
   const billDays = new Set(S.bills.map(b => b.day));
@@ -4700,6 +4706,7 @@ function renderBudget() {
             <span class="bcat-m"><span class="bcat-t"><b>${CATS[k].label}</b><span class="pct ${s === 'ok' ? '' : s}">${p}%</span></span>
             ${barHTML(sp, b, {state: s})}
             <span class="bcat-f"><span><span class="num">${money(sp)}</span> / ${money(b)}</span><span>${sp > b ? `Lewat ${money(sp - b)}` : `Sisa ${money(b - sp)}`}</span></span>
+            ${k === 'liburan' && st.trip ? `<span class="caption">Termasuk mode liburan ${money(st.trip)}, tidak memotong budget lain</span>` : ''}
             ${st.carry?.[k] ? `<span class="caption">Termasuk sisa siklus lalu ${money(st.carry[k])} (budget dasar ${money(S.budgets[k])})</span>` : ''}
             ${CATS[k].note ? `<span class="caption">${CATS[k].note}</span>` : ''}</span></button>`;
         }).join('')}
@@ -4835,7 +4842,7 @@ function trendSVG(st, prev) {
   const W = 640, H = 220, pl = 40, pb = 26, pt = 12, ih = H - pt - pb, iw = W - pl - 8;
   const c = st.c, elapsed = dayDiff(c.start, TODAY) + 1;
   const cur = cumul(st.dailyFlex).slice(0, elapsed), last = cumul(prev.dailyFlex);
-  const flexB = sum(FLEX.map(k => st.budgets[k]));
+  const flexB = sum(FLEX.map(k => noTrip(st).budgets[k]));
   const max = Math.ceil(Math.max(5e5, flexB, ...last, ...cur) / 5e5) * 5e5;
   const n = Math.max(c.days, prev.c.days);
   const x = i => pl + iw * i / (n - 1), y = v => pt + ih * (1 - v / max);
@@ -4857,7 +4864,7 @@ function bindTrend(st, prev) {
   const W = 640, pl = 40, iw = W - pl - 8, H = 220, pt = 12, ih = H - pt - 26;
   const c = st.c, elapsed = dayDiff(c.start, TODAY) + 1, n = Math.max(c.days, prev.c.days);
   const cur = cumul(st.dailyFlex).slice(0, elapsed), last = cumul(prev.dailyFlex);
-  const flexB = sum(FLEX.map(k => st.budgets[k]));
+  const flexB = sum(FLEX.map(k => noTrip(st).budgets[k]));
   const max = Math.ceil(Math.max(5e5, flexB, ...last, ...cur) / 5e5) * 5e5;
   const move = e => {
     const r = svg.getBoundingClientRect(); const sx = (e.clientX - r.left) / r.width * W;
@@ -5265,7 +5272,7 @@ function vaultAdopt(remote) {
   const ks = Object.fromEntries(DEVICE_SETTINGS.filter(k => S.settings[k] !== undefined).map(k => [k, S.settings[k]]));
   // Thumbnail lokal dipertahankan untuk pesan yang sama.
   const thumbs = new Map(); (S.threads || []).forEach(th => (th.msgs || []).forEach(m => m.thumb && thumbs.set(`${th.id}|${m.time}|${m.file}`, m.thumb)));
-  S = {...remote, ...keep, settings: {...remote.settings, ...ks}}; flagDebtPay();
+  S = {...remote, ...keep, settings: {...remote.settings, ...ks}}; flagDebtPay(); bookOldTrips();
   (S.threads || []).forEach(th => (th.msgs || []).forEach(m => { const t = m.file && thumbs.get(`${th.id}|${m.time}|${m.file}`); if (t) m.thumb = t; }));
 }
 async function gz(bytes, dir) {
@@ -5943,7 +5950,7 @@ async function buildReport(off) {
     });
     // grafik harian
     const gx = M + CW * .5 + 6, gw = CW * .5 - 10;
-    const flexBudget = sum(FLEX.map(k => st.budgets[k] || 0)), pace = flexBudget / c.days;
+    const flexBudget = sum(FLEX.map(k => noTrip(st).budgets[k] || 0)), pace = flexBudget / c.days;
     doc.setFont('helvetica', 'bold'); doc.setFontSize(8.2); doc.setTextColor(...INK); doc.text('Belanja per hari', gx, y + 7);
     doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(...MUTED);
     const days = isNow ? elapsed : c.days, active = st.daily.slice(0, days).filter(v => v > 0).length;
@@ -6992,7 +6999,7 @@ const FORMS = {
     if (!(amt > 0) || !desc) return;
     const old = {...t};
     Object.assign(t, {amount: amt, desc, date: $('#teDate').value || t.date});
-    if ($('#teCat')) t.cat = $('#teCat').value;
+    if ($('#teCat')) { t.cat = $('#teCat').value; if (doneTrip(old) && t.cat !== 'liburan') { delete t.trip; delete t.catWas; } }
     if ($('#teAcc')) t.account = $('#teAcc').value;
     if ($('#teBal')) { if ($('#teBal').checked) delete t.settled; else t.settled = true; }
     if ($('#teOff')) { if ($('#teOff').checked) t.off = true; else if (t.off) t.off = false; }
@@ -7823,18 +7830,35 @@ function tripBudget(t) { return t?.pos ? Object.values(t.pos).reduce((a, b) => a
 // Liburan yang dipisah dari keuangan harian: yang sedang aktif + yang sudah selesai (tetap terpisah di riwayat).
 // Liburan yang diakhiri sebelum tanggal berangkat (rencana/simulasi) dianggap batal: pengeluarannya tetap keuangan harian.
 const tripReal = x => !(x.end && x.start && x.end < x.start);
-function tripList() { return [...(S.trip?.on ? [S.trip] : []), ...(S.trips || []).filter(x => x.sep && tripReal(x))]; }
-// Batalkan/hapus liburan: transaksinya tidak dihapus, hanya kembali ke budget bulanan & jatah harian. Mengembalikan fungsi urungkan.
+function tripList() { return [...(S.trip?.on ? [S.trip] : []), ...(S.trips || []).filter(x => x.sep && !x.booked && tripReal(x))]; }
+// Liburan selesai yang sudah dicatat sebagai pengeluaran, untuk label di daftar transaksi.
+const doneTrip = t => t.type === 'expense' && t.trip && (S.trips || []).find(x => x.booked && x.id === t.trip) || null;
+// Simpan keadaan transaksi sebelum diubah; mengembalikan fungsi untuk memulihkannya.
+function txSnap(list) {
+  const keep = list.map(t => [t.id, {cat: t.cat, trip: t.trip, tpos: t.tpos, catWas: t.catWas}]);
+  return () => keep.forEach(([id, v]) => { const t = S.tx.find(x => x.id === id); if (t) for (const k in v) { if (v[k] === undefined) delete t[k]; else t[k] = v[k]; } });
+}
+// Akhiri liburan: tiap pengeluarannya menjadi kategori Liburan di tanggal aslinya. Tidak membuat transaksi baru, karena saldo
+// sudah terpotong saat dicatat (transaksi "total liburan" akan memotong saldo dua kali).
+function bookTrip(x) {
+  const list = tripSpend(x).list, undo = txSnap(list);
+  for (const t of list) { t.tpos = tposOf(t); t.trip = x.id; if (t.cat !== 'liburan') { t.catWas = t.cat; t.cat = 'liburan'; } }
+  x.booked = true;
+  return undo;
+}
+function bookOldTrips() { const old = (S.trips || []).filter(x => x.sep && !x.booked && tripReal(x)); old.forEach(bookTrip); return old.length; }
+// Batalkan/hapus liburan: transaksinya tidak dihapus, hanya kembali ke kategori semula, budget bulanan & jatah harian. Mengembalikan fungsi urungkan.
 function dropTrip(id) {
-  const was = {trip: S.trip, trips: S.trips}, marked = S.tx.filter(t => t.trip === id);
-  marked.forEach(t => delete t.trip);
+  const was = {trip: S.trip, trips: S.trips}, marked = S.tx.filter(t => t.trip === id), back = txSnap(marked);
+  marked.forEach(t => { delete t.trip; if (t.catWas) { t.cat = t.catWas; delete t.catWas; } });
   if (S.trip?.id === id) S.trip = {...S.trip, on: false};
   S.trips = (S.trips || []).filter(x => x.id !== id);
-  return () => { S.trip = was.trip; S.trips = was.trips; marked.forEach(m => { const t = S.tx.find(x => x.id === m.id); if (t) t.trip = id; }); save(); render(); };
+  return () => { S.trip = was.trip; S.trips = was.trips; back(); save(); render(); };
 }
 function inTrip(x, t) {
   if (x.type !== 'expense' || x.trip === false || x.off) return false;
   if (x.trip) return x.trip === t.id;
+  if (t.booked) return false; // sudah selesai: catatan baru di tanggal yang sama tidak ikut terseret
   if (x.via === 'bill' || x.bill || CATS[x.cat]?.fixed || isOff(x)) return false;
   return x.date >= tripFrom(t) && x.date <= (t.end || '9999-12-31');
 }
@@ -7885,7 +7909,7 @@ function tripCardHTML() {
     ${t.pos ? `<div class="tpos-list">${Object.keys(TPOS).map(k => tripPosRow(k, s, t)).join('')}</div>` : ''}
     ${s.left > 0 && s.left > balance() ? `<p class="trip-warn">${ic('triangle-alert')}Sisa budget liburan ${money(s.left, {short: true})} lebih besar dari uang siap pakai ${money(Math.max(0, balance()), {short: true})}. Pindahkan dana dari tabungan supaya cukup.</p>` : ''}
     <div class="trip-acts"><button class="btn btn-lime" data-act="${idr ? 'quickAdd' : 'tripLog'}">${ic('plus')}<span style="color:#10106D">Catat${idr ? '' : ' ' + c.s}</span></button>${idr ? '' : `<button class="btn btn-ghost" data-act="tripRate">${ic('refresh-cw')}Kurs</button>`}<button class="btn btn-ghost" data-act="${s.started ? 'tripEnd' : 'tripCancel'}">${ic(s.started ? 'flag' : 'x')}${s.started ? 'Selesai' : 'Batalkan'}</button></div>
-    <p class="caption trip-note">Pengeluaran liburan terpisah dari budget bulanan & jatah harian. Ketik “oleh-oleh bakpia 80rb” ke Dexter, posnya dikenali otomatis.</p>
+    <p class="caption trip-note">Terpisah dari budget bulanan & jatah harian. Saat diakhiri, semuanya dicatat sebagai pengeluaran Liburan. Ketik “oleh-oleh bakpia 80rb” ke Dexter, posnya dikenali otomatis.</p>
   </section>`;
 }
 function tripSheet() {
@@ -7908,7 +7932,7 @@ function tripSheet() {
     ${on ? `${t.start <= TODAY_ISO ? `<button class="btn btn-secondary btn-block" type="button" data-act="tripEnd">${ic('flag')}Akhiri liburan</button>` : ''}
     <button class="btn btn-secondary btn-block" type="button" data-act="tripCancel">${ic('x')}Batalkan liburan</button>
     <p class="caption">Batalkan bila cuma simulasi atau tidak jadi: transaksi tidak dihapus, hanya kembali ke budget bulanan dan jatah harian.</p>` : ''}
-    ${(S.trips || []).some(tripReal) ? `<h3 class="setup-h">Liburan sebelumnya</h3>${S.trips.filter(tripReal).slice(-5).reverse().map(x => `<div class="sub-row"><span class="tx-ic">${ic('tree-palm')}</span><div class="tx-main"><span class="tx-desc">${esc(x.dest)}</span><span class="tx-meta">${fmtD(x.start)} – ${fmtD(x.end)}${x.budget ? ` · budget ${rp(x.budget, {short: true})}` : ''}</span></div><b class="num">${rp(x.spent)}</b><button class="icon-btn" type="button" data-act="tripDel" data-id="${x.id}" aria-label="Hapus liburan ${esc(x.dest)}">${ic('trash-2')}</button></div>`).join('')}` : ''}
+    ${(S.trips || []).some(tripReal) ? `<h3 class="setup-h">Liburan sebelumnya</h3>${S.trips.filter(tripReal).slice(-5).reverse().map(x => `<div class="sub-row"><span class="tx-ic">${ic('tree-palm')}</span><div class="tx-main"><span class="tx-desc">${esc(x.dest)}</span><span class="tx-meta">${fmtD(x.start)} – ${fmtD(x.end)}${x.budget ? ` · budget ${rp(x.budget, {short: true})}` : ''}</span></div><b class="num">${rp(x.booked ? tripSpend(x).total : x.spent)}</b><button class="icon-btn" type="button" data-act="tripDel" data-id="${x.id}" aria-label="Hapus liburan ${esc(x.dest)}">${ic('trash-2')}</button></div>`).join('')}` : ''}
   </form>`);
   const upd = () => {
     const cur = $('#trCur').value, foreign = cur !== 'IDR', rate = parseFloat(($('#trRate').value || '').replace(',', '.')) || 0;
@@ -7929,6 +7953,19 @@ function tripSheet() {
   $('#trRate').addEventListener('input', () => { $('#trRate').dataset.touched = '1'; upd(); });
   $('[data-form="trip"]').addEventListener('input', upd); upd();
 }
+// Ringkasan setelah liburan diakhiri: akumulasi yang dicatat sebagai pengeluaran Liburan.
+let TRIP_UNDO = null;
+function tripDoneSheet(x, s) {
+  const diff = x.budget ? x.budget - s.total : null;
+  sheet(`Liburan ${esc(x.dest || '')} selesai`, `<div class="sheet-body stack" style="gap:12px">
+    ${s.list.length ? `<p class="small muted">Dicatat sebagai pengeluaran kategori <b>Liburan</b></p>
+    <p class="num" style="font-size:32px;font-weight:600;line-height:1.1;margin:0">${rp(s.total)}</p>
+    <div>${Object.keys(TPOS).filter(k => s.byPos[k]).map(k => `<div class="sub-row"><span class="tx-ic">${ic(TPOS[k].i)}</span><div class="tx-main"><span class="tx-desc">${TPOS[k].l}</span></div><b class="num">${rp(s.byPos[k])}</b></div>`).join('')}</div>
+    <p class="caption">${s.list.length} transaksi diberi label Liburan${x.dest ? ` ${esc(x.dest)}` : ''} di daftar harian.${diff == null ? '' : diff >= 0 ? ` Sisa budget liburan ${rp(diff)} kembali ke uang aman.` : ` Lewat ${rp(-diff)} dari budget liburan.`} Saldo tidak dipotong lagi, dan budget bulanan serta jatah makan tidak berkurang.</p>` : '<p class="small muted">Tidak ada pengeluaran selama liburan ini.</p>'}
+    <button class="btn btn-primary btn-block" data-act="closeSheet">${ic('check')}Oke</button>
+    <button class="btn btn-secondary btn-block" data-act="tripUndo">${ic('undo-2')}Urungkan, liburan belum selesai</button>
+  </div>`);
+}
 function tripLogSheet() {
   const t = S.trip, c = CURRENCIES[t.cur];
   sheet(`Catat dalam ${t.cur}`, `<form data-form="tripLog" novalidate class="sheet-body stack" style="gap:12px">
@@ -7941,6 +7978,8 @@ function tripLogSheet() {
   $('#tlAmt').addEventListener('input', e => { const v = fxNum((e.target.value || '').replace(/[^\d.,]/g, '')) || 0; $('#tlIdr').textContent = v ? `= ${rp(toIDR(v, t.cur))}` : `1 ${c.s} = ${rp(t.rate || fxRate(t.cur))}`; });
   $('#tlDesc').addEventListener('input', e => { const k = tposOf({desc: e.target.value}); if (k !== 'lain') $('#tlPos').value = k; });
 }
+// Liburan lama yang sudah selesai (versi sebelumnya memisahkannya dari Pengeluaran) ikut dicatat.
+if (bookOldTrips()) { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 // Peringatan sekali per pos saat pengeluaran liburan melewati budget pos itu (dicek tiap Beranda dirender).
 function tripWatch() {
   if (!tripOn() || !S.trip.pos) return;
@@ -8326,17 +8365,20 @@ Object.assign(ACT, {
   },
   tripDel(el) {
     const undo = dropTrip(el.dataset.id); save(); closeSheet(); render(); if (UI.chatOpen) renderLog();
-    toast('Liburan dihapus · pengeluarannya kembali ke budget harian', {label: 'Urungkan', fn: undo});
+    toast('Liburan dihapus · pengeluarannya kembali ke kategori semula', {label: 'Urungkan', fn: undo});
   },
   tripEnd() {
     const t = S.trip; if (!t?.on) return;
     if (t.start > TODAY_ISO) return ACT.tripCancel(); // belum berangkat: tidak ada liburan yang selesai
     const s = tripStats(t), end = t.end && t.end < TODAY_ISO ? t.end : TODAY_ISO;
-    (S.trips ||= []).push({id: t.id, dest: t.dest, cur: t.cur, start: t.start, from: tripFrom(t), end, pos: t.pos || null, budget: tripBudget(t), spent: s.total, byPos: s.byPos, n: s.list.length, sep: true});
-    const prev = {...t}; S.trip = {...t, on: false};
-    save(); closeSheet(); render();
-    toast(`Liburan ${t.dest || ''} selesai · total ${rp(s.total)}${t.budget ? ` dari budget ${rp(t.budget, {short: true})}` : ''}`, {label: 'Urungkan', fn: () => { S.trip = prev; S.trips.pop(); save(); render(); }});
+    const done = {id: t.id, dest: t.dest, cur: t.cur, start: t.start, from: tripFrom(t), end, pos: t.pos || null, budget: tripBudget(t), spent: s.total, byPos: s.byPos, n: s.list.length, sep: true};
+    const prev = {...t}, back = bookTrip(done);
+    (S.trips ||= []).push(done); S.trip = {...t, on: false};
+    save(); closeSheet(); render(); if (UI.chatOpen) renderLog();
+    TRIP_UNDO = () => { S.trip = prev; S.trips = S.trips.filter(x => x.id !== done.id); back(); save(); render(); if (UI.chatOpen) renderLog(); };
+    setTimeout(() => tripDoneSheet(done, s), 10);
   },
+  tripUndo() { const f = TRIP_UNDO; TRIP_UNDO = null; closeSheet(); if (f) { f(); toast('Liburan dilanjutkan, pengeluarannya terpisah lagi'); } },
   netWorth() { closeSheet(); setTimeout(netWorthSheet, 10); },
   assetEdit(el) { assetSheet(el?.dataset?.id); },
   assetDel(el) {
@@ -8445,7 +8487,7 @@ function pgSplit() {
   const p = v => income ? Math.round(v / income * 100) : 0;
   return {label, income, living, play, saving, fixed, variable, pLiving: p(living), pPlay: p(play), pSaving: p(saving), pFixed: p(fixed), fixedOfLiving: living ? Math.round(fixed / living * 100) : 0};
 }
-const pgMonthlyExp = () => { const v = [-1, -2, -3].map(o => stats(o)).filter(x => x.expense > 0).map(x => x.expense); return v.length ? sum(v) / v.length : (safeToSpend().budgetTotal || stats(0).expense || 1); };
+const pgMonthlyExp = () => { const v = [-1, -2, -3].map(o => stats(o)).filter(x => x.expense > 0).map(x => x.expense - x.trip); return v.length ? sum(v) / v.length : (safeToSpend().budgetTotal || stats(0).expense || 1); };
 function pgConsumerDebt() {
   const b = accountBalances();
   return S.accounts.filter(a => isDebt(a) && a.debtType !== 'cash' && b[a.id] < 0).map(a => ({name: a.name, owed: -b[a.id]}));
