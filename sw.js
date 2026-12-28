@@ -1,15 +1,23 @@
 // Cache shell aplikasi agar Dexter Finance bisa dibuka offline (PWA).
 // Halaman diambil dari jaringan dulu supaya deploy baru langsung terlihat; API tidak pernah di-cache.
-const CACHE = 'dexter-v6';
+const CACHE = 'dexter-v7';
+const ICONS = 'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icons/icon-192.png', './icons/apple-touch-icon.png'];
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => fetch(ICONS, {mode: 'no-cors'}).then(r => c.put(ICONS, r)).catch(() => {})))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))));
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.pathname.startsWith('/api/')) return;
   // Hanya respons sukses yang disimpan: 404/500 sesaat saat deploy tidak boleh menjadi salinan offline.
   const keep = (req, r) => { if (r && (r.status === 200 || r.type === 'opaque')) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(req, copy)).catch(() => {}); } return r; };
-  if (url.origin === location.origin) {
+  if (e.request.mode === 'navigate' && url.origin === location.origin) {
+    // Offline atau sinyal sangat lambat (4 detik): buka salinan tersimpan supaya tetap bisa mencatat.
+    const net = fetch(e.request).then(r => keep(e.request, r));
+    const saved = () => caches.match(e.request, {ignoreSearch: true}).then(r => r || caches.match('./index.html'));
+    const slow = new Promise(ok => setTimeout(ok, 4000)).then(saved).then(r => r || net);
+    e.waitUntil(net.catch(() => {}));
+    e.respondWith(Promise.race([net, slow]).catch(saved));
+  } else if (url.origin === location.origin) {
     e.respondWith(fetch(e.request).then(r => keep(e.request, r)).catch(() => caches.match(e.request)));
   } else {
     // Pustaka dari CDN (ikon, jsPDF untuk laporan PDF) ikut disimpan supaya tetap jalan saat offline.
