@@ -50,11 +50,18 @@ URL Vercel bersifat publik. Tanpa kode akses, siapa pun yang tahu URL-nya bisa m
 
 ## Beranda ringkas: kartu per akun & menu utama
 
+- **Kartu utama (Total saldo):** hitam bertekstur serbuk halus dengan cahaya biru menyilang, chip, dan ikon nirkabel. Setiap aplikasi dibuka, yang tampil dulu sisi hitam dengan inisial namamu, serta logo, chip, dan nama yang tampak terukir, dan nama di kartu (Profil → Nama di kartu); ketuk untuk berbalik ke saldo. Ikon mata menyembunyikan semua nominal dan membalik kartu lagi. Semua kartu punya kilau tiap 6 detik (mati bila perangkat memakai mode kurangi gerakan).
 - **Kartu per akun (seperti kartu bank):** tiap akun tampil sebagai kartu ATM/debit sesuai banknya (rasio 85,6 × 54 mm): **logo asli bank** di kotak putih + nama bank di kiri atas, chip emas/perak, saldo di kiri bawah, logo Mastercard/VISA (atau NFC untuk e-wallet & tunai) di kanan bawah, dan motif berwarna khas tiap bank (`CARD_ART`). Logo beresolusi terlalu rendah otomatis disembunyikan (`rcLogoCheck`) supaya tidak buram; logo BCA memakai SVG vektor resmi (Wikimedia Commons) sehingga tajam. Kartu dibuat **berkilau** (pantulan diagonal, sorotan sudut, tepi berkilat, chip logam, dan kilatan cahaya sekali saat halaman dibuka atau kartu disentuh) dan **rapi**: motif memudar ke kiri sehingga logo, nama bank, dan saldo tidak tertimpa, tanpa label tambahan kecuali kartu utang (bertanda KREDIT, menampilkan sisa utang) dan piutang. Di Beranda kartunya bisa digeser (kartu pertama = total, bisa dibalik); ketuk kartu untuk rincian akun.
 - **Avatar di chat:** foto/inisial profilmu tampil di samping setiap pesanmu (kanan, sejajar avatar Dexter di kiri) dan di header chat; ketuk avatar di header untuk membuka Profil.
-- **Menu utama:** grid 4×2 berisi shortcut. Ada 7 menu yang bisa dipilih lewat **Ubah** (bawaannya Akun, Analitik, Kondisi, Pindah dana, Kekayaan, Pencapaian, Mentor AI; halaman yang sudah ada di navigasi bawah seperti Budget dan Tabungan tidak dimasukkan agar tidak dobel), dan kotak ke-8 selalu **Lainnya**.
+- **Susunan Beranda:** catatan yang menunggu disimpan → kartu akun (kartu utama, BCA, lalu saldo terbesar) → Lika-liku hari ini → Menu utama → Aman dibelanjakan → Kata Dexter → transaksi & tagihan.
+- **Lika-liku hari ini:** sisa jatah belanja hari ini, pemasukan, dan pengeluaran hari ini (`todayInfo`). Deretan garis biru menunjukkan sisa jatah (kosong bila lewat) dan hanya menghitung belanja harian; tagihan, kebutuhan tetap, dan liburan ditulis terpisah. Ketuk Pengeluaran untuk melihat daftarnya.
+- **Pemilih sendiri:** semua dropdown, tanggal, dan bulan memakai panel bergaya aplikasi (`openPick`), bukan bawaan HP. Elemen aslinya tetap dipakai untuk nilai dan event, jadi `<select>` atau `<input type="date">` baru otomatis ikut.
+- **Kalender Budget:** tiap tanggal menampilkan total pengeluaran hari itu.
+- **Logo:** dompet berbentuk huruf D dengan kartu dan bintang. Sumbernya `icons/icon-source.svg`; versi dalam aplikasi ada di `<symbol id="logo">`. Versi tanpa latar untuk permukaan gelap ada di `<symbol id="mark">` (header, navigasi, chat, layar pembuka) dan versi putihnya `mark-w` (kartu utama dan permukaan navy). `logo` berlatar hanya untuk PDF. Inisial besar di kartu digambar di `glyphSVG`. Layar pembuka digambar dari halaman terbaru, jadi ikut berubah tiap deploy. Ikon di layar utama iPhone dikunci iOS saat aplikasi ditambahkan dan hanya berganti bila ditambahkan ulang.
+- **Navigasi bawah:** Beranda, Akun, Dexter, Transaksi, Profil. Budget dan Tabungan dibuka dari Menu utama.
+- **Menu utama:** grid 4×2 berisi shortcut. Ada 7 menu yang bisa dipilih lewat **Ubah** (bawaannya Budget, Tabungan, Analitik, Kondisi, Transfer, Kekayaan, Mentor AI; Akun, Transaksi, dan Profil tidak dimasukkan karena sudah ada di navigasi bawah), dan kotak ke-8 selalu **Lainnya**.
 - **Semua menu** (`#menu`): semua shortcut fitur, plus kartu yang dulu memenuhi Beranda (quest, level & tantangan, pelajaran Fondasi, Wrapped, recap, kondisi keuangan, rumus kaya, ringkasan bulan ini).
-- **Akun** (`#akun`, dari menu Akun): "Total kekayaan" di tengah, lalu semua kartu akun dalam grid 2 kolom (3 kolom di layar lebar), dikelompokkan Dompet & rekening serta Utang & piutang, diawali ringkasan total dan persebaran saldo, lalu aksi pindah dana, utang/piutang, cocokkan saldo, dan kekayaan bersih.
+- **Akun** (`#akun`, dari menu Akun): kartu "Total kekayaan" (nominal, porsi tiap akun, siap pakai, tabungan, utang), lalu semua kartu akun dalam grid 2 kolom (3 kolom di layar lebar), dikelompokkan Dompet & rekening serta Utang & piutang, diawali ringkasan total dan persebaran saldo, lalu aksi pindah dana, utang/piutang, cocokkan saldo, dan kekayaan bersih.
 - **Catat lewat chat lebih aman:** kartu yang belum disimpan ditandai “Belum disimpan” dan bisa disimpan dengan membalas “ya” / “simpan”. Hasil Gemini dicek silang dengan pesan asli (tanggal, kategori, potong saldo), dan bila Gemini lupa mengirim aksinya dipakai hasil baca lokal. Kartu yang tersimpan menampilkan jatah makan terpakai hari ini, atau keterangan bila masuk budget liburan/paylater.
 - **Mode lokal tanpa internet:** aplikasi tetap terbuka dan pencatatan lewat chat tetap jalan (dibaca di HP). Bila Gemini lambat lebih dari 12 detik untuk catatan yang sudah jelas, hasil lokal langsung dipakai. Saat internet kembali, Gemini tersambung lagi dan cadangan disinkronkan.
 - **Gaya singkat:** “makan pagi 13 makan siang 17 makan malam 17 tanggal 28” dibaca sebagai tiga transaksi (ribuan), juga tanpa Gemini. Bila model Gemini utama penuh (503/429), server otomatis pindah ke model cadangan.
@@ -123,21 +130,29 @@ Supaya mencatat keuangan terasa seperti main, bukan kewajiban:
 - **Dexter Wrapped** (gaya Spotify Wrapped: blok warna solid, tipografi raksasa, bentuk geometris): jumlah transaksi, uang masuk vs keluar, Top 5 kategori gaya hidup, tempat langganan dengan **logo merek asli** sebagai cover art, grafik jam rawan belanja 24 jam, savings rate, highlight lencana/tantangan/mood, dan **kepribadian uangmu** (mis. *The Kopi Connoisseur*). Ketuk kanan/kiri untuk maju/mundur, tahan untuk jeda. Slide terakhir berupa kartu ringkasan yang bisa **dibagikan ke IG Story/TikTok** (gambar 1080×1920 tanpa nominal rupiah). Pintu masuknya baris ringkas di Beranda (di bawah kartu saldo), Analitik, Pencapaian, atau ketik "wrapped" ke Dexter.
 - **Sembunyikan saldo = balik kartu:** tombol mata di kartu memutar kartu debit ke sisi belakang (pita magnetik + kata penyemangat acak). Ketuk sisi belakang untuk melihat saldo lagi; nominal lain di aplikasi ikut disamarkan.
 
+## Laporan PDF: rekap akhir
+
+- **Tabungan bersih:** setoran dikurangi yang diambil dan belanja yang dibayar langsung dari rekening tabungan (mis. DP kos dari SeaBank). Dipakai di PDF, Excel, skor kondisi, dan jawaban Dexter.
+- **Rekap akhir:** halaman terakhir PDF berisi kartu kesimpulan, kategori & transaksi terbesar, hari paling boros, belanja kecil, budget, perjalanan tabungan, pembanding siklus, dan langkah berikutnya. Dihitung dari transaksi, tanpa AI (`reportInsights`).
+- Laporan siklus lampau memakai posisi tabungan di akhir siklus itu, bukan hari ini.
+
 ## Mode liburan: budget per pos, terpisah dari keuangan harian
 
 Aktifkan lewat **Menu utama → Lainnya → Liburan**, **Profil → Mode liburan**, atau ketik "mode liburan" ke Dexter.
 
+- **Simulasi liburan:** (Menu → Simulasi liburan, tombol di sheet Liburan, atau ketik “simulasi liburan ke Bali 4 hari 2 orang”) menghitung perkiraan biaya dari jumlah hari, orang, kamar, dan harga satuan, dengan perbandingan gaya Hemat/Sedang/Nyaman. Hasilnya dibandingkan dengan uang bebas + sisa gaji sampai tanggal berangkat: cukup atau kurang berapa, berapa yang perlu disisihkan tiap gajian, dan pilihan yang masih cukup. Tidak mencatat transaksi; hasilnya bisa dipakai sebagai budget mode liburan. Harga awal hanya perkiraan kasar.
 - **Kalkulator budget:** isi budget per pos: Tiket & transport, Penginapan, Makan & minum, Jalan-jalan & wisata, Oleh-oleh, Lainnya. Total budget dan jatah harian (makan + jalan-jalan + lainnya ÷ jumlah hari) dihitung langsung. Bisa dalam Rupiah (dalam negeri) atau mata uang asing dengan kurs otomatis.
 - **Batalkan:** untuk simulasi atau liburan yang tidak jadi. Transaksi tidak dihapus, hanya kembali ke budget bulanan & jatah harian. Liburan yang diakhiri sebelum tanggal berangkat otomatis dianggap batal, dan riwayat liburan bisa dihapus dari Atur liburan.
 - **Tidak tercampur:** selama mode aktif, pengeluaran fleksibel (sejak mode diaktifkan, jadi tiket yang dibeli sebelum berangkat ikut terhitung, sampai tanggal pulang) masuk budget liburan. Pengeluaran itu tidak memotong budget bulanan, jatah makan, jatah harian, maupun analitik siklus. Sisa budget liburan disisihkan dari "aman dibelanjakan". Tagihan rutin di rumah tetap masuk keuangan biasa.
 - **Beranda:** kartu liburan tampil di atas, berisi **jatah hari ini** (dihitung dari awal hari), sisa budget liburan, dan sisa tiap pos dengan bar. Pos yang lewat budget berwarna merah dan memunculkan peringatan sekali. Ada juga peringatan bila sisa budget liburan lebih besar dari uang siap pakai.
 - **Pos dikenali otomatis** dari deskripsi ("tiket pesawat" → transport, "tiket masuk Tanah Lot" → jalan-jalan, "hotel" → penginapan, "oleh-oleh bakpia" → oleh-oleh, "nasi campur" → makan). Di form **Manual** bisa dipilih posnya, atau ditandai "Bukan pengeluaran liburan".
 - Di daftar transaksi, transaksi liburan bertanda "Liburan Bali · Oleh-oleh". 
+- **Lupa menekan Selesai:** setelah tanggal pulang lewat, sisa budget liburan otomatis kembali ke “aman dibelanjakan”, catatan baru masuk pengeluaran harian, dan kartu liburan mengajak menekan Selesai atau Perpanjang.
 - **Selesai:** saat liburan diakhiri, semua pengeluarannya dicatat sebagai pengeluaran kategori **Liburan** di tanggal aslinya (tanpa transaksi baru, supaya saldo tidak terpotong dua kali). Di daftar transaksi tiap catatan berlabel “Liburan Bali”. Budget bulanan, jatah makan, dan jatah harian tidak ikut terpotong. Bisa diurungkan, dan menghapus liburan dari riwayat mengembalikan kategori semula.
 
 ## Fitur lanjutan: tema gelap, traveling, kekayaan bersih, simulator, langganan, quest & recap
 
-- **Tema gelap:** Profil → Tampilan: Ikuti sistem (bawaan), Terang, atau Gelap. Pilihan disimpan per perangkat dan diterapkan sebelum halaman tampil, jadi tidak berkedip. Kartu debit, kartu Aman dibelanjakan (lime), dan Wrapped tetap memakai warna aslinya.
+- **Tema gelap:** Profil → Tampilan: Ikuti sistem (bawaan), Terang, atau Gelap. Pilihan disimpan per perangkat dan diterapkan sebelum halaman tampil, jadi tidak berkedip. Kartu debit, kartu Aman dibelanjakan (hitam biru), dan Wrapped tetap memakai warna aslinya.
 - **Mode traveling:** Profil → Mode traveling (atau ketik "mode traveling"). Isi tujuan, mata uang (16 pilihan: JPY, SGD, MYR, THB, KRW, USD, EUR, dll.), kurs, budget perjalanan, dan tanggal. Kurs live diambil dari open.er-api.com (tanpa data pengguna); kalau gagal dipakai perkiraan, dan kurs bisa diisi manual sesuai money changer. Selama aktif:
   - Ketik "ramen 1200" atau "taksi 2.500 yen" ke Dexter: nominal dikonversi ke Rupiah dulu, lalu dicatat dengan nominal aslinya (tampil "¥ 1.200" di daftar transaksi). Angka dengan "rb/jt/Rp" tetap dibaca Rupiah; angka polos dianggap mata uang tujuan (bisa dimatikan).
   - Kartu perjalanan di Beranda: total belanja (Rupiah + mata uang asing), sisa budget, jatah per hari dalam mata uang tujuan, dan tombol **Catat ¥** untuk input manual.
@@ -185,7 +200,7 @@ Tampilan dibuat **tenang** supaya nyaman di mata: latar polos, permukaan hampir 
 - **Navy:** semua aksi utama (tombol Catat, Pakai data saya, filter aktif).
 - **Ikon:** satu warna brand di semua tempat.
 - **Hijau/merah/kuning:** hanya untuk arti: pemasukan, pengeluaran/bahaya, peringatan.
-- **Lime:** satu sorotan utama, kartu Aman dibelanjakan (kuning penuh di mode terang maupun gelap).
+- **Hitam biru (`--noir`):** latar kartu sorotan (Aman dibelanjakan, langkah hari ini, slide Wrapped). Aksennya biru muda (`--lime`, nama lama; warna kuning lime sudah tidak dipakai).
 - **Latar ambient:** gradasi biru-ungu sangat tipis, hampir netral.
 
 ## Layar PIN dengan maskot
@@ -194,7 +209,7 @@ Saat kunci PIN aktif, layar PIN menampilkan maskot (`assets/mascot.jpg`). Maskot
 
 ## Tampilan
 
-- Saldo tampil sebagai **kartu debit** (navy + aksen lime) berisi total saldo, pemilik, siap pakai, dan tabungan; pemasukan/pengeluaran dan tombol aksi ada di bawah kartu.
+- Saldo tampil sebagai **kartu debit** (hitam + cahaya biru, tekstur serbuk halus) berisi total saldo, pemilik, siap pakai, dan tabungan; pemasukan/pengeluaran dan tombol aksi ada di bawah kartu.
 - Tidak ada lagi tombol melayang yang menutupi isi: di HP Dexter dibuka dari tombol tengah navigasi bawah, di desktop dari sidebar. Tombol + di Transaksi ada di header.
 - Ketuk dua kali tidak lagi membuat halaman zoom (`touch-action: manipulation` + viewport `maximum-scale=1`).
 
@@ -243,7 +258,7 @@ Ketuk ikon pensil di kartu target pada layar Tabungan untuk mengubah nama, alasa
 - **Dana bebas** = gaji − semua budget − setoran tabungan rutin.
 - Saat membuat target baru, Dexter langsung menghitung kelayakannya, lalu menyiapkan **rencana**: berapa setor per bulan, dari mana uangnya (dana bebas, potong budget kategori yang rata-rata belanjanya di bawah budget), kapan tercapai, dan prinsip menabung (bayar diri sendiri dulu di hari gajian, akun terpisah, sisihkan THR/bonus). Rencana bisa diterapkan dengan satu tombol, dan bisa diurungkan.
 - Tombol **Rencana** di setiap kartu target, atau tanya Dexter "gimana cara nabung buat …".
-- Kartu **Kata Dexter** di Beranda berisi pesan motivasi yang realistis dari data: budget jebol, target yang tertinggal (dengan alasan yang kamu tulis, mis. "Katanya mau tampil kece…"), atau dana bebas yang habis ("kerja lebih keras, nanti sisihkan extra").
+- Kartu **Kata Dexter** di Beranda digeser ke samping (satu pesan per kartu, yang paling mendesak di depan, maksimal 8), berisi pesan motivasi yang realistis dari data: budget jebol, target yang tertinggal (dengan alasan yang kamu tulis, mis. "Katanya mau tampil kece…"), atau dana bebas yang habis ("kerja lebih keras, nanti sisihkan extra").
 
 ## Notifikasi push (pantun & motivasi)
 
