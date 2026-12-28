@@ -55,6 +55,7 @@ URL Vercel bersifat publik. Tanpa kode akses, siapa pun yang tahu URL-nya bisa m
 - **Menu utama:** grid 4×2 berisi shortcut. Ada 7 menu yang bisa dipilih lewat **Ubah** (bawaannya Akun, Analitik, Kondisi, Pindah dana, Kekayaan, Pencapaian, Mentor AI; halaman yang sudah ada di navigasi bawah seperti Budget dan Tabungan tidak dimasukkan agar tidak dobel), dan kotak ke-8 selalu **Lainnya**.
 - **Semua menu** (`#menu`): semua shortcut fitur, plus kartu yang dulu memenuhi Beranda (quest, level & tantangan, pelajaran Fondasi, Wrapped, recap, kondisi keuangan, rumus kaya, ringkasan bulan ini).
 - **Akun** (`#akun`, dari menu Akun): "Total kekayaan" di tengah, lalu semua kartu akun dalam grid 2 kolom (3 kolom di layar lebar), dikelompokkan Dompet & rekening serta Utang & piutang, diawali ringkasan total dan persebaran saldo, lalu aksi pindah dana, utang/piutang, cocokkan saldo, dan kekayaan bersih.
+- **Catat lewat chat lebih aman:** kartu yang belum disimpan ditandai “Belum disimpan” dan bisa disimpan dengan membalas “ya” / “simpan”. Hasil Gemini dicek silang dengan pesan asli (tanggal, kategori, potong saldo), dan bila Gemini lupa mengirim aksinya dipakai hasil baca lokal. Kartu yang tersimpan menampilkan jatah makan terpakai hari ini, atau keterangan bila masuk budget liburan/paylater.
 - Beranda kini hanya berisi kartu saldo, aman dibelanjakan (termasuk sisa jatah makan hari ini), menu utama, mode traveling bila aktif, satu nudge, transaksi terakhir, dan 3 tagihan terdekat.
 
 ## Dompet & rekening

@@ -1981,7 +1981,7 @@ function save() {
     const hk = cycle(0).startISO; (S.budgetHist ||= {})[hk] = {...S.budgets};
     const hKeys = Object.keys(S.budgetHist).sort(); hKeys.slice(0, Math.max(0, hKeys.length - 24)).forEach(k => delete S.budgetHist[k]);
     if (BOOTED) try { gameOnSave(); } catch (e) { console.error('game', e); }
-    S.rev = STORE_REV = cur + 1;
+    S.rev = cur + 1;
     try { localStorage.setItem(KEY, JSON.stringify(S)); }
     catch (e) {
       // Penyimpanan penuh: buang cadangan darurat lama dan pratinjau foto, lalu coba lagi. Jangan gagal diam-diam.
@@ -1990,7 +1990,9 @@ function save() {
       try { localStorage.setItem(KEY, JSON.stringify(S)); }
       catch (e2) { if (BOOTED) toast('Penyimpanan HP penuh, perubahan terakhir belum tersimpan. Hapus riwayat chat lama atau aktifkan sinkron.'); throw e2; }
     }
-    localStorage.setItem(REV_KEY, String(STORE_REV));
+    // Nomor versi baru dipakai setelah data benar-benar tertulis. Kalau dinaikkan lebih dulu lalu penyimpanan gagal,
+    // save() berikutnya mengira ada jendela lain dan memuat ulang data lama (transaksi terakhir hilang).
+    localStorage.setItem(REV_KEY, String(cur + 1)); STORE_REV = cur + 1;
   } catch (e) {}
   if (!BOOTED) return;
   // Ringkasan untuk pengingat email ikut diperbarui setiap data berubah.
@@ -2193,9 +2195,10 @@ function safeToSpend({reserveSavings = true} = {}) {
   const savingsPlanned = sum(S.goals.map(g => g.monthly || 0)), savingsDone = Math.max(0, st.saving - (st.withdraw || 0));
   const savingsLeft = reserveSavings ? Math.max(0, savingsPlanned - savingsDone) : 0;
   const tripRes = tripReserve(); // sisa budget liburan disisihkan
-  const safe = Math.max(0, Math.min(balance() - earmarked - obligations - savingsLeft - tripRes, remaining - budgetObligations));
+  // raw boleh minus: dipakai menghitung posisi awal hari, supaya jatah tidak "naik" karena belanja saat uang aman sudah habis.
+  const raw = Math.min(balance() - earmarked - obligations - savingsLeft - tripRes, remaining - budgetObligations), safe = Math.max(0, raw);
   const daysLeft = Math.max(1, dayDiff(TODAY, c.next));
-  return {safe, daysLeft, daily: Math.floor(safe / daysLeft), tripRes, obligations, budgetObligations, earmarked, bills, remaining, budgetTotal, savingsPlanned, savingsDone, savingsLeft, st};
+  return {safe, raw, daysLeft, daily: Math.floor(safe / daysLeft), tripRes, obligations, budgetObligations, earmarked, bills, remaining, budgetTotal, savingsPlanned, savingsDone, savingsLeft, st};
 }
 
 /* ---------- Perencana keuangan: tiga pertanyaan utama ---------- */
@@ -2341,7 +2344,7 @@ function safeSplit(s = safeToSpend()) {
   const potStart = budget <= 0 ? 0 : sweep ? perDay * days : Math.max(0, budget - ((st.byCat.makanan || 0) - foodToday));
   const potNow = budget <= 0 ? 0 : sweep ? perDay * (days - 1) + Math.max(0, perDay - foodToday) : Math.max(0, potStart - foodToday);
   const food = Math.max(0, Math.min(s.safe, Math.floor(potNow))), free = s.safe - food;
-  const foodDaily = Math.floor(Math.min(potStart, s.safe + foodToday) / days);
+  const foodDaily = Math.floor(Math.min(potStart, Math.max(0, s.raw + foodToday)) / days);
   return {food, free, swept: sweep ? foodSwept(st) : 0, sweep, perDay: Math.floor(perDay), foodDaily, foodTodayLeft: Math.max(0, foodDaily - foodToday),
     foodOver: Math.max(0, foodToday - foodDaily), freeDaily: Math.floor(free / days), foodToday, foodBudget: budget};
 }
@@ -2382,6 +2385,8 @@ function insights() {
 
 /* ---------- Natural-language parser (simulasi AI) ---------- */
 const KW = [
+  // Waktu makan selalu jatah makan, walau tempatnya "hotel" atau bareng "ibu".
+  ['makanan', /\bmakan (pagi|siang|sore|malam)\b|\bsarapan\b/],
   ['peliharaan', /kucing|anjing|whiskas|royal canin|pasir kucing|grooming|dokter hewan|\bvet\b|pet ?shop|pakan|ikan hias|kandang/],
   ['olahraga', /\bgym\b|fitness|futsal|badminton|bulu tangkis|renang|yoga|pilates|\blari\b|marathon|padel|tenis|basket|sewa lapangan|jersey|sepatu lari/],
   ['liburan', /liburan|hotel|villa|airbnb|tiket pesawat|pesawat|traveloka|tiket\.com|pegipegi|wisata|staycation|tiket masuk|oleh-oleh|resort|\btrip\b|camping|glamping|penginapan/],
@@ -2424,12 +2429,12 @@ function parseAmount(text) {
       cands.push({v: Math.round(v), text: all}); return ' '.repeat(all.length);
     })
     .replace(/(?:rp\.?\s*)?(\d{1,3})\s*(?:ribu|rb)\s*(\d{3})(?![\d.,a-z])/gi, (all, a, b) => { cands.push({v: +a * 1e3 + +b, text: all}); return ' '.repeat(all.length); });
-  const re = /(?:rp\.?\s*)?(\d+(?:[.,]\d+)*)\s*(juta|jt|ribu|rb|k)?(?![a-z0-9])/gi;
+  const re = /(?:rp\.?\s*)?(\d+(?:[.,]\d+)*)\s*(?:(juta|jt|ribu|rebu|rb|k)(?:-?an)?)?(?![a-z0-9])/gi;
   let m, best = null;
   for (const c of cands) if (!best || c.v > best.v) best = c;
   while ((m = re.exec(t))) {
     const raw = m[1], suf = (m[2] || '').toLowerCase();
-    const mult = {juta:1e6, jt:1e6, ribu:1e3, rb:1e3, k:1e3}[suf] || 1;
+    const mult = {juta:1e6, jt:1e6, ribu:1e3, rebu:1e3, rb:1e3, k:1e3}[suf] || 1;
     const v = Math.round(numID(raw, mult > 1) * mult);
     if (!Number.isFinite(v)) continue;
     // Angka kecil tanpa satuan/Rp biasanya nomor model atau jumlah barang ("iPhone 16", "2 kopi"), bukan harga.
@@ -2464,7 +2469,9 @@ function parseMessage(text) {
   const amt = parseAmount(t);
   if (!amt || amt.v <= 0) return null;
   let type = 'expense';
-  if (/gaji|gajian|bonus|\bthr\b|terima|dapat|diterima|cashback|refund|\bjual\b|freelance|honor|uang masuk/.test(t)) type = 'income';
+  // "terima kasih" bukan uang masuk, dan "makan ... bonus/dapat ..." tetap pengeluaran bila kata belanjanya lebih dulu.
+  const ti = t.replace(/terima ?kasih/g, ' '), spendAt = ti.replace(/uang (makan|jajan|belanja)/g, m => '_'.repeat(m.length)).search(/\b(beli|makan|jajan|sarapan|ngopi|belanja|bayar)\b/), weakAt = ti.search(/bonus|terima|dapat/);
+  if (/gaji|gajian|\bthr\b|cashback|refund|\bjual\b|freelance|honor|uang masuk/.test(ti) || (weakAt >= 0 && (spendAt < 0 || weakAt < spendAt))) type = 'income';
   else if (/nabung|menabung|tabung|setor/.test(t)) type = 'saving';
   let cat = type === 'income' ? (/gaji|gajian|thr/.test(t) ? 'gaji' : 'pemasukan') : type === 'saving' ? 'tabungan' : 'lainnya';
   // Sebutan akun pembayaran ("pakai kredivo", "via gopay") tidak ikut menentukan kategori.
@@ -3114,6 +3121,8 @@ function closeChat() {
   const cb = $('#chatbot');
   const done = () => { cb.classList.remove('closing'); if (!UI.chatOpen) cb.hidden = true; };
   document.body.classList.remove('cb-open'); $('#cbLaunch').setAttribute('aria-expanded', 'false');
+  const wait = thread().msgs.slice(-12).filter(m => m.kind === 'tx' && m.status === 'pending').length;
+  if (wait) toast(`${wait} transaksi di chat belum disimpan`, {label: 'Lihat', fn: () => openChat()});
   if (REDUCED) done(); else { cb.classList.add('closing'); setTimeout(done, 190); }
   $('#cbLaunch').focus({preventScroll: true});
 }
@@ -3265,12 +3274,16 @@ function txCardHTML(m, i) {
   const d = m.draft, st = m.status;
   const cats = d.type === 'income' ? INC_CATS : d.type === 'saving' ? ['tabungan'] : EXP_CATS;
   const amt = d.type === 'income' ? rp(d.amount, {sign:true}) : d.type === 'saving' ? rp(d.amount) : rp(-d.amount);
-  const tag = st === 'confirmed' ? `<span class="pill ok">${ic('check')}Tercatat</span>` : st === 'undone' ? `<span class="pill bad">${ic('undo-2')}Dibatalkan</span>` : st === 'cancelled' ? `<span class="pill info">Tidak disimpan</span>` : `<span class="pill lime">Perlu konfirmasi</span>`;
+  const tag = st === 'confirmed' ? `<span class="pill ok">${ic('check')}Tercatat</span>` : st === 'undone' ? `<span class="pill bad">${ic('undo-2')}Dibatalkan</span>` : st === 'cancelled' ? `<span class="pill info">Tidak disimpan</span>` : `<span class="pill lime">Belum disimpan</span>`;
   const dateTxt = `${relDay(d.date) || ''}${relDay(d.date) ? ', ' : ''}${fmtD(d.date)}`;
   let note = '';
-  if (st === 'confirmed' && d.type === 'expense' && S.budgets[d.cat] != null) {
+  const saved = st === 'confirmed' && m.txId ? S.tx.find(x => x.id === m.txId) : null, trip = saved && tripOf(saved);
+  if (trip) note = `<p class="txcard-note">${ic('tree-palm')}Masuk budget liburan ${esc(trip.dest || '')}, jadi tidak memotong budget bulanan dan jatah makan harian.</p>`;
+  else if (saved && d.type === 'expense' && isCreditBuy(saved)) note = `<p class="txcard-note">${ic('credit-card')}Menambah utang ${esc(accOf(saved.account).name)}. Baru dihitung pengeluaran saat tagihannya dibayar.</p>`;
+  else if (st === 'confirmed' && d.type === 'expense' && S.budgets[d.cat] != null) {
     const st0 = stats(0), sp = st0.byCat[d.cat], b = st0.budgets[d.cat];
     note = `<p class="txcard-note">${ic('chart-no-axes-column')}${!b ? `${CATS[d.cat].label} belum dianggarkan. Terpakai ${rp(sp)} siklus ini.` : sp > b ? `Budget ${CATS[d.cat].label} lewat ${rp(sp - b)}.` : `Sisa budget ${CATS[d.cat].label} ${rp(b - sp)} (${100 - pct(sp, b)}%).`}</p>`;
+    if (b && saved?.cat === 'makanan' && saved.date === TODAY_ISO) { const f = safeSplit(); note += `<p class="txcard-note">${ic('utensils')}Jatah makan hari ini terpakai ${rp(f.foodToday)} dari ${rp(f.foodDaily)}.</p>`; }
   } else if (st === 'confirmed' && d.type === 'income') note = `<p class="txcard-note">${ic('wallet')}Saldo sekarang ${rp(balance())}.</p>`;
   // Mood belanja: satu ketukan, dipakai Dexter & Wrapped untuk membaca pola belanja emosional.
   if (st === 'confirmed' && d.type === 'expense' && i != null) { const mo = m.mood && moodOf(m.mood); note += mo ? `<p class="txcard-note mood-done">${ic(mo[1])}Mood: ${mo[2]}</p>` : `<div class="mood-row"><span>Mood waktu belanja ini?</span>${MOODS.map(([k, icon, l]) => `<button data-act="txMood" data-m="${i}" data-v="${k}">${ic(icon)}${l}</button>`).join('')}</div>`; }
@@ -3291,6 +3304,7 @@ function txCardHTML(m, i) {
     ${st === 'pending' && hugeAmount(d.amount) ? `<p class="txcard-note is-warn">${ic('triangle-alert')}Nominal ${rp(d.amount)} sangat besar. Cek lagi jumlah nolnya.</p>` : ''}
     ${st === 'confirmed' && billOfMsg(m) ? `<p class="txcard-note">${ic('calendar-check')}Tagihan ${esc(billOfMsg(m).name)} ditandai lunas.</p>` : ''}
     ${note}
+    ${st === 'pending' ? `<p class="txcard-note">${ic('info')}Saldo dan budget baru berubah setelah disimpan. Tekan Simpan atau balas “ya”.</p>` : ''}
     ${st === 'pending' ? `<div class="txcard-a"><button class="btn btn-primary btn-sm" data-act="confirmTx" data-m="${i}">${ic('check')}Simpan transaksi</button><button class="btn btn-secondary btn-sm" data-act="cancelTx" data-m="${i}">Batal</button></div>` : ''}
     ${groupBtn(m, i)}
     ${st === 'confirmed' ? `<button class="btn btn-secondary btn-sm" data-act="undoTx" data-m="${i}">${ic('undo-2')}Urungkan</button>` : ''}
@@ -3390,7 +3404,7 @@ function goalCoach(g) {
 function todaySpend() {
   const trips = tripList(), list = S.tx.filter(t => t.date === TODAY_ISO && t.type === 'expense' && !CATS[t.cat]?.fixed && t.via !== 'bill' && !isCreditBuy(t) && !tripOf(t, trips));
   const spent = sum(list.map(t => t.amount)), s = safeToSpend();
-  return {spent, list, allowance: Math.max(0, Math.floor((s.safe + spent) / s.daysLeft)), s};
+  return {spent, list, allowance: Math.max(0, Math.floor((s.raw + spent) / s.daysLeft)), s};
 }
 // Peringatan muncul sekali saat belanja hari ini lewat jatah harian, dan sekali lagi saat lewat 150%.
 function checkDailyLimit() {
@@ -3762,9 +3776,22 @@ function debtMode(v) {
   if (/utang|hutang|debt|cicilan|paylater|kartu kredit/.test(s)) return 'utang';
   return null;
 }
-function fromAIAction(a, saidSettled) {
+// Kata yang menandakan tanggal selain hari ini, dan kata yang menandakan saldo tidak perlu dipotong lagi.
+const PAST_RX = /\b(kemar[ie]n|kmr?n|kmarin|semal[ae]m|tadi mal[ae]m|lusa|lalu|tanggal|tgl|minggu|senin|selasa|rabu|kamis|jum'?at|sabtu|bulan|hari gajian|januari|februari|maret|april|juni|juli|agustus|september|oktober|november|desember)\b|\d\s+(jan|feb|mar|apr|mei|jun|jul|agu|agt|sep|okt|nov|des)\b|\d{1,2}\s*[\/-]\s*\d{1,2}/;
+const NOCUT_RX = /saldo|potong|kurang|termasuk|catat.*\b(saja|aja|doang)\b|\b(cuma|hanya)\b.*catat/;
+// said = teks pesan pengguna. Hasil Gemini dicek silang dengan teks itu: tanggal mundur, "tanpa memotong saldo", dan
+// kategori Lainnya yang tidak punya dasar di pesan membuat saldo atau jatah makan hari ini tidak berubah.
+function checkedAI(a, said) {
+  const t = String(said || '').toLowerCase(), own = !!parseAmount(t), desc = String(a.description || '').toLowerCase();
+  let category = String(a.category || '').toLowerCase().trim();
+  if (!CATS[category]) category = Object.keys(CATS).find(k => CATS[k].label.toLowerCase() === category) || 'lainnya';
+  if (a.tx_type === 'expense' && (category === 'lainnya' || /^(makan (pagi|siang|sore|malam)|sarapan)\b/.test(desc))) category = catFromText(desc) || category;
+  return {...a, category, date_offset_days: own && !PAST_RX.test(t) ? 0 : a.date_offset_days, settled: !!a.settled && (!own || NOCUT_RX.test(t))};
+}
+function fromAIAction(a, saidSettled, said) {
+  if (a.kind === 'add_transaction') a = checkedAI(a, said);
   const amount = Math.round(+a.amount || 0);
-  if (a.kind === 'add_transaction' && amount > 0) { const d = draftFromAI({type: a.tx_type, amount, category: a.category, description: a.description, date_offset_days: a.date_offset_days}); d.account = findAccount(a.account)?.id || guessAccount(a.description); d.settled = !!a.settled || !!saidSettled || autoSettled(d.date); return {kind: 'tx', draft: debtify(d)}; }
+  if (a.kind === 'add_transaction' && amount > 0) { const d = draftFromAI({type: a.tx_type, amount, category: a.category, description: a.description, date_offset_days: a.date_offset_days}); d.account = findAccount(a.account)?.id || (guessAccount(a.description) !== mainAcc().id ? guessAccount(a.description) : guessAccount(said)); d.settled = !!a.settled || !!saidSettled || autoSettled(d.date); return {kind: 'tx', draft: debtify(d)}; }
   if (a.kind === 'debt_new' && amount > 0 && a.target) { const mode = debtMode(a.value); return mode ? debtNewAction(mode, a.target, amount, findAccount(a.account) || mainAcc(), Math.round(+a.day || 0)) : null; }
   if (a.kind === 'transfer' && amount > 0) return transferAction(a.account, a.target, amount);
   if (a.kind === 'update_bill') return billEditAction(a.target, Math.round(+a.day || 0), amount);
@@ -4117,7 +4144,7 @@ function pushResult(th, r) {
   // Beberapa usulan sekaligus (mis. penyesuaian beberapa budget) bisa disimpan dengan satu tombol "Simpan semua".
   const group = (r.actions || []).length > 1 ? uid() : undefined;
   for (const a of r.actions || []) {
-    th.msgs.push(a.kind === 'tx' ? {role: 'ai', kind: 'tx', time, status: 'pending', ai: r.ai, lead: '', draft: a.draft, group} : {role: 'ai', kind: 'act', time, status: 'pending', ai: r.ai, act: a, group});
+    th.msgs.push(a.kind === 'tx' ? {role: 'ai', kind: 'tx', time, status: 'pending', ai: r.ai, lead: a.lead || '', draft: a.draft, group} : {role: 'ai', kind: 'act', time, status: 'pending', ai: r.ai, act: a, group});
     // Simpan otomatis hanya bila percakapan ini masih yang terbuka (confirmAny memakai indeks thread aktif).
     if (!S.settings.confirmBeforeSave && th === thread() && a.kind === 'tx' && !a.draft.note && !similarTx(a.draft) && !hugeAmount(a.draft.amount)) confirmAny(th.msgs.length - 1, true);
   }
@@ -4251,20 +4278,29 @@ async function prepareAttachment(file) {
     return {media_type: 'image/jpeg', data, thumb: toCanvas(img, 360).toDataURL('image/jpeg', 0.7)};
   } finally { URL.revokeObjectURL(url); }
 }
+// Data bisa diganti (sinkron dari perangkat lain) selagi menunggu Gemini. Jawaban harus masuk ke percakapan yang sekarang
+// dipakai, bukan ke salinan lama yang sudah dibuang; pesan pengguna yang belum ikut dimasukkan lagi.
+function liveThread(th, mine) {
+  if (S.threads.includes(th)) return th;
+  const n = S.threads.find(x => x.id === th.id) || thread();
+  if (!n.msgs.some(m => m.role === 'me' && m.time === mine.time && m.text === mine.text && m.file === mine.file)) n.msgs.push(mine);
+  S.activeThread = n.id; return n;
+}
 async function sendAttachment(file) {
   if (UI.typing) return;
-  const th = thread(), caption = $('#chatInput').value.trim();
+  let th = thread(); const caption = $('#chatInput').value.trim();
   let att;
   try { att = await prepareAttachment(file); }
   catch (e) { th.msgs.push({role: 'ai', kind: 'error', time: nowTime(), text: e.message || 'File tidak bisa dibaca.'}); save(); renderLog(); scrollChat(); return; }
-  th.msgs.push({role: 'me', time: nowTime(), file: file.name, thumb: att.thumb, text: caption});
+  const mine = {role: 'me', time: nowTime(), file: file.name, thumb: att.thumb, text: caption};
+  th.msgs.push(mine);
   // Simpan pratinjau foto hanya untuk 20 lampiran terakhir supaya penyimpanan HP tidak penuh.
   const withThumb = S.threads.flatMap(x => x.msgs.filter(mm => mm.thumb));
   withThumb.slice(0, Math.max(0, withThumb.length - 20)).forEach(mm => delete mm.thumb);
   $('#chatInput').value = '';
   UI.typing = true; renderLog(); scrollChat();
   const ai = UI.ai.state === 'ready' ? await askServer(caption, {media_type: att.media_type, data: att.data}) : null;
-  UI.typing = false;
+  UI.typing = false; th = liveThread(th, mine);
   if (ai?.error) pushResult(th, {error: ai.error});
   else if (ai) {
     // Impor mutasi: lewati transaksi yang sudah tercatat (jenis, nominal, dan tanggal sama) supaya tidak dobel.
@@ -4297,10 +4333,26 @@ function chatCrashed(e) {
   thread().msgs.push({role: 'ai', kind: 'error', time: nowTime(), text: 'Ada yang error saat memproses pesan ini, jadi belum ada yang dicatat. Coba tulis ulang dengan cara lain.'});
   save(); renderLog(); scrollChat();
 }
+// Balasan "ya" / "simpan" / "oke catat" menyimpan kartu yang masih menunggu di jawaban terakhir Dexter.
+const YES_RX = /^(ya+|iya+|yes|yap|yup|ok(e|ay)?|sip|gas|lanjut|betul|bener|benar|setuju|simpan|catat|konfirmasi)([\s,.!]+(ya+|iya|ok(e|ay)?|sip|dong|deh|aja|saja|betul|bener|benar|lanjut|simpan|catat|semua(nya)?|transaksi(nya)?))*[\s.!]*$/i;
+function confirmByText(th, text) {
+  if (!YES_RX.test(text)) return false;
+  let from = th.msgs.length - 2; while (from >= 0 && th.msgs[from].role !== 'me') from--; // pesan "ya" ada di posisi terakhir
+  const idx = th.msgs.map((m, i) => i > from && m.status === 'pending' ? i : -1).filter(i => i >= 0);
+  if (!idx.length) return false;
+  idx.forEach(i => confirmAny(i, true));
+  const done = idx.filter(i => th.msgs[i].status === 'confirmed').length, left = idx.length - done, sp = safeSplit();
+  th.msgs.push({role: 'ai', kind: 'text', time: nowTime(), text: done
+    ? `${done} usulan tersimpan${left ? `, ${left} masih perlu dicek di kartunya` : ''}. Saldo siap pakai ${rp(balance())}, jatah makan hari ini terpakai ${rp(sp.foodToday)} dari ${rp(sp.foodDaily)}.`
+    : 'Belum bisa disimpan. Cek nominal, deskripsi, atau saldo akun di kartunya.'});
+  return true;
+}
 async function sendChatInner(text) {
   text = text.trim(); if (!text || UI.typing) return;
-  const th = thread();
-  th.msgs.push({role:'me', time: nowTime(), text});
+  checkDateRollover(); // jangan mencatat ke tanggal kemarin bila aplikasi terbuka melewati tengah malam
+  let th = thread(); const mine = {role:'me', time: nowTime(), text};
+  th.msgs.push(mine);
+  if (confirmByText(th, text)) { $('#chatInput').value = ''; save(); renderLog(); scrollChat(); render(); return; }
   const cmd = gameCommand(text);
   if (cmd) {
     $('#chatInput').value = '';
@@ -4316,7 +4368,7 @@ async function sendChatInner(text) {
     save(); renderLog(); scrollChat(); return;
   }
   // Mata uang asing ("ramen 1200 yen", atau angka polos saat traveling) dikonversi ke Rupiah dulu.
-  const fxw = fxRewrite(text), mark = th.msgs.length;
+  const fxw = fxRewrite(text);
   // Jawaban data yang pasti (saldo, kategori terboros, rencana tabungan, dll.) langsung dari perangkat; sisanya ke Gemini.
   const local = localBrain(fxw ? fxw.local : text);
   if (local.priceQuery && UI.ai.state === 'ready') { UI.typingNote = `Mencari harga ${local.priceQuery} terbaru di toko resmi…`; renderLog(); scrollChat(); }
@@ -4326,15 +4378,20 @@ async function sendChatInner(text) {
   // Gemini gagal: pakai jawaban lokal, dan jelaskan penyebabnya bila lokal juga tidak paham.
   if (ai?.soft) { const why = ai.soft; ai = null; if (local.error) local.error = `Gemini sedang tidak bisa dihubungi (${why}), dan mode lokal belum paham pesan ini. Coba lagi sebentar.`; }
   await new Promise(r => setTimeout(r, Math.max(0, (local.instant ? 280 : 650) - (Date.now() - started))));
-  UI.typing = false;
+  UI.typing = false; th = liveThread(th, mine);
+  // Data kurs dipasang sebelum kartu dibuat, supaya ikut tersimpan juga saat "simpan otomatis".
+  const withFx = acts => { if (fxw) for (const a of acts || []) { const d = a.draft; if (d?.type === 'expense' && Math.abs(d.amount - fxw.idr) <= 1) { d.fx = fxw.fx; d.fxIdr = d.amount; a.lead = `${fxFmt(fxw.fx.amt, fxw.fx.cur)} × ${rp(fxw.fx.rate)} = ${rp(d.amount)}.`; } } return acts; };
   if (ai?.error) pushResult(th, {error: ai.error});
   else if (ai) {
-    const raw = ai.actions || [], acts = raw.map(a => fromAIAction(a, SETTLED_RX.test(text.toLowerCase()))), lost = raw.filter((a, i) => !acts[i]);
-    pushResult(th, {ai: aiLabel(ai), reply: ai.reply, actions: acts.filter(Boolean)});
+    const raw = ai.actions || [], acts = raw.map(a => fromAIAction(a, SETTLED_RX.test(text.toLowerCase()), text)), lost = raw.filter((a, i) => !acts[i]);
+    // Gemini kadang menjawab "berhasil dikenali" tanpa mengirim aksinya, jadi tidak ada kartu dan tidak ada yang tercatat.
+    // Pakai hasil baca lokal; kalau lokal juga tidak bisa, katakan terus terang.
+    const claims = !raw.length && /dikenali|(di|ter|men)catat/i.test(ai.reply || ''), rescue = !raw.length && (claims || /\bcatat/i.test(text)) && local.actions?.every(a => a.kind === 'tx') ? local.actions : [];
+    pushResult(th, {ai: aiLabel(ai), reply: ai.reply, actions: withFx(rescue.length ? rescue : acts.filter(Boolean))});
+    if (claims && !rescue.length && parseAmount(text.toLowerCase()) && /berhasil (dikenali|dicatat)/i.test(ai.reply)) th.msgs.push({role: 'ai', kind: 'error', time: nowTime(), text: 'Transaksi ini belum tercatat karena detailnya tidak lengkap. Tulis ulang dengan format “Makan siang 25rb”.'});
     if (lost.length) th.msgs.push({role: 'ai', kind: 'error', time: nowTime(), text: `${lost.length} usulan Dexter tidak bisa diproses (${lost.map(droppedReason).join('; ')}), jadi belum ada yang dicatat untuk itu. Coba tulis ulang lebih spesifik.`});
   }
-  else pushResult(th, local);
-  if (fxw) th.msgs.slice(mark).forEach(m => { if (m.draft && m.draft.type === 'expense' && Math.abs(m.draft.amount - fxw.idr) <= 1) { m.draft.fx = fxw.fx; m.draft.fxIdr = m.draft.amount; m.lead = `${m.lead || ''} ${fxFmt(fxw.fx.amt, fxw.fx.cur)} × ${rp(fxw.fx.rate)} = ${rp(m.draft.amount)}.`.trim(); } });
+  else pushResult(th, {...local, actions: withFx(local.actions)});
   save(); renderLog(); scrollChat(); render();
 }
 function confirmMsg(i, silent) {
