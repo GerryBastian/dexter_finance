@@ -1,9 +1,8 @@
 // Cache shell aplikasi agar Dexter Finance bisa dibuka offline (PWA).
 // Halaman diambil dari jaringan dulu supaya deploy baru langsung terlihat; API tidak pernah di-cache.
-const CACHE = 'dexter-v7';
-const ICONS = 'https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js';
-const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icons/icon-192.png', './icons/apple-touch-icon.png'];
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).then(() => fetch(ICONS, {mode: 'no-cors'}).then(r => c.put(ICONS, r)).catch(() => {})))); });
+const CACHE = 'dexter-v8';
+const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icons/icon-192.png', './icons/apple-touch-icon.png', './assets/vendor/lucide-0.460.0.min.js'];
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))));
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
@@ -17,10 +16,13 @@ self.addEventListener('fetch', e => {
     const slow = new Promise(ok => setTimeout(ok, 4000)).then(saved).then(r => r || net);
     e.waitUntil(net.catch(() => {}));
     e.respondWith(Promise.race([net, slow]).catch(saved));
+  } else if (url.origin === location.origin && url.pathname.includes('/assets/vendor/')) {
+    // Nama filenya memuat versi, jadi salinan tersimpan selalu benar: pakai itu dulu supaya aplikasi langsung terbuka.
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(r2 => keep(e.request, r2))));
   } else if (url.origin === location.origin) {
     e.respondWith(fetch(e.request).then(r => keep(e.request, r)).catch(() => caches.match(e.request)));
   } else {
-    // Pustaka dari CDN (ikon, jsPDF untuk laporan PDF) ikut disimpan supaya tetap jalan saat offline.
+    // Pustaka dari CDN (jsPDF untuk laporan PDF, ExcelJS) ikut disimpan supaya tetap jalan saat offline.
     const lib = /(^|\.)(cdnjs\.cloudflare\.com|unpkg\.com|cdn\.jsdelivr\.net)$/.test(url.hostname);
     e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(r2 => lib ? keep(e.request, r2) : r2)));
   }
